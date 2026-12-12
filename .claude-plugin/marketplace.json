@@ -1,0 +1,16 @@
+{
+  "name": "creator-editing-workflow",
+  "owner": {
+    "name": "Abdullah Elbedwehy"
+  },
+  "plugins": [
+    {
+      "name": "creator-editing-workflow",
+      "source": "./",
+      "description": "Automatic multi-creator HyperFrames editing workflow."
+    }
+  ],
+  "metadata": {
+    "description": "Install the Creator Editing Workflow skills in Claude Code."
+  }
+}

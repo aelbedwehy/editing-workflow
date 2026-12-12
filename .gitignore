@@ -1,0 +1,13 @@
+inbox/
+projects/
+exports/
+.DS_Store
+*.mp4
+*.mov
+*.m4a
+*.wav
+logs/
+/modules/
+/presets/
+/colors/
+/dist/

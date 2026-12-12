@@ -1,0 +1,32 @@
+# Creator Editing Workflow
+
+فك الضغط، وافتح فولدر الوركفلو في Claude Code أو Codex على جهاز المونتاج، واكتب **setup**.
+هتشوف إيه اللي جاهز، وإيه اللي بيتسطّب، وفاضل كام خطوة. استنى `READY`، وبعدها قول اسم الفيديو والمطلوب.
+
+| قول للمساعد | اللي هيحصل |
+| --- | --- |
+| `setup` | [تجهيز الأدوات](START.md) على Mac أو Windows |
+| «لوّن الفيديو زي الصورة دي» | [مقارنة قبل وبعد](docs/color.md) لكل مشهد قبل التطبيق |
+| «احفظ التلوين ده كبريست» | حفظ اللوك في مكتبتك الخاصة برّه الوركفلو |
+| «حدّث الوركفلو» | [تحديث آمن](docs/update.md) من غير استبدال مشاريعك |
+
+The core works with no presets. No creator, LUT or color look ships with it.
+
+## First run
+
+Open the extracted folder itself, even if you renamed it. Say `setup` in a local agent on the
+editing computer. No second download of the workflow or Git account is needed. If you already
+use the Claude Code plugin, `/creator-editing-workflow:setup-workflow` starts the same process.
+See [START.md](START.md) for terminal commands and [updates](docs/update.md) for later releases.
+
+## Edit and save styles
+
+- **«عدّل الكابشن في الثواني …»** updates the editable HyperFrames project and returns a preview.
+- **«صدّر MP4»** requests an export.
+- **«ضيف content creator اسمه …»** creates a creator module.
+- **«ضيف theme لـ … فيها …»** adds a reusable theme.
+- **«احفظ التعليمات دي في module بتاع …»** saves preferences for future edits.
+
+Original footage lives in `~/Downloads/`. Browse
+[icons and motion references](references/README.md), or follow the guide to
+[add a creator or theme](CONTRIBUTING.md).
