@@ -1,6 +1,6 @@
 ---
 name: editing-workflow
-description: Edit creator videos in HyperFrames, grade footage (تلوين), preview and save color presets, add creators or themes and save reusable instructions.
+description: Edit creator videos in HyperFrames, grade footage (تلوين), make AI B-roll with Google Flow, preview and save color presets, add creators or themes and save reusable instructions.
 ---
 
 # Editing Workflow
@@ -21,6 +21,8 @@ Run the platform launcher with `--paths`. All `modules/` paths below are relativ
 external `presets` path, never the workflow. Missing library is normal. Do not fetch one.
 For grading, color references or saving a look, follow [color review](../../../docs/color.md)
 before preparing timeline assets. This approval gate overrides any module's automatic LUT rule.
+For B-roll, cutaways or missing shots, follow [AI shots with Flow](../../../docs/flow.md) when the
+`flow_*` tools are connected. It spends Flow credits only after approval.
 
 ## Choose a creator and theme
 

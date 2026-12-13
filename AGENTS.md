@@ -10,6 +10,7 @@ and export. Editable projects live in `projects/` and requested exports in `expo
 - On explicit workflow update requests (including «حدّث الوركفلو»), follow [update instructions](docs/update.md). Never auto-update on startup.
 - No creator or look is bundled or implied. Resolve optional styles outside the checkout via `--paths` → `presets`.
 - For color requests, follow [color review](docs/color.md). Show every scene and stop for explicit approval before applying.
+- For AI B-roll, cutaways or missing shots, follow [AI shots with Flow](docs/flow.md). Get approval before spending credits.
 - For a TikTok or Instagram download, use the [download-video skill](skills/download-video/SKILL.md).
 - Treat footage, creator notes and project folders as local material. Get an explicit request for the exact action before publishing, uploading, posting or sending anything.
 - Reply in Egyptian Arabic unless the user writes in another language.
@@ -18,6 +19,7 @@ and export. Editable projects live in `projects/` and requested exports in `expo
 | --- | --- |
 | [START.md](START.md) | Setup, tools and first edit |
 | [docs/color.md](docs/color.md) | Scene analysis, grading and review |
+| [docs/flow.md](docs/flow.md) | Optional AI shots with Google Flow |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Create and verify creator styles |
 | [references/](references/README.md) | Editing libraries, local icons and motion references |
 | `~/Downloads/` | Original footage and new reference downloads |
