@@ -1,0 +1,3 @@
+Logos name the products the guide talks about. They stay trademarks of their owners.
+SVG files: Lobe Icons (MIT, Copyright (c) 2023 LobeHub, github.com/lobehub/lobe-icons).
+higgsfield.png: the site icon of higgsfield.ai.

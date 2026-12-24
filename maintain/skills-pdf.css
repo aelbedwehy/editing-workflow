@@ -89,3 +89,17 @@ table { width: 100%; border-collapse: collapse; } th { text-align: right; font-w
 .money { font-size: 12.5pt; } .money thead th { color: var(--teal); font-size: 12pt; padding-bottom: 5pt; }
 .money tbody tr { border-top: .8pt solid var(--rule); } .money td, .money tbody th { padding: 8pt 0 8pt 12pt; vertical-align: top; line-height: 1.5; } .money tbody th { color: var(--cream); font: 14.5pt/1.7 "Display"; width: 25%; } .money tbody th .cost { font: 10pt/1 "Body"; } .money td:last-child { color: var(--muted); width: 33%; padding-left: 0; }
 .note { background: #10454C; border-radius: 10pt; padding: 12pt 16pt 10pt; margin-top: 16pt; } .note h3 { color: var(--cream); font-size: 16pt; } .note p { font-size: 14pt; }
+
+.top-pick { background: #10454C !important; }
+.mark { flex: none; display: grid; place-items: center; width: 40pt; height: 40pt; border-radius: 10pt; background: #F6F4EF; } .mark img { width: 27pt; height: 27pt; object-fit: contain; display: block; }
+em { font: 11pt/1 "Body"; padding: 5pt 9pt 4pt; border-radius: 20pt; background: #FFD43B; color: var(--ground); white-space: nowrap; }
+.needs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; } .needs-two div { background: #10454C; border-radius: 12pt; padding: 14pt 16pt 12pt; }
+.needs-two b { display: block; width: 26pt; height: 26pt; border-radius: 50%; background: #FFD43B; color: var(--ground); font: 700 14pt/26pt "Latin"; text-align: center; margin-bottom: 6pt; } .needs-two p { font-size: 14pt; line-height: 1.6; }
+.agents { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-top: 12pt; } .agents article { display: flex; flex-direction: column; background: var(--soft); border-radius: 12pt; padding: 13pt 14pt 11pt; }
+.agents header { display: flex; align-items: center; gap: 9pt; } .agents h2 { font-size: 19pt; } .agents em { margin-right: auto; }
+.agents .price { color: #FFD43B; font-size: 13.5pt; line-height: 1.5; margin: 8pt 0 6pt; } .agents a { margin-top: auto; padding-top: 5pt; color: var(--teal); font-size: 12.5pt; }
+.plans { margin-top: 10pt; display: grid; gap: 7pt; } .plans article { display: grid; grid-template-columns: 40pt 1fr 68pt; gap: 12pt; align-items: center; background: var(--soft); border-radius: 11pt; padding: 9pt 14pt 8pt; }
+.plans h2 { font-size: 17pt; display: flex; align-items: center; gap: 9pt; } .plans p { font-size: 13pt; line-height: 1.5; } .plans article > b { color: #FFD43B; font-weight: 400; font-size: 14pt; line-height: 1.3; text-align: left; }
+.read { color: var(--muted); font-size: 12pt; margin-top: 9pt; }
+.choose thead th { color: var(--teal); font-size: 13pt; padding: 0 10pt 5pt; } .choose tbody tr { border-top: .8pt solid var(--rule); } .choose tbody th, .choose td { padding: 11pt 10pt 9pt; font-size: 14.5pt; line-height: 1.45; } .choose tbody th { width: 41%; color: var(--white); } .choose td { color: var(--cream); } .choose td:last-child { width: 21%; color: #FFD43B; white-space: nowrap; }
+.start .mid { margin-top: 18pt; } .plans article > b, .choose td:last-child { font-size: 15pt; }

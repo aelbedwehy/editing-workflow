@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { allGuides, GROUPS, root } from './guides.mjs'
+import { startPages } from './start-pages.mjs'
 
 const guides = allGuides()
 const byId = Object.fromEntries(guides.map(guide => [guide.id, guide]))
@@ -28,6 +29,7 @@ const text = value => escape(value)
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(/`(.+?)`/g, '$1')
   .replace(/#?[A-Za-z0-9](?:[A-Za-z0-9.:/_%+-]*[A-Za-z0-9%+])?(?: [A-Za-z0-9](?:[A-Za-z0-9.:/_%+-]*[A-Za-z0-9%+])?)*(?![^<]*>)/g, run => /[A-Za-z]/.test(run) ? `<bdi>${run}</bdi>` : run)
+  .replace(/\$\d+/g, '<bdi dir="ltr">$&</bdi>')
 const image = path => pathToFileURL(join(root, path)).href
 // Frames of the real tools' output, one per style, larger than the preview sheets the skills ship.
 const art = name => `<img src="${image(`maintain/pdf-art/${name}.jpg`)}" alt="">`
@@ -56,6 +58,8 @@ page('الدليل', `
   <div class="cover-shot">${[2, 6, 8, 25].map(n => art(`video-styles-${n}`)).join('')}</div>
   <div class="ruler"></div><div class="tracks"><i></i><i></i><i></i></div>
   <p class="by"><bdi>Kareem Hanafy</bdi><span>نسخة ${version}</span></p>`, { cls: 'cover' })
+
+startPages({ page, text, image })
 
 const ROUTES = [
   ['فيديو ليا وأنا بتكلم', ['clean-cut', 'captions', 'pre-publish']],
@@ -231,7 +235,7 @@ function light(html) {
   return html.replace(/src="(file:[^"]+\.jpg)"/g, (_, url) => {
     if (!copies.has(url)) {
       const copy = join(temp, `light-${copies.size}.jpg`)
-      const made = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', fileURLToPath(url), '-vf', "scale='if(gt(iw,ih),min(iw,900),min(iw,480))':-2", '-q:v', '7', copy], { encoding: 'utf8' })
+      const made = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', fileURLToPath(url), '-vf', "scale='if(gt(iw,ih),min(iw,900),min(iw,480))':-2", '-q:v', '10', copy], { encoding: 'utf8' })
       if (made.status !== 0) throw new Error(made.stderr)
       copies.set(url, pathToFileURL(copy).href)
     }
