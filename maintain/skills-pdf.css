@@ -120,3 +120,4 @@ em { font: 11pt/1 "Body"; padding: 5pt 9pt 4pt; border-radius: 20pt; background:
 hr { border: 0; border-top: .8pt solid var(--rule); margin: 14pt 0 12pt; } .threes .tool { font-size: 23pt; } .threes .sub { font-size: 13.5pt; }
 .links section { margin-bottom: 9pt; } .links h3 { margin-bottom: 3pt; } .links a { display: flex; justify-content: space-between; align-items: center; border-top: .6pt solid var(--rule); padding: 4pt 0 3pt; } .links b { font: 14pt/1.4 "Display"; color: var(--cream); } .links span { direction: ltr; color: var(--teal); font: 500 11pt "Latin"; }
 .cmds, .cmds div { grid-template-columns: minmax(0, 1fr); min-width: 0; } .cmds .cmd { font-size: 8.5pt; }
+.style .device { margin: 0; } .device tbody th { width: 24% !important; } .device tbody th, .device td { padding: 6pt 10pt 5pt !important; font-size: 14pt !important; } .device td:last-child { width: 34%; color: var(--muted); white-space: normal; }

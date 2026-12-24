@@ -44,9 +44,32 @@ const FIRST_RUN = [
   'حط الفيديو في فولدر Downloads، واكتب «إيه اللي أقدر أعمله هنا؟»',
 ]
 
+const HEAVY = [
+  ['موديل الصوت', 'بيسمع كلامك ويكتبه للكابشن والقص. بينزل مرة واحدة، 547 ميجا، وبعدها بيشتغل على جهازك من غير حساب.'],
+  ['الـ renderer', 'جزء من HyperFrames. بيرسم كل فريم في الفيديو ويطلّعه MP4، وده أكتر حاجة بتشغّل المعالج وكارت الشاشة.'],
+]
+// 8 GB and below is where the HyperFrames renderer turns on its own slower low-memory mode.
+const DEVICE = [
+  ['ماك', 'M1 أو أحدث', 'ماك Intel'],
+  ['ويندوز', 'كارت شاشة منفصل، زي NVIDIA RTX', 'كارت شاشة مدمج'],
+  ['الرامات', '16 جيجا أو أكتر', '8 جيجا'],
+  ['مساحة فاضية', '20 جيجا أو أكتر', '5 جيجا، للتسطيب وفيديو قصير'],
+]
+
 export function startPages({ page, text, image }) {
   const logo = file => `<i class="mark"><img src="${image(`maintain/logos/${file}`)}" alt=""></i>`
   const chapter = 'ابدأ من هنا'
+
+  page(chapter, `
+    <h1>قبل ما تبدأ: جهازك</h1>
+    <p class="sub">${text('الشغل التقيل بيحصل على جهازك إنت، مش على النت. فجهاز كويس يفرق معاك في السرعة.')}</p>
+    <div class="needs-two">${HEAVY.map(([name, why]) => `<div><h2>${text(name)}</h2><p>${text(why)}</p></div>`).join('')}</div>
+    <h3 class="mid">جهازك ينفع؟</h3>
+    <table class="choose device"><thead><tr><th></th><th>ننصحك بيه</th><th>هيمشي، بس أبطأ</th></tr></thead><tbody>
+      ${DEVICE.map(([name, good, slow]) => `<tr><th>${text(name)}</th><td>${text(good)}</td><td>${text(slow)}</td></tr>`).join('')}</tbody></table>
+    <div class="note"><h3>${text('الشرح ده معمول على MacBook M5')}</h3><p>${text('رامات 16 جيجا. مش لازم نفس الجهاز: أي ماك أو ويندوز بكارت شاشة كويس يمشي معاك.')}</p></div>
+    <h3 class="mid">لو جهازك على قدّه</h3>
+    <ul class="rules"><li>ابدأ بفيديو أقل من دقيقة، وجرّب.</li><li>اقفل البرامج التانية وقت التفريغ والتصدير.</li><li>${text('قول للـ agent «جهازي ضعيف، امشي بالراحة».')}</li></ul>`, { cls: 'style start' })
 
   page(chapter, `
     <h1>تبدأ إزاي؟</h1>
