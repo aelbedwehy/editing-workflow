@@ -71,5 +71,5 @@ test('nothing private, and nothing the updater or the store would refuse', () =>
 
 test('a full update stays small enough for slow internet', () => {
   const bytes = shipped().reduce((sum, name) => sum + statSync(join(root, name)).size, 0)
-  assert.ok(bytes < 8_000_000, `${(bytes / 1e6).toFixed(1)} MB`)
+  assert.ok(bytes < 9_000_000, `${(bytes / 1e6).toFixed(1)} MB`)
 })

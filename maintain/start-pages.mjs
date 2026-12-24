@@ -1,9 +1,11 @@
 // The opening pages of the guide: what a new person needs, which agent, which subscriptions.
 // Prices are US list prices, read on the makers' own pages on PRICES_READ. Check them again before a new release.
+import { agentPages, toolPages, voicePage } from './connect-pages.mjs'
+
 const PRICES_READ = '24 ديسمبر 2026'
 
 const AGENTS = [
-  { logo: 'antigravity.svg', name: 'Antigravity', tag: 'نصيحتنا', top: true, price: 'ببلاش بحد أسبوعي، أو مع Google AI Pro بحوالي $20', link: 'antigravity.google/download',
+  { logo: 'antigravity.png', name: 'Antigravity', tag: 'نصيحتنا', top: true, price: 'ببلاش بحد أسبوعي، أو مع Google AI Pro بحوالي $20', link: 'antigravity.google/download',
     points: ['اشتراك واحد فيه الـ agent وكمان Google Flow للفيديو', 'بيعمل صور من جواه', 'فيه موديلات Gemini، وكمان Claude مع الاشتراك'] },
   { logo: 'chatgpt.svg', name: 'ChatGPT', tag: 'أحسن بديل', top: true, price: 'Plus بحوالي $20 في الشهر', link: 'chatgpt.com/download',
     points: ['بيشتغل على ملفاتك من Codex', 'بيعمل صور قوية بنفس الاشتراك', 'الحد بتاعه كويس للشغل اليومي'] },
@@ -14,12 +16,12 @@ const AGENTS = [
 ]
 
 const PLANS = [
-  { logo: 'google.svg', name: 'Google AI Pro', price: 'حوالي $20', top: true, does: 'Antigravity عشان يشغّل الـ workflow، وGoogle Flow للصور والفيديو (1000 credit في الشهر)، وتطبيق Gemini، ومساحة 5 تيرا.' },
-  { logo: 'chatgpt.svg', name: 'ChatGPT Plus', price: 'حوالي $20', does: 'الـ agent والصور. مش بيولّد فيديو.' },
-  { logo: 'elevenlabs.svg', name: 'ElevenLabs', price: 'من $6', does: 'صوت مصري يقرا السكريبت، ودبلجة، ومؤثرات، وتنضيف الصوت. المجاني مش للشغل التجاري.' },
-  { logo: 'higgsfield.png', name: 'Higgsfield', price: 'من $19', does: 'لقطات وإعلانات بموديلات فيديو كتير في مكان واحد. الحساب المجاني مش بيشتغل مع الـ agent.' },
-  { logo: 'claude.svg', name: 'Claude Pro', price: 'حوالي $20', does: 'الـ agent بس. من غير توليد صور أو فيديو.' },
-  { logo: 'opencode.svg', name: 'OpenCode Go', price: '$10', does: 'الـ agent بس، بموديلات أقوى من المجاني.' },
+  { logo: 'google.svg', name: 'Google AI Pro', link: 'one.google.com/about/google-ai-plans', price: 'حوالي $20', top: true, does: 'Antigravity عشان يشغّل الـ workflow، وGoogle Flow للصور والفيديو (1000 credit في الشهر)، وتطبيق Gemini، ومساحة 5 تيرا.' },
+  { logo: 'chatgpt.svg', name: 'ChatGPT Plus', link: 'chatgpt.com/pricing', price: 'حوالي $20', does: 'الـ agent والصور. مش بيولّد فيديو.' },
+  { logo: 'elevenlabs.svg', name: 'ElevenLabs', link: 'elevenlabs.io/pricing', price: 'من $6', does: 'صوت مصري يقرا السكريبت، ودبلجة، ومؤثرات، وتنضيف الصوت. المجاني مش للشغل التجاري.' },
+  { logo: 'higgsfield.png', name: 'Higgsfield', link: 'higgsfield.ai/pricing', price: 'من $19', does: 'لقطات وإعلانات بموديلات فيديو كتير في مكان واحد. الحساب المجاني مش بيشتغل مع الـ agent.' },
+  { logo: 'claude.svg', name: 'Claude Pro', link: 'claude.com/pricing', price: 'حوالي $20', does: 'الـ agent بس. من غير توليد صور أو فيديو.' },
+  { logo: 'opencode.svg', name: 'OpenCode Go', link: 'opencode.ai/go', price: '$10', does: 'الـ agent بس، بموديلات أقوى من المجاني.' },
 ]
 
 const CHOICES = [
@@ -63,10 +65,13 @@ export function startPages({ page, text, image }) {
       <ul class="rules">${agent.points.map(point => `<li>${text(point)}</li>`).join('')}</ul>
       <a href="https://${agent.link}">${text(agent.link)}</a></article>`).join('')}</div>`, { cls: 'tight' })
 
+  agentPages({ page, text, logo: file => image(`maintain/logos/${file}`) })
+  voicePage({ page, text, logo: file => image(`maintain/logos/${file}`) })
+
   page(chapter, `
     <h1>كل اشتراك بيعمل إيه؟</h1>
     <p class="sub">${text('الأسعار في الشهر وبالتقريب، وممكن تفرق في بلدك.')}</p>
-    <div class="plans">${PLANS.map(plan => `<article class="${plan.top ? 'top-pick' : ''}">${logo(plan.logo)}<div><h2>${text(plan.name)}${plan.top ? '<em>نصيحتنا</em>' : ''}</h2><p>${text(plan.does)}</p></div><b>${text(plan.price)}</b></article>`).join('')}</div>
+    <div class="plans">${PLANS.map(plan => `<article class="${plan.top ? 'top-pick' : ''}">${logo(plan.logo)}<div><h2>${text(plan.name)}${plan.top ? '<em>نصيحتنا</em>' : ''}</h2><p>${text(plan.does)}</p><a class="url" href="https://${plan.link}">${plan.link}</a></div><b>${text(plan.price)}</b></article>`).join('')}</div>
     <p class="read">${text(`الأسعار اتراجعت يوم ${PRICES_READ}. بص على موقع كل أداة قبل ما تشترك.`)}</p>`, { cls: 'tight' })
 
   page(chapter, `
@@ -75,4 +80,6 @@ export function startPages({ page, text, image }) {
     <table class="choose"><thead><tr><th>إنت عايز إيه</th><th>يكفّيك</th><th>في الشهر</th></tr></thead><tbody>
       ${CHOICES.map(([want, take, price]) => `<tr${take === 'Google AI Pro' ? ' class="top-pick"' : ''}><th>${text(want)}</th><td>${text(take)}</td><td>${text(price)}</td></tr>`).join('')}</tbody></table>
     <div class="note"><h3>${text('نصيحتنا: Google AI Pro')}</h3><p>${text('باشتراك واحد معاك الـ agent (Antigravity) والصور والفيديو (Google Flow). ابدأ بيه، ولو احتجت صوت أو لقطات أكتر ضيف الباقي بعدين.')}</p></div>`)
+
+  toolPages({ page, text, logo: file => image(`maintain/logos/${file}`) })
 }

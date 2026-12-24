@@ -53,8 +53,8 @@ const card = (guide, { steps = true, examples = 3 } = {}) => `
   </article>`
 
 page('الدليل', `
-  <h1>كل اللي<br>تقدر تطلبه</h1>
-  <p class="sub">${text('إزاي تستعمل Editing Flow، وتقول للـ agent إيه عشان يعمل كل ستايل.')}</p>
+  <h1>اطلب اللي<br>في دماغك</h1>
+  <p class="sub">${text('جهّزنالك 25 ستايل وأدوات تبدأ بيهم. ولو فكرتك مختلفة، احكيها والـ agent يعملهالك.')}</p>
   <div class="cover-shot">${[2, 6, 8, 25].map(n => art(`video-styles-${n}`)).join('')}</div>
   <div class="ruler"></div><div class="tracks"><i></i><i></i><i></i></div>
   <p class="by"><bdi>Kareem Hanafy</bdi><span>نسخة ${version}</span></p>`, { cls: 'cover' })
@@ -125,10 +125,18 @@ inCatalogue = true
 for (let i = 0; i < styles.length; i += PER_PAGE) {
   page(byId['video-styles'].title, `
     <h1>${i ? 'وكمان دول' : `${counted(styles.length)} للفيديو كله`}</h1>
-    <p class="sub">${text(i ? 'دوس على أي صورة تروح لصفحتها.' : 'اختار رقم، وقول له: «اعمل الفيديو reel.mp4 ستايل رقم 2». دوس على أي صورة تروح لصفحتها.')}</p>
+    <p class="sub">${text(i ? 'دوس على أي صورة تروح لصفحتها.' : 'دي بداية جاهزة، مش كل اللي تقدر عليه. قول له: «اعمل الفيديو reel.mp4 ستايل رقم 2».')}</p>
     <div class="gallery">${styles.slice(i, i + PER_PAGE).map(look => `<a href="#video-styles-${look.number}" ${WIDE.includes(look.number) ? 'class="flat"' : ''}>${art(`video-styles-${look.number}`)}<span>${badge(look)}<b>${text(look.name)}</b></span></a>`).join('')}</div>`,
   { cls: 'tight', id: i ? '' : 's-video-styles' })
 }
+const IDEAS = ['«عايز كلامي يطلع على لافتات محلات في شارع»', '«اعمل الفيديو كأنه لعبة فيديو قديمة، وكل نصيحة مرحلة»', '«خلّي الأرقام تتبني بمكعبات زي لعبة الأطفال»', '«خد كارت ستايل 11 وألوان ستايل 20، ونهاية من عندك»', '«شوف الفيديو ده، واعملّي حاجة بنفس الروح»']
+page(byId['video-styles'].title, `
+  <h1>وفي دماغك حاجة تانية؟</h1>
+  <p class="sub">${text('الستايلات دي بداية جاهزة، مش آخرك. أي فكرة تقدر توصفها، قولها زي ما بتحكيها لصاحبك.')}</p>
+  <h3>أفكار من برّه القايمة</h3>${quotes(IDEAS)}
+  <h3 class="mid">هتمشي كده</h3>
+  <ol>${['احكي الفكرة: هنشوف إيه، ويتحرّك إزاي، وعايز الناس تحس بإيه.', 'لو عندك صورة أو لينك شبهها، ابعته.', 'هيعملّك صورة واحدة الأول. قول «أيوه» أو قول تغيّر إيه.', 'هيكمّل الفيديو، ويفتحهولك تعدّل فيه.', 'عجبك؟ قول «احفظه باسمي»، وبعد كده يبقى ستايلك.'].map(step => `<li>${text(step)}</li>`).join('')}</ol>
+  <div class="note"><h3>مش لازم تعرف اسم أي أداة</h3><p>${text('وصّف النتيجة بس. لو فيه جزء صعب يتعمل، هيقولك أنهي جزء ويديك أقرب حل.')}</p></div>`, { cls: 'style', id: 'ideas' })
 for (const look of styles) stylePage('video-styles', look)
 
 const GIVE = [
@@ -162,7 +170,7 @@ rowsPage('thumbnail', 'الثمبنيل وغلاف الريل', 'بيطلّعل�
 const ORDER = [
   ['الفيديو', 'اسم الملف أو اللينك'], ['المدة والشكل', 'ريل بالطول، أو يوتيوب بالعرض'], ['الستايل', 'رقم'], ['الكابشن', 'رقم'],
   ['السبورة', 'رقم، لو محتاجها'], ['الغلاف', 'رقم، والعنوان'], ['لون البراند', 'أو اللوجو'], ['كلمات تتلوّن', '3 بالكتير'],
-  ['لازم يظهر', 'منتج أو سعر أو اسم'], ['ممنوع', 'حاجة مش عايزها'],
+  ['لازم يظهر', 'منتج أو سعر أو اسم'], ['فكرة من عندك', 'أي حاجة مش في الكتالوج'], ['ممنوع', 'حاجة مش عايزها'],
 ]
 page('الطلب', `
   <h1>املا طلبك</h1>
@@ -255,7 +263,7 @@ function print(folder, name, title, book, finish = html => html) {
 }
 
 const [cover, ...rest] = pages
-const catalogueCover = { ...cover, chapter: 'الكتالوج', body: cover.body.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>كتالوج<br>الستايلات</h1>').replace(/<p class="sub">[\s\S]*?<\/p>/, `<p class="sub">${text(`${counted(styles.length)}، ومعاهم الكابشن والسبورة والغلاف. اختار الأرقام، واملا الطلب اللي في آخر صفحة.`)}</p>`) }
+const catalogueCover = { ...cover, chapter: 'الكتالوج', body: cover.body.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>كتالوج<br>الستايلات</h1>').replace(/<p class="sub">[\s\S]*?<\/p>/, `<p class="sub">${text(`${counted(styles.length)}، ومعاهم الكابشن والسبورة والغلاف. اختار رقم أو احكي فكرتك، واملا الطلب اللي في آخر صفحة.`)}</p>`) }
 print('docs', 'skills-guide', 'دليل الـ skills', pages, light)
 print('dist', 'styles-catalogue', 'كتالوج الستايلات', [catalogueCover, ...rest.filter(item => item.catalogue)])
 if (process.argv.includes('--keep')) console.log(temp)

@@ -47,6 +47,7 @@ Read the skill's `SKILL.md` before you act. Two or three often work together: cu
 
 ## House rules
 
+- **The list is a head start, not a limit.** An idea that matches no skill, style or number is a normal request, not a problem. Never answer «مش موجود» or push them to the nearest number. Repeat the idea in one line, build it in the project with the HyperFrames skill, borrow ready scenes, captions and sounds where they help, and show one still before the rest ([how](skills/video-styles/SKILL.md#an-idea-that-is-not-on-the-list)).
 - **Speak their language.** Simple Egyptian Arabic unless they write in another language. One question at a time, and only when you cannot find the answer yourself. Say what you are doing in plain words; no file names, codes or tool names they did not ask about.
 - **Show early.** A still, a rough cut or three options beat a long silence. Say where the result is saved.
 - **Finish in the app.** Every finished edit or revision opens with `RUN hyperframes review "<project>"`. Export an MP4 only when asked, with `RUN hyperframes render`. Never hand over a browser link instead.

@@ -43,6 +43,18 @@ Show [preview.jpg](preview.jpg) and let them answer with a number. If they do no
 
 One style per video. Borrowing a single scene from another style is fine when a sentence needs it; mixing two whole looks is not.
 
+## An idea that is not on the list
+
+«عايز كلامي يطلع على لافتات محلات», «اعمله زي لعبة قديمة». The 25 are ready-made starts; anything HyperFrames can draw is allowed.
+
+1. Say the idea back in one line and ask only what you cannot guess. Do not offer a number instead.
+2. Read the HyperFrames skill (`RUN --paths` prints where) and write the scene as your own composition in the project's `compositions/`, with a plain name such as `shop-signs.html`. Names like `shot-01` belong to the scene tool, which writes over them.
+3. Keep what already works: `clean-cut`, `words.json` for timing, captions, ready scenes, `sound place`, their `look.json` colours, and pictures from [media-tools](../media-tools/SKILL.md) if they want them.
+4. One still with their words and face, then a yes, then the rest. Same checks as any style.
+5. They like it? Save it under their name with [my-style](../my-style/SKILL.md) or `PREFERENCES.md`, so next time it is one sentence.
+
+Only a real limit is a no: something this computer or these tools cannot do. Say which part, and give the closest version you can make.
+
 ## Ready scenes
 
 Most styles are built from scenes that take their words, colours and pictures from you:

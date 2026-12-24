@@ -1,3 +1,6 @@
 Logos name the products the guide talks about. They stay trademarks of their owners.
 SVG files: Lobe Icons (MIT, Copyright (c) 2023 LobeHub, github.com/lobehub/lobe-icons).
 higgsfield.png: the site icon of higgsfield.ai.
+t3code.png: the app icon of T3 Code (t3.codes), a trademark of T3 Tools, Inc. This guide is not affiliated with or endorsed by them.
+antigravity.png is drawn from the Lobe Icons SVG.
+wispr.png: the site icon of wisprflow.ai.

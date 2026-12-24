@@ -13,6 +13,7 @@ Read [the list](../../../skills/README.md). It is generated from every skill's g
 
 - Answer with the groups, one plain line for each skill, in everyday Egyptian Arabic. Do not paste the table or show folder names.
 - Say which ones work now with nothing to connect, and which need an account.
+- Say that this is what is ready, not all they can ask for: «ولو في دماغك حاجة مختلفة خالص، احكيها وهنعملها».
 - End with one question about what they want to make today, and offer the closest starting point yourself.
 
 ## «إزاي أستعمل كذا؟»
@@ -49,4 +50,4 @@ Tools not installed yet (the session line says so) come first: they type `setup`
 
 - One question at a time, and never one you can answer by looking.
 - No English terms without a plain word next to them the first time.
-- Something is missing or impossible here? Say so and give the nearest thing that works. Never invent a skill.
+- Something is missing or impossible here? Say so and give the nearest thing that works. Never invent a skill. A new idea for a video is not "missing": build it ([how](../../../skills/video-styles/SKILL.md#an-idea-that-is-not-on-the-list)).
