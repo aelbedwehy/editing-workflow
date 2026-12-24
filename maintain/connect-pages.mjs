@@ -45,9 +45,9 @@ export function agentPages({ page, text, logo }) {
     <p class="sub">${text('T3 Code برنامج مجاني بيجمع الـ agents اللي عندك، وتقدر تشغّل أكتر من واحد في نفس الوقت.')}</p>
     <div class="hub">
       <div class="app"><img src="${logo('t3code.png')}" alt=""><h2><bdi>T3 Code</bdi></h2>${link('t3.codes/download')}</div>
-      <svg viewBox="0 0 468 54" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#62D8CF" stroke-width="2"><path d="M234 0V22M54 46V22H414V46M174 22V46M294 22V46"/></g><g fill="#62D8CF">${[54, 174, 294, 414].map(x => `<path d="M${x - 6} 43h12l-6 10z"/>`).join('')}</g></svg>
+      <svg viewBox="0 0 468 54" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#0A9A92" stroke-width="2"><path d="M234 0V22M54 46V22H414V46M174 22V46M294 22V46"/></g><g fill="#0A9A92">${[54, 174, 294, 414].map(x => `<path d="M${x - 6} 43h12l-6 10z"/>`).join('')}</g></svg>
       <div class="spokes">${PROVIDERS.map(([file, name]) => `<div><img src="${logo(file)}" alt=""><bdi>${name}</bdi></div>`).join('')}</div>
-      <svg viewBox="0 0 468 54" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#FF965D" stroke-width="2"><path d="M54 0V24H414V0M174 0V24M294 0V24M234 24V46"/></g><path fill="#FF965D" d="M228 43h12l-6 10z"/></svg>
+      <svg viewBox="0 0 468 54" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#E4632B" stroke-width="2"><path d="M54 0V24H414V0M174 0V24M294 0V24M234 24V46"/></g><path fill="#E4632B" d="M228 43h12l-6 10z"/></svg>
       <div class="folder">${text('فولدر Editing Flow على جهازك')}</div>
     </div>
     ${steps(T3_STEPS)}

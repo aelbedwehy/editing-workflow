@@ -34,7 +34,7 @@ const image = path => pathToFileURL(join(root, path)).href
 // Frames of the real tools' output, one per style, larger than the preview sheets the skills ship.
 const art = name => `<img src="${image(`maintain/pdf-art/${name}.jpg`)}" alt="">`
 
-const logo = `<svg class="logo" viewBox="0 0 30 27" aria-hidden="true"><rect x="0" y="2" width="30" height="6" rx="1.6" fill="#62D8CF"/><rect x="0" y="11" width="18" height="5" rx="1.5" fill="#FFECD1"/><rect x="20" y="11" width="10" height="5" rx="1.5" fill="#827865"/><rect x="0" y="19" width="30" height="4" rx="1.4" fill="#15616D"/><path d="M19 0v27" stroke="#FF965D" stroke-width="1.8"/></svg>`
+const logo = `<svg class="logo" viewBox="0 0 30 27" aria-hidden="true"><rect x="0" y="2" width="30" height="6" rx="1.6" fill="#0A9A92"/><rect x="0" y="11" width="18" height="5" rx="1.5" fill="#0D2B31"/><rect x="20" y="11" width="10" height="5" rx="1.5" fill="#A9B5B8"/><rect x="0" y="19" width="30" height="4" rx="1.4" fill="#15616D"/><path d="M19 0v27" stroke="#E4632B" stroke-width="1.8"/></svg>`
 
 const pages = []
 // Pages between these two calls also go into the catalogue.
