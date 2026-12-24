@@ -1,3 +1,5 @@
+import { autoUpdate } from './auto-update.mjs'
+import { desktopReady, runHyperFrames } from './desktop.mjs'
 import { formatDuration, runSteps } from './progress.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -16,6 +18,18 @@ const hfVersion = '0.10.15'
 const args = process.argv.slice(2)
 const checkOnly = args[0] === '--check'
 const toolMode = args[0] === '--run' || args[0] === '--paths'
+// Re-enter once to load updated modules before handling the original command.
+const reloaded = process.env.EDITING_WORKFLOW_RELOADED === '1'
+delete process.env.EDITING_WORKFLOW_RELOADED
+if (!reloaded && !checkOnly && !(args[1] === 'update' && args.length > 2) && await autoUpdate(root)) {
+  const child = spawnSync(process.execPath, [process.argv[1], ...args], {
+    stdio: 'inherit', windowsHide: true, env: {...process.env, EDITING_WORKFLOW_RELOADED: '1'}
+  })
+  process.exit(child.status ?? 1)
+}
+if (args[0] === '--run' && args[1] === 'update' && args.length === 2 && existsSync(join(root, '.workflow-access'))) {
+  process.exit(0)
+}
 const tools = join(runtime, 'tools')
 const media = join(runtime, 'media')
 const skills = join(runtime, 'hyperframes', 'skills')
@@ -244,10 +258,11 @@ async function staging(action) {
 }
 
 function desktopApp() {
-  const candidates = windows
-    ? [windowsApp, join(process.env.ProgramFiles || runtime, 'HyperFrames', 'HyperFrames.exe')]
-    : [macExecutable(macSystemApp), macExecutable(macUserApp)]
-  return candidates.find(existsSync)
+  // The pinned Windows CLI discovers the per-user portable build only.
+  if (windows) return desktopReady(windowsApp, join(windowsAppDir, 'resources', 'app.asar')) ? windowsApp : undefined
+  const app = [macSystemApp, macUserApp].find(path =>
+    desktopReady(macExecutable(path), join(path, 'Contents', 'Resources', 'app.asar')))
+  return app && macExecutable(app)
 }
 
 async function installDesktop(reporter) {
@@ -269,8 +284,8 @@ async function installDesktop(reporter) {
     if (windows) {
       // Install the official portable build where the HyperFrames CLI looks for the app.
       const packageDir = join(stage, 'HyperFrames-win32-x64')
-      if (!existsSync(join(packageDir, 'HyperFrames.exe'))) {
-        throw new Error('HyperFrames.exe is missing from the official ZIP.')
+      if (!desktopReady(join(packageDir, 'HyperFrames.exe'), join(packageDir, 'resources', 'app.asar'))) {
+        throw new Error('HyperFrames desktop files are missing from the official ZIP.')
       }
       reporter?.phase('Installing HyperFrames portable build…')
       mkdirSync(dirname(windowsAppDir), { recursive: true })
@@ -286,6 +301,7 @@ async function installDesktop(reporter) {
       })
       reporter?.phase('Moving HyperFrames.app to ~/Applications…')
       mkdirSync(dirname(macUserApp), { recursive: true })
+      if (existsSync(macUserApp)) renameSync(macUserApp, macUserApp + '.previous-' + Date.now())
       renameSync(app, macUserApp)
     }
   })
@@ -432,12 +448,13 @@ function reportPaths() {
 
 if (toolMode) {
   if (args[0] === '--paths') reportPaths()
-  else if (!['hyperframes', 'ffmpeg', 'ffprobe', 'yt-dlp', 'whisper-cli', 'download-video', 'color', 'update'].includes(args[1])) {
+  else if (args[1] === 'hyperframes') process.exitCode = runHyperFrames(cli, args.slice(2), desktopApp())
+  else if (!['ffmpeg', 'ffprobe', 'yt-dlp', 'whisper-cli', 'download-video', 'color', 'update'].includes(args[1])) {
     throw new Error('Usage: setup --run <hyperframes|ffmpeg|ffprobe|yt-dlp|whisper-cli|download-video|color|update> [arguments]')
   } else {
     const [tool, ...parameters] = args.slice(1)
     const script = {
-      hyperframes: cli, 'download-video': join(root, 'skills', 'download-video', 'download.mjs'),
+      'download-video': join(root, 'skills', 'download-video', 'download.mjs'),
       color: join(root, 'scripts', 'color', 'cli.mjs'),
       update: join(root, 'scripts', parameters[0] === '--to' ? 'upgrade-folder.mjs' : 'update.mjs')
     }[tool]
@@ -465,7 +482,7 @@ if (toolMode) {
     { id: 'downloader', label: 'Video downloader', check: () => probe('yt-dlp', ['--version']), install: installDownloader, estMin: 5, estMax: 25, network: true },
     { id: 'cli', label: 'HyperFrames CLI', check: cliReady, install: installCli, estMin: 20, estMax: 60, network: true },
     { id: 'skills', label: 'HyperFrames skills', check: skillsReady, install: installSkills, estMin: 5, estMax: 20, network: true },
-    { id: 'browser', label: 'Local preview browser', check: browserReady, install: installBrowser, estMin: 30, estMax: 120, network: true, dependsOnCli: true },
+    { id: 'browser', label: 'Background rendering browser', check: browserReady, install: installBrowser, estMin: 30, estMax: 120, network: true, dependsOnCli: true },
     { id: 'references', label: 'Reference pack and workflow skill', check: bundledFilesReady, install: null, estMin: 0, estMax: 1, network: false },
     { id: 'folders', label: 'Workflow folders', check: foldersReady, install: installFolders, estMin: 0, estMax: 1, network: false },
   ]

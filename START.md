@@ -1,10 +1,12 @@
 # Start Editing Workflow
 
+نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+
 افتح الفولدر في المساعد المحلي واكتب **setup**. مش محتاج تختار بريست أو تنزّل مكتبة.
 
 ## Set up on the local computer
 
-If the user pasted this setup-guide URL on its own in a local Claude Code or Codex session,
+If the user pasted this setup-guide URL on its own in a local Claude Code, Codex, Gemini CLI or OpenCode session,
 use it as the entry point for installing Creator Editing Workflow. If the user asked for a review
 or explanation, follow that request.
 
@@ -21,7 +23,7 @@ or explanation, follow that request.
 
 Use the terminal on the Mac or Windows PC that will run HyperFrames. If your session can only
 read the web or runs on a different machine, tell the user to paste the same setup link into
-Claude Code on their Mac or PC. Claude Code permissions can still prompt before shell access.
+a local agent (Claude Code, Codex, Gemini CLI or OpenCode) on their Mac or PC. The agent can still ask permission before shell access.
 
 ## Automatic setup
 
@@ -39,7 +41,8 @@ relay progress about every 20–30 seconds; give time estimates only when suppor
 On failure name the failed tool, what succeeded and how to retry with `setup`.
 On Windows, the desktop app and its runtime use x64 emulation on ARM64.
 The installer reuses working tools, installs missing tools for the current user, validates
-the core editing references, and checks that the preview browser is available.
+the desktop executable and packaged app resources, and checks the headless browser used for rendering.
+The desktop app is required even if the CLI already works.
 Use `--check` for a read-only recheck. Wait for successful exit and the final `READY` line before saying
 «التحميل خلص، تقدر تستخدم الـ workflow دلوقتي». If a step stays incomplete, report the reason
 and any usable parts. Workspace brand kits and other account features use HyperFrames sign-in.
@@ -65,8 +68,9 @@ to use installed tools from any project without a PATH change.
    project and describe the edit. The agent can also work with an explicit media path.
 2. Use the [editing-workflow skill](skills/editing-workflow/SKILL.md) to load the
    optional external style, prepare media and update the editable project.
-3. Review the result in HyperFrames and send any changes by timestamp. Ask for the export
-   once the edit is ready.
+3. After checks, use the launcher with `--run hyperframes review "<project-dir>"` for each edit.
+   Review in the desktop app. Give changes by timestamp. Export only on request through the
+   launcher with `--run hyperframes render` from the project. This reopens the editable project.
 
 See [color review](docs/color.md), [external styles](CONTRIBUTING.md) and [updates](docs/update.md).
 

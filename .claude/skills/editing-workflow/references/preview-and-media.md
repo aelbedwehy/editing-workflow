@@ -44,11 +44,15 @@ with `--paths` returns the desktop executable and the installed skill directory.
 - Run `hyperframes check --json` from the project directory. For a small revision, use
   `--at <timestamps>` to check the edited interval and its boundaries, and use targeted
   snapshots if needed.
-- Hand off the editable project in the desktop app with `hyperframes open <project-dir>`, or
-  start the local timeline editor with `hyperframes preview <project-dir> --background --no-open`.
-  For the local editor, verify the URL responds and give the user that URL and the affected
-  timestamps. For the desktop app, give the project folder and affected timestamps. If the editor cannot
-  open, report the issue and provide the project path.
-- Render only when the user explicitly asks for an export or a rendered file. On approval to
-  export, render the requested cuts to `exports/YYYY-MM-DD-<slug>/`. A request to review, trim
-  or revise is complete at the editable preview.
+- For every finished cut, revision and variant, run `--run hyperframes review "<project-dir>"`
+  via the launcher. This opens the editable timeline in the local HyperFrames desktop app.
+  This handoff overrides generic skill suggestions to send a browser link or offer to open later.
+  Give the folder and timestamps. Before further edits run `--run hyperframes catch-up`
+  from that project and preserve the user's manual changes.
+- Only export on explicit request. From the project run the launcher with
+  `--run hyperframes render . --quality delivery -o "<absolute-export-path>.mp4"`
+  under `exports/YYYY-MM-DD-<slug>/`. A successful render reopens that same project automatically.
+  Verify the export separately. Never substitute an MP4 or a preview URL for the editable handoff.
+- If opening fails, report the folder and exact error. Repair missing components with setup,
+  resolve any reported preview lock, then retry review alone. Never repeat a successful export
+  just to reopen the app. If the app prompts for access, let the user complete it locally.

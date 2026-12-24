@@ -1,5 +1,7 @@
 # Updating Creator Editing Workflow
 
+نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+
 Keep the workflow scripts, skills, and bundled references up to date without putting your local
 projects, exports, custom creator modules, or presets at risk.
 
@@ -55,11 +57,11 @@ your local commits untouched, and does not push them.
 
 ## Upgrading a ZIP (non-Git) installation
 
-If this folder was extracted from a ZIP archive (no `.git` metadata), automatic in-place updates are
-not available. Do **not** extract a new ZIP on top of your existing folder — extracting in place can
-overwrite custom creator modules, themes, or local settings and leave stale files behind.
-
-Use a **side-by-side upgrade** instead:
+Personalized portal ZIPs check the authenticated update service whenever the launcher starts,
+including setup and `--paths`. Check-only mode and folder migration do not apply updates.
+The client sends only its update capability and manifest digest. A matching revision needs no
+download. Retain the private access file and do not share or commit personalized ZIPs.
+For a legacy ZIP or local conflicts use a side-by-side upgrade. Never unpack over a project.
 
 1. **Obtain the latest ZIP archive** from the same trusted source or maintainer where you originally
    got the workflow.

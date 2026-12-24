@@ -20,4 +20,4 @@ that will run HyperFrames, report that scope before installing.
    The plugin installation alone does not install HyperFrames or its dependencies.
 3. Report the workspace path and confirm setup after successful exit and the final `READY`
    line. If the installer is incomplete, report the failed step. Tool permissions come from
-   the current Claude Code session.
+   the current agent session.

@@ -1,6 +1,9 @@
 # Creator Editing Workflow
 
-فك الضغط، وافتح فولدر الوركفلو في Claude Code أو Codex على جهاز المونتاج، واكتب **setup**.
+نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+
+فك الضغط، وافتح فولدر الوركفلو في مساعد الـ AI بتاعك على جهاز المونتاج (Claude Code أو Codex أو Gemini CLI أو OpenCode)، واكتب **setup**.
+التجهيز بيثبّت تطبيق HyperFrames على جهازك لو ناقص. بعد كل تعديل أو تصدير، المشروع بيتفتح فيه عشان تقدر تكمّل بإيدك.
 هتشوف إيه اللي جاهز، وإيه اللي بيتسطّب، وفاضل كام خطوة. استنى `READY`، وبعدها قول اسم الفيديو والمطلوب.
 
 | قول للمساعد | اللي هيحصل |
@@ -21,7 +24,7 @@ See [START.md](START.md) for terminal commands and [updates](docs/update.md) for
 
 ## Edit and save styles
 
-- **«عدّل الكابشن في الثواني …»** updates the editable HyperFrames project and returns a preview.
+- **«عدّل الكابشن في الثواني …»** updates the editable HyperFrames project and opens the desktop editor.
 - **«صدّر MP4»** requests an export.
 - **«ضيف content creator اسمه …»** creates a creator module.
 - **«ضيف theme لـ … فيها …»** adds a reusable theme.

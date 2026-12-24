@@ -11,3 +11,6 @@ logs/
 /presets/
 /colors/
 /dist/
+.workflow-access
+.workflow-backup-*/
+.workflow-updating/

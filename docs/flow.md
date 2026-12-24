@@ -9,7 +9,9 @@ thumbnail still. It drives Google Flow in its own Chrome window with the user's 
 Call `flow_status`. If the `flow_*` tools are missing, say Flow is not connected and continue the
 edit without it. Install only when the user asks, following the flow-mcp README: clone it into the
 home folder (not Desktop, Documents or Downloads on a Mac), `npm install && npm run build`,
-`npm run login`, then `claude mcp add --scope user flow -- node <path>/dist/index.js`.
+`npm run login`, then register it in the agent: Claude Code `claude mcp add --scope user flow -- node <path>/dist/index.js`,
+Codex `codex mcp add flow -- node <path>/dist/index.js`, Gemini CLI `gemini mcp add flow node <path>/dist/index.js`,
+OpenCode: add a local `flow` server with the same command under `mcp` in `opencode.json`.
 
 ## Rules
 

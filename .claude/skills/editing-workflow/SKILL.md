@@ -5,6 +5,8 @@ description: Edit creator videos in HyperFrames, grade footage (تلوين), mak
 
 # Editing Workflow
 
+Start each editing session via the platform launcher with `--paths` for the portal update check. Reread the skill if updated.
+
 Resolve the links below from the checked-in `skills/editing-workflow/SKILL.md`.
 Use [START.md](../../../START.md) for setup. For actual video work, use the installed HyperFrames
 skill and [the preview and media workflow](references/preview-and-media.md). The setup command
@@ -14,6 +16,9 @@ For «list icons», «list references» or ideas for an edit, use the
 [editing library](../../../references/README.md). List assets by use and recommend a short set
 for the active theme. For an edit, reuse an installed SVG or registry item when it fits.
 Keep standalone reference requests scoped to the list or recommendation.
+
+Always finish video edits with the desktop review command in the linked workflow. Use the
+workflow launcher for delivery renders so the same editable project reopens after export.
 
 ## Optional library and color
 
