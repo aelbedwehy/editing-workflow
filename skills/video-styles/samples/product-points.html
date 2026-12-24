@@ -1,0 +1,201 @@
+<!--sample
+{
+  "title": "مميزات المنتج بخطوط",
+  "about": "Full-screen commercial breakdown: product centred on a studio background with 2 to 4 feature callouts joined by fine architectural lines. Each item is «العنوان = تفصيلة» with optional @spoken words. All features must come from the user. Keep captions off while it plays.",
+  "style": "product-page",
+  "kind": "full",
+  "seconds": 5,
+  "still": 4.1,
+  "fonts": { "display": "alexandria", "body": "alexandria", "extra": ["amiri"] },
+  "colors": { "bg": "#fafafa", "panel": "#ffffff", "ink": "#121215", "soft": "#5e606b", "accent": "#c84b31", "accent2": "#e9b97a" },
+  "fields": [
+    { "id": "picture", "type": "picture", "label": "صورة المنتج (فاضي: زجاجة ستوديو جاهزة)", "default": "" },
+    { "id": "title", "type": "text", "label": "عنوان فوق المنتج (ممكن يفضى)", "default": "تفاصيل بتفرق" },
+    { "id": "points", "type": "list", "label": "المميزات (من 2 لـ4، بينهم |)", "max": 4, "default": "غطاء مغناطيس = قفل محكم | زجاج سميك = حماية عالية | تركيبة خفيفة = مناسبة لكل يوم | قاعدة ثابتة = شكل أنيق" }
+  ],
+  "sounds": [
+    { "at": 0.05, "kind": "whoosh", "why": "دخول المنتج" },
+    { "each": "points", "kind": "click", "why": "نقطة ميزة بتظهر" }
+  ]
+}
+-->
+<style>
+  .stage { font-family: var(--display); color: var(--ink); }
+  .bg, .wash, .lines { position: absolute; inset: 0; }
+  .bg { background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 60%, color-mix(in srgb, var(--bg) 90%, var(--ink)) 100%); }
+  .wash { background:
+    radial-gradient(620px 520px at 50% 44%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 70%),
+    radial-gradient(500px 460px at 14% 78%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%); }
+
+  .head { position: absolute; left: 100px; right: 100px; top: 282px; text-align: center; }
+  .head h1 { margin: 0; font-size: 62px; font-weight: 800; line-height: 1.44; color: var(--ink); white-space: nowrap; }
+  .head i { display: block; width: 96px; height: 5px; border-radius: 3px; background: var(--accent); margin: 12px auto 0; }
+
+  .product-zone { position: absolute; left: 340px; width: 400px; top: 560px; height: 460px; display: grid; place-items: center; }
+  .floor-shadow { position: absolute; bottom: 8px; width: 290px; height: 34px; border-radius: 50%; background: radial-gradient(ellipse, rgba(16, 16, 22, .25), rgba(16, 16, 22, 0) 72%); }
+  .product { position: relative; width: 340px; height: 430px; display: grid; place-items: center; }
+  .product svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 20px 30px rgba(15, 16, 22, .16)); }
+  .product img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 22px; filter: drop-shadow(0 22px 34px rgba(15, 16, 22, .20)); }
+
+  .lines { pointer-events: none; }
+  .lines svg { width: 100%; height: 100%; display: block; }
+
+  .cards { position: absolute; inset: 0; }
+  .card { position: absolute; box-sizing: border-box; width: 422px; padding: 18px 24px 20px; border-radius: 26px; background: var(--panel); border: 2px solid color-mix(in srgb, var(--ink) 11%, transparent); box-shadow: 0 18px 40px rgba(16, 18, 28, .09); }
+  .card-top { display: flex; align-items: center; gap: 14px; }
+  .idx { flex: none; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); display: grid; place-items: center; font: 700 30px/1 "Amiri"; }
+  .card b { flex: 1; min-width: 0; font-size: 40px; font-weight: 800; line-height: 1.4; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card p { margin: 4px 0 0; font-size: 40px; font-weight: 500; line-height: 1.42; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .wide .head { top: 64px; }
+  .wide .product-zone { left: 720px; width: 480px; top: 220px; height: 740px; }
+  .wide .product { width: 440px; height: 640px; }
+  .wide .card { width: 490px; padding: 24px 30px 26px; }
+</style>
+<div class="bg"></div>
+<div class="wash"></div>
+<div class="head"><h1></h1><i></i></div>
+<div class="product-zone">
+  <div class="floor-shadow" data-layout-ignore></div>
+  <div class="product"></div>
+</div>
+<div class="lines" data-layout-ignore><svg></svg></div>
+<div class="cards"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const accentSafe = ratio(vars.accent, vars.panel) >= 3.2 ? vars.accent : vars.ink;
+
+  const BOTTLE = `<svg viewBox="0 0 360 460" aria-hidden="true">
+    <defs>
+      <linearGradient id="__ID__-cap" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1d1e24"/><stop offset="28%" stop-color="#484b57"/><stop offset="56%" stop-color="#1c1d23"/><stop offset="86%" stop-color="#353844"/><stop offset="100%" stop-color="#14151a"/>
+      </linearGradient>
+      <linearGradient id="__ID__-neck" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" style="stop-color: color-mix(in srgb, var(--accent2) 60%, #443320)"/>
+        <stop offset="36%" style="stop-color: color-mix(in srgb, var(--accent2) 85%, #ffffff)"/>
+        <stop offset="70%" style="stop-color: var(--accent2)"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent2) 55%, #302418)"/>
+      </linearGradient>
+      <linearGradient id="__ID__-glass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="45%" style="stop-color: color-mix(in srgb, var(--accent2) 22%, #ffffff)" stop-opacity=".92"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent) 20%, #e9e4dc)" stop-opacity=".95"/>
+      </linearGradient>
+      <linearGradient id="__ID__-liq" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" style="stop-color: color-mix(in srgb, var(--accent2) 66%, var(--accent))"/>
+        <stop offset="55%" style="stop-color: var(--accent)"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent) 72%, #1d1210)"/>
+      </linearGradient>
+      <linearGradient id="__ID__-sheen" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="45%" stop-color="#ffffff" stop-opacity=".68"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="134" y="24" width="92" height="84" rx="14" fill="url(#__ID__-cap)"/>
+    <rect x="142" y="28" width="16" height="76" rx="6" fill="#ffffff" opacity=".16"/>
+    <rect x="146" y="108" width="68" height="22" rx="4" fill="url(#__ID__-neck)"/>
+    <path d="M112 132h136c20 0 36 16 36 36v228c0 22-18 40-40 40H116c-22 0-40-18-40-40V168c0-20 16-36 36-36z" fill="url(#__ID__-glass)" stroke="rgba(255,255,255,.92)" stroke-width="3"/>
+    <path d="M90 176c0-10 8-18 18-18h144c10 0 18 8 18 18v210c0 14-11 25-25 25H115c-14 0-25-11-25-25V176z" fill="url(#__ID__-liq)" opacity=".92"/>
+    <path d="M90 176c0-10 8-18 18-18h144c10 0 18 8 18 18v12c-36 8-76 11-116 7-26-3-47-6-64-5v-14z" fill="#ffffff" opacity=".24"/>
+    <rect x="92" y="148" width="22" height="264" rx="11" fill="url(#__ID__-sheen)"/>
+    <rect x="250" y="154" width="12" height="252" rx="6" fill="#ffffff" opacity=".32"/>
+    <path d="M90 388h180v10c0 15-12 27-27 27H117c-15 0-27-12-27-27v-10z" fill="#ffffff" opacity=".38"/>
+    <rect x="116" y="206" width="128" height="154" rx="6" fill="#fcfaf5" stroke="rgba(18,18,22,.08)" stroke-width="1.5"/>
+    <rect x="124" y="214" width="112" height="138" rx="3" fill="none" stroke="rgba(18,18,22,.16)" stroke-width="1"/>
+    <circle cx="180" cy="256" r="18" fill="none" style="stroke: var(--accent)" stroke-width="2.4"/>
+    <path d="M180 242l9 14-9 14-9-14z" style="fill: var(--accent)" opacity=".85"/>
+    <rect x="144" y="292" width="72" height="6" rx="3" fill="#1a1b20" opacity=".82"/>
+    <rect x="154" y="308" width="52" height="4" rx="2" fill="#1a1b20" opacity=".36"/>
+    <rect x="162" y="328" width="36" height="3" rx="1.5" style="fill: var(--accent)" opacity=".75"/>
+  </svg>`;
+
+  const productEl = $(".product");
+  if (vars.picture) {
+    const img = make("img", "", productEl);
+    img.src = vars.picture;
+    img.alt = "";
+  } else {
+    productEl.innerHTML = BOTTLE;
+  }
+
+  const head = $(".head"), headH1 = $(".head h1");
+  if (vars.title && vars.title.trim()) {
+    headH1.innerHTML = bidi(vars.title);
+    fit(headH1, { width: TALL ? 840 : 1200, min: 0.6, text: vars.title });
+  } else {
+    head.style.display = "none";
+  }
+
+  const items = (vars.points.length ? vars.points : [{ text: "ميزة أساسية" }]).slice(0, 4);
+  const svg = $(".lines svg");
+  svg.setAttribute("viewBox", TALL ? "0 0 1080 1920" : "0 0 1920 1080");
+
+  // Architectural slots: strictly outside the product silhouette and inside safe bounds.
+  const TALL_SLOTS = [
+    { x: 568, y: 392, from: [740, 536], bend: [610, 598], to: [576, 622], dir: 1 },
+    { x: 90, y: 392, from: [340, 536], bend: [452, 650], to: [484, 706], dir: -1 },
+    { x: 568, y: 1068, from: [740, 1068], bend: [634, 868], to: [592, 836], dir: 1 },
+    { x: 90, y: 1068, from: [340, 1068], bend: [446, 948], to: [486, 922], dir: -1 },
+  ];
+  const WIDE_SLOTS = [
+    { x: 1320, y: 264, from: [1320, 336], bend: [1160, 336], to: [1010, 344], dir: 1 },
+    { x: 110, y: 264, from: [600, 336], bend: [760, 336], to: [884, 466], dir: -1 },
+    { x: 1320, y: 626, from: [1320, 698], bend: [1160, 698], to: [1038, 668], dir: 1 },
+    { x: 110, y: 626, from: [600, 698], bend: [760, 698], to: [876, 774], dir: -1 },
+  ];
+  const slotMap = items.length === 2 ? [0, 3] : items.length === 3 ? [0, 1, 2] : [0, 1, 2, 3];
+  const slots = TALL ? TALL_SLOTS : WIDE_SLOTS;
+
+  const cardsHost = $(".cards");
+  const svgParts = [];
+  const entries = items.map((item, i) => {
+    const slot = slots[slotMap[i]];
+    const card = make("div", "card", cardsHost);
+    card.id = "__ID__-point-" + (i + 1);
+    card.style.left = slot.x + "px";
+    card.style.top = slot.y + "px";
+    const top = make("div", "card-top", card);
+    const idx = make("span", "idx", top, String(i + 1));
+    idx.style.color = accentSafe;
+    const title = make("b", "", top);
+    title.innerHTML = bidi(item.text);
+    const titleRoom = TALL ? 310 : 370;
+    fit(title, { width: titleRoom, min: 0.62, text: item.text });
+    if (item.value) {
+      const p = make("p", "", card);
+      p.innerHTML = bidi(item.value);
+      fit(p, { width: TALL ? 368 : 426, min: 0.62, text: item.value });
+    }
+    const [fx, fy] = slot.from, [bx, by] = slot.bend, [tx, ty] = slot.to;
+    // Fine leader path drawn from product anchor outward to callout card.
+    const d = `M ${tx} ${ty} L ${bx} ${by} L ${fx} ${fy}`;
+    svgParts.push(
+      `<g class="lead-${i}">` +
+      `<path class="wire" d="${d}" fill="none" stroke="color-mix(in srgb, var(--ink) 52%, transparent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/>` +
+      `<circle class="halo" cx="${tx}" cy="${ty}" r="18" fill="none" stroke="var(--accent)" stroke-width="2.5" opacity="0"/>` +
+      `<circle class="dot" cx="${tx}" cy="${ty}" r="7.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="3" opacity="0"/>` +
+      `</g>`
+    );
+    const at = when(item, i, items, { from: 0.58, to: Math.max(1.2, LENGTH * 0.66) });
+    return { card, i, at, dir: slot.dir };
+  });
+  svg.innerHTML = svgParts.join("");
+
+  // Entrance: product lands first, then each feature draws out cleanly on its beat.
+  tl.fromTo(productEl, { opacity: 0, y: 120, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.68, ease: "expo.out" }, 0.04);
+  tl.fromTo(productEl, { scale: 1 }, { scale: 1.045, duration: Math.max(0.4, LENGTH - 0.72), ease: "none", immediateRender: false }, 0.72);
+  tl.fromTo(".floor-shadow", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" }, 0.14);
+  if (vars.title && vars.title.trim()) tl.fromTo(head, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.42, ease: "expo.out" }, 0.12);
+
+  entries.forEach(({ card, i, at, dir }) => {
+    const g = svg.querySelector(".lead-" + i);
+    const wire = g.querySelector(".wire"), dot = g.querySelector(".dot"), halo = g.querySelector(".halo");
+    tl.fromTo(dot, { opacity: 0, scale: 0.3, svgOrigin: dot.getAttribute("cx") + " " + dot.getAttribute("cy") }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, at);
+    tl.fromTo(halo, { opacity: 0.75, scale: 0.4, svgOrigin: halo.getAttribute("cx") + " " + halo.getAttribute("cy") }, { opacity: 0.24, scale: 1, duration: 0.45, ease: "power2.out" }, at + 0.04);
+    tl.fromTo(wire, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, at + 0.08);
+    tl.fromTo(card, { opacity: 0, x: dir * 32, y: 12 }, { opacity: 1, x: 0, y: 0, duration: 0.38, ease: "expo.out" }, at + 0.22);
+  });
+</script>

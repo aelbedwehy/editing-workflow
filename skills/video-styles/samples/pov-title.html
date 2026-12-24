@@ -1,0 +1,93 @@
+<!--sample
+{
+  "title": "عنوان اليوم بخط الإيد",
+  "about": "Handwritten day or chapter title over vlog footage: writes itself on whole words right-to-left with a hand-drawn accent swish underneath. spot: lower (under the face, keep captions off), upper (above the face, captions can stay), center (scenery clips with no face).",
+  "style": "pov-day",
+  "kind": "over",
+  "seconds": 3.6,
+  "still": 2.0,
+  "fonts": { "display": "playpen", "body": "alexandria" },
+  "colors": { "bg": "#0b0f12", "ink": "#ffffff", "accent": "#b6ff2e" },
+  "fields": [
+    { "id": "kicker", "type": "text", "label": "شارة صغيرة فوق العنوان (ممكن تفضى)", "default": "يوميات · 08:45 ص" },
+    { "id": "title", "type": "text", "label": "عنوان اليوم (من 2 لـ6 كلمات)", "default": "يوم في وسط البلد" },
+    { "id": "spot", "type": "choice", "label": "المكان على الشاشة", "options": ["lower", "center", "upper"], "default": "lower" }
+  ],
+  "sounds": [ { "at": 0.08, "kind": "pop", "why": "شارة اليوم بتظهر" }, { "at": 0.45, "kind": "whoosh", "why": "الخط تحت العنوان بيتشد" } ]
+}
+-->
+<style>
+  .scrim { position: absolute; left: 0; right: 0; pointer-events: none; }
+  .scrim.lower { bottom: 0; height: 960px; background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 52%, transparent) 46%, transparent 100%); }
+  .wide .scrim.lower { height: 540px; }
+  .scrim.upper { top: 0; height: 680px; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 42%, transparent) 52%, transparent 100%); }
+  .wide .scrim.upper { height: 420px; }
+  .scrim.center { inset: 0; background: radial-gradient(78% 44% at 50% 50%, color-mix(in srgb, var(--bg) 62%, transparent), transparent 76%); }
+  .wrap { position: absolute; left: 110px; right: 110px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .tall .wrap.lower { top: 896px; }
+  .tall .wrap.center { top: 690px; }
+  .tall .wrap.upper { top: 288px; }
+  .wide .wrap.lower { left: 220px; right: 220px; top: 604px; }
+  .wide .wrap.center { left: 220px; right: 220px; top: 360px; }
+  .wide .wrap.upper { left: 220px; right: 220px; top: 96px; }
+  .kicker { display: inline-flex; align-items: center; gap: 14px; padding: 8px 30px 10px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: 800 44px/1.3 var(--body); white-space: nowrap; transform: rotate(-2deg); box-shadow: 0 12px 28px rgba(0, 0, 0, .42); margin-bottom: 18px; }
+  .words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; max-width: 860px; font: 800 118px/1.38 var(--display); color: var(--ink); filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .72)); }
+  .wide .words { max-width: 1380px; font-size: 112px; }
+  .words .w { display: inline-block; padding: 0 6px; white-space: nowrap; }
+  .swish { margin-top: 8px; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+</style>
+<div class="scrim" data-layout-ignore></div>
+<div class="wrap">
+  <div class="kicker" data-var-text="kicker"></div>
+  <div class="words" id="__ID__-words"></div>
+  <svg class="swish" width="520" height="44" viewBox="0 0 520 44" fill="none" data-layout-ignore>
+    <path class="s1" pathLength="100" d="M498 16 C392 4, 244 24, 22 14" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="101"/>
+    <path class="s2" pathLength="100" d="M430 30 C330 22, 210 34, 88 28" stroke="var(--accent)" stroke-width="5.5" stroke-opacity="0.72" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="101"/>
+  </svg>
+</div>
+<script>
+  const spot = ["lower", "center", "upper"].includes(vars.spot) ? vars.spot : "lower";
+  $(".scrim").classList.add(spot);
+  $(".wrap").classList.add(spot);
+
+  const kicker = $(".kicker");
+  if (!vars.kicker.trim()) kicker.style.display = "none";
+  else fit(kicker, { width: TALL ? 660 : 820, lines: 1, min: 0.72, text: vars.kicker });
+
+  const box = $(".words");
+  const raw = vars.title.trim() || "يوم جديد";
+  const parts = raw.split(/\s+/);
+  const probe = make("span", "w", box, raw);
+  const maxW = TALL ? 840 : 1320;
+  const fittedSize = fit(probe, { width: maxW, lines: 2, min: 0.56, text: raw });
+  probe.remove();
+  box.style.fontSize = fittedSize + "px";
+
+  const spans = parts.map(word => make("span", "w", box, word));
+  const swishW = Math.min(TALL ? 680 : 880, Math.max(280, Math.min(maxW, widthOf(box, raw, fittedSize) * 0.92)));
+  $(".swish").setAttribute("width", Math.round(swishW));
+
+  const out = Math.max(0.8, LENGTH - 0.32);
+  tl.fromTo(".scrim", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0);
+  tl.fromTo(".scrim", { opacity: 1 }, { opacity: 0, duration: 0.28, ease: "power2.in", immediateRender: false }, out);
+  if (vars.kicker.trim()) {
+    tl.fromTo(kicker, { opacity: 0, y: 24, scale: 0.84, rotation: -6 }, { opacity: 1, y: 0, scale: 1, rotation: -2, duration: 0.28, ease: "back.out(1.7)" }, 0.06);
+    tl.fromTo(kicker, { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.22, ease: "power2.in", immediateRender: false }, out);
+  }
+
+  // Whole words write on right-to-left, never splitting Arabic letters
+  const writeSpan = Math.min(1.2, Math.max(0.45, LENGTH * 0.38));
+  const step = spans.length > 1 ? writeSpan / spans.length : 0.35;
+  spans.forEach((sp, i) => {
+    const start = 0.22 + i * step * 0.72;
+    const dur = Math.min(0.46, Math.max(0.24, step * 1.05));
+    tl.fromTo(sp, { clipPath: "inset(-25% 0% -35% 100%)", y: 14, opacity: 0.2 }, { clipPath: "inset(-25% 0% -35% 0%)", y: 0, opacity: 1, duration: dur, ease: "power2.out" }, start);
+  });
+  const swishAt = 0.22 + (spans.length - 1) * step * 0.72 + 0.14;
+  tl.fromTo(".s1", { strokeDashoffset: 101 }, { strokeDashoffset: 0, duration: 0.42, ease: "power2.inOut" }, swishAt);
+  tl.fromTo(".s2", { strokeDashoffset: 101 }, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut" }, swishAt + 0.12);
+
+  tl.fromTo(".wrap", { scale: 0.98 }, { scale: 1.025, duration: out, ease: "none" }, 0);
+  tl.fromTo(box, { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.24, ease: "power2.in", immediateRender: false }, out);
+  tl.fromTo(".swish", { opacity: 1 }, { opacity: 0, duration: 0.2, immediateRender: false }, out);
+</script>

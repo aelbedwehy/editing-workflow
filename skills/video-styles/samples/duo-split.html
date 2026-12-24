@@ -1,0 +1,164 @@
+<!--sample
+{
+  "title": "اتنين فوق بعض",
+  "about": "One wide 16:9 recording of two people shown as two crops, with a name band between them that fills with the colour of whoever speaks. x1/y1 and x2/y2 are the centre of each face in percent of the recording (from the left, from the top); zoom is percent. turns says who speaks from which moment: 1 (first, on top) or 2. On vertical video build captions with --y 600.",
+  "style": "podcast-reel",
+  "kind": "full",
+  "seconds": 7,
+  "still": 5.6,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#0e0b11", "panel": "#221d2b", "ink": "#fff8ee", "soft": "#cbc2d4", "accent": "#ffb43a", "accent2": "#52d6c2" },
+  "fields": [
+    { "id": "name1", "type": "text", "label": "اسم الأول (فوق)", "default": "كريم" },
+    { "id": "role1", "type": "text", "label": "تحت اسم الأول", "default": "المضيف" },
+    { "id": "name2", "type": "text", "label": "اسم التاني (تحت)", "default": "د. سلمى" },
+    { "id": "role2", "type": "text", "label": "تحت اسم التاني", "default": "الضيفة" },
+    { "id": "turns", "type": "list", "label": "مين بيتكلم، بينهم |", "max": 12, "default": "1 | 2 | 1" },
+    { "id": "x1", "type": "number", "label": "وش الأول: من الشمال %", "default": 26 },
+    { "id": "y1", "type": "number", "label": "وش الأول: من فوق %", "default": 27 },
+    { "id": "x2", "type": "number", "label": "وش التاني: من الشمال %", "default": 75.5 },
+    { "id": "y2", "type": "number", "label": "وش التاني: من فوق %", "default": 27 },
+    { "id": "zoom", "type": "number", "label": "زووم الاتنين %", "default": 120 }
+  ],
+  "sounds": []
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .under, .cell { position: absolute; border-radius: 46px; }
+  .under { background: var(--panel); }
+  .cell { overflow: hidden; }
+  .tall .one { left: 24px; top: 24px; width: 1032px; height: 842px; }
+  .tall .two { left: 24px; top: 1074px; width: 1032px; height: 822px; }
+  .wide .one { left: 972px; top: 24px; width: 924px; height: 1032px; }
+  .wide .two { left: 24px; top: 24px; width: 924px; height: 1032px; }
+  /* One copy of the recording; an SVG filter prints it a second time for the other person. */
+  .cams { position: absolute; inset: 0; }
+  .cams [data-footage] { position: absolute; }
+  .veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 56%, transparent); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.18), transparent 24%, transparent 72%, rgba(0,0,0,.42)); }
+  .rim { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(255,255,255,.16); }
+  .lit { position: absolute; inset: 0; border-radius: inherit; }
+  .one .lit { box-shadow: inset 0 0 0 9px var(--accent), inset 0 0 80px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .two .lit { box-shadow: inset 0 0 0 9px var(--accent2), inset 0 0 80px color-mix(in srgb, var(--accent2) 45%, transparent); }
+
+  .side { position: absolute; border-radius: 40px; overflow: hidden; background: var(--panel); box-shadow: 0 18px 36px rgba(0, 0, 0, .45); }
+  .tall .side { top: 884px; width: 510px; height: 172px; }
+  .tall .side.a { left: 546px; } .tall .side.b { left: 24px; }
+  .wide .side { top: 36px; width: 540px; height: 128px; border-radius: 32px; }
+  .wide .side.a { left: 1320px; } .wide .side.b { left: 60px; }
+  .fill { position: absolute; inset: 0; }
+  .a .fill { background: var(--accent); } .b .fill { background: var(--accent2); }
+  .row { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 26px; white-space: nowrap; color: var(--ink); }
+  .tall .a .row { left: 40px; right: 100px; } .tall .b .row { left: 100px; right: 40px; }
+  .wide .row { left: 32px; right: 32px; gap: 20px; }
+  .row b { display: block; font-size: 58px; font-weight: 800; line-height: 1.3; }
+  .row span { display: block; font-size: 40px; font-family: var(--body); font-weight: 600; line-height: 1.3; opacity: .84; }
+  .wide .row b { font-size: 46px; }
+  .wide .row span { font-size: 30px; }
+  .row > div:not(.eq) { min-width: 0; text-align: center; }
+  .row b { white-space: normal; }
+  .eq { display: flex; align-items: center; gap: 8px; height: 84px; direction: ltr; flex: none; }
+  .wide .eq { height: 64px; }
+  .eq i { width: 10px; height: 80px; border-radius: 8px; transform: scaleY(.15); }
+  .wide .eq i { height: 60px; }
+  .a .eq i { background: var(--accent); } .b .eq i { background: var(--accent2); }
+  .mic { position: absolute; left: 470px; top: 900px; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); box-shadow: 0 14px 30px rgba(0,0,0,.55); }
+  .mic i { position: absolute; inset: 12px; border-radius: 50%; border: 6px solid var(--accent); }
+  .mic i + i { border-color: var(--accent2); }
+  .wide .mic { left: 902px; top: 42px; width: 116px; height: 116px; }
+</style>
+<div class="under one"></div><div class="under two"></div>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <filter id="__ID__-twice" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-3000" y="-3000" width="8000" height="8000" color-interpolation-filters="sRGB">
+    <feOffset in="SourceGraphic" result="first" />
+    <feOffset in="SourceGraphic" result="second" />
+    <feMerge><feMergeNode in="first" /><feMergeNode in="second" /></feMerge>
+  </filter>
+</svg>
+<div class="cams" data-layout-ignore><div data-footage></div></div>
+<div class="cell one"><div class="shade"></div><div class="veil"></div><div class="lit"></div><div class="rim"></div></div>
+<div class="cell two"><div class="shade"></div><div class="veil"></div><div class="lit"></div><div class="rim"></div></div>
+<div class="side a">
+  <div class="fill"></div>
+  <div class="row"><div><b data-var-text="name1"></b><span data-var-text="role1"></span></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
+</div>
+<div class="side b">
+  <div class="fill"></div>
+  <div class="row"><div class="eq"><i></i><i></i><i></i><i></i></div><div><b data-var-text="name2"></b><span data-var-text="role2"></span></div></div>
+</div>
+<div class="mic"><i></i><i></i><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--ink)"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></div>
+<script>
+  const cells = [$(".cell.one"), $(".cell.two")], sides = [$(".side.a"), $(".side.b")];
+  // Both crops come from one copy of the footage (two data-footage boxes would get the same clip ids): the
+  // recording is placed for the first face, and the filter shifts a second print of it for the other one.
+  const rects = TALL ? [[24, 24, 1032, 842], [24, 1074, 1032, 822]] : [[972, 24, 924, 1032], [24, 24, 924, 1032]];
+  const height = Math.max(rects[0][3], rects[1][3]) * Math.max(100, vars.zoom) / 100, width = height * 16 / 9;
+  const spots = rects.map(([x, y, w, h], i) => {
+    const face = [vars["x" + (i + 1)] / 100, vars["y" + (i + 1)] / 100];
+    const target = TALL ? [0.5, i ? 0.36 : 0.44] : [0.5, 0.5];
+    const place = (size, full, at, share) => Math.min(0, Math.max(size - full, share * size - at * full));
+    return [x + place(w, width, face[0], target[0]), y + place(h, height, face[1], target[1])];
+  });
+  Object.assign($(".cams [data-footage]").style, { width: width + "px", height: height + "px", left: spots[0][0] + "px", top: spots[0][1] + "px" });
+  $$("feOffset").forEach((print, i) => {
+    const [x, y, w, h] = rects[i];
+    Object.entries({ x, y, width: w, height: h, dx: spots[i][0] - spots[0][0], dy: spots[i][1] - spots[0][1] })
+      .forEach(([name, value]) => print.setAttribute(name, value));
+  });
+  const outline = ([x, y, w, h], r = 46) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  Object.assign($(".cams").style, { filter: "url(#__ID__-twice)", clipPath: `path("${rects.map(rect => outline(rect)).join(" ")}")` });
+
+  sides.forEach((side, i) => {
+    const name = vars["name" + (i + 1)], role = vars["role" + (i + 1)], width = TALL ? 270 : 400;
+    const big = side.querySelector("b"), small = side.querySelector("span");
+    // A long name takes two lines at a readable size and gives up its second line of text.
+    fit(big, { width, text: name, min: 0.8 });
+    const long = widthOf(big, name) > width;
+    if (long) { fit(big, { width, lines: 2, text: name, min: 0.6 }); big.style.lineHeight = "1.25"; }
+    else fit(small, { width, text: role, min: 0.8 });
+    if (long || !role) small.style.display = "none";
+  });
+
+  const speakerOf = text => /^(2|٢|تحت)$/.test(text.trim()) || text.trim() === vars.name2.trim() ? 1 : 0;
+  const turns = vars.turns.map((item, i, all) => ({ who: speakerOf(item.text), at: when(item, i, all, { from: 0, to: LENGTH * 0.62 }) }))
+    .sort((a, b) => a.at - b.at);
+  if (!turns.length) turns.push({ who: 0, at: 0 });
+
+  const lit = i => [cells[i].querySelector(".lit"), sides[i].querySelector(".fill"), $$(".mic i")[i]];
+  const veil = i => cells[i].querySelector(".veil");
+  const row = i => sides[i].querySelector(".row"), bars = i => sides[i].querySelectorAll(".eq i");
+  const tone = i => (i ? vars.accent2 : vars.accent), onTone = i => accentText(tone(i));
+  // The first speaker is already lit on the first frame: a hard cut into the scene never fades.
+  [0, 1].forEach(i => {
+    const on = i === turns[0].who;
+    tl.set(lit(i), { opacity: on ? 1 : 0 }, 0);
+    tl.set(veil(i), { opacity: on ? 0 : 1 }, 0);
+    tl.set(row(i), { color: on ? onTone(i) : vars.soft }, 0);
+    tl.set(bars(i), { backgroundColor: on ? onTone(i) : tone(i) }, 0);
+  });
+  turns.forEach((turn, n) => {
+    if (!n || turn.who === turns[n - 1].who) return;
+    [0, 1].forEach(i => {
+      const on = i === turn.who;
+      tl.fromTo(lit(i), { opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0, duration: 0.18, immediateRender: false }, turn.at);
+      tl.fromTo(veil(i), { opacity: on ? 1 : 0 }, { opacity: on ? 0 : 1, duration: 0.18, immediateRender: false }, turn.at);
+      tl.fromTo(row(i), { color: on ? vars.soft : onTone(i) }, { color: on ? onTone(i) : vars.soft, duration: 0.18, immediateRender: false }, turn.at);
+      tl.fromTo(bars(i), { backgroundColor: on ? tone(i) : onTone(i) }, { backgroundColor: on ? onTone(i) : tone(i), duration: 0.18, immediateRender: false }, turn.at);
+    });
+    tl.fromTo(sides[turn.who], { scale: 1 }, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, turn.at);
+  });
+
+  // The bars move with whoever holds the floor. They are drawn from sines, not from the audio.
+  const whoAt = t => turns.reduce((who, turn) => turn.at <= t + 0.001 ? turn.who : who, turns[0].who);
+  const level = (i, n) => 0.18 + 0.82 * Math.abs(Math.sin(i * 1.9 + n * 2.3) * Math.sin(i * 0.7 - n * 1.1));
+  const STEP = 0.14;
+  for (let n = 0; n * STEP < LENGTH; n++) {
+    const t = n * STEP, who = whoAt(t);
+    [0, 1].forEach(side => sides[side].querySelectorAll(".eq i").forEach((bar, i) => {
+      const k = i % 4;
+      tl.fromTo(bar, { scaleY: n && whoAt(t - STEP) === side ? level(k, n - 1) : 0.15 },
+        { scaleY: who === side ? level(k, n) : 0.15, duration: STEP, ease: "none", immediateRender: false }, t);
+    }));
+  }
+</script>

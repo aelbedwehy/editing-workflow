@@ -1,0 +1,230 @@
+<!--sample
+{
+  "title": "وقّف وارسم على اللقطة",
+  "about": "The picture freezes at the scene start and gets drawn on, then a yellow wipe returns to the live video. marks: «دايرة = x,y,w,h», «سهم = x1,y1,x2,y2» (tail then head), «منطقة = x,y,w,h», and any other text is a label «الكلام = x,y» (2 to 4 words, one on screen: a second label replaces the first); all in percent of the frame (ring and label by their centre), each may end with @said words. face = x,y,w,h is the face box: nothing is drawn inside it. grid=on shows the frozen frame with percent lines and no marks, turn it off after. Captions stay on: labels are kept above the caption band by themselves; snapshot to check.",
+  "style": "telestrator",
+  "kind": "full",
+  "seconds": 5,
+  "still": 4,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "panel": "#0b1016", "ink": "#ffffff", "accent": "#ffd400", "accent2": "#ff3b30" },
+  "fields": [
+    { "id": "marks", "type": "list", "label": "الرسومات، بينهم |", "max": 6, "default": "دايرة = 23,67.5,40,23 | منطقة = 40,89,54,8.5 | سهم = 76,57,46,65 | الإيد بتشرح = 66,45" },
+    { "id": "face", "type": "text", "label": "مكان الوش: x,y,w,h بالمية", "default": "32,9,50,29.5" },
+    { "id": "kicker", "type": "text", "label": "السطر الصغير فوق الكلمة", "default": "خد بالك" },
+    { "id": "tag", "type": "text", "label": "كلمة الشارة فوق", "default": "وقّف هنا" },
+    { "id": "grid", "type": "choice", "label": "خطوط القياس", "options": ["off", "on"], "default": "off" }
+  ],
+  "sounds": [ { "at": 0.02, "kind": "click", "why": "اللقطة وقفت", "weight": 2 }, { "each": "marks", "kind": "tick", "why": "رسمة بتنزل" } ]
+}
+-->
+<style>
+  .stage { font-family: var(--display); }
+  .frozen { position: absolute; inset: 0; }
+  .plate, .spot { position: absolute; inset: 0; }
+  .spot { clip-path: ellipse(0px 0px at 50% 50%); }
+  .spot > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 62% at 50% 45%, transparent 55%, rgba(4, 10, 18, .62)); }
+  svg.ink { position: absolute; left: 0; top: 0; overflow: visible; }
+  .corner { position: absolute; width: 86px; height: 86px; border: 0 solid var(--ink); opacity: .92; }
+  .corner.a { left: 46px; top: 46px; border-width: 9px 0 0 9px; }
+  .corner.b { right: 46px; top: 46px; border-width: 9px 9px 0 0; }
+  .corner.c { left: 46px; bottom: 46px; border-width: 0 0 9px 9px; }
+  .corner.d { right: 46px; bottom: 46px; border-width: 0 9px 9px 0; }
+  .bug { position: absolute; top: 296px; display: flex; align-items: stretch; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45)); }
+  .bug .pause { width: 104px; background: var(--accent); display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .bug .pause i { width: 15px; height: 46px; background: var(--on-accent); }
+  .bug .name { background: var(--panel); color: var(--ink); display: flex; align-items: center; gap: 18px; padding: 6px 30px 12px; font-size: 44px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+  .bug .name i { width: 20px; height: 20px; border-radius: 50%; background: var(--accent2); margin-top: 6px; }
+  .lab { position: absolute; display: flex; flex-direction: column; align-items: flex-start; filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5)); }
+  .lab span { background: var(--panel); color: var(--ink); font-size: 42px; font-weight: 700; line-height: 1.4; padding: 4px 28px 10px; border-right: 12px solid var(--accent2); white-space: nowrap; }
+  .lab b { display: block; box-sizing: content-box; background: var(--accent); color: var(--on-accent); font-size: 92px; font-weight: 900; line-height: 1.34; padding: 6px 38px 20px; text-align: right; }
+  .scrub { position: absolute; left: 196px; right: 196px; top: 84px; height: 10px; background: rgba(255, 255, 255, .38); direction: ltr; }
+  .scrub i { position: absolute; inset: 0; background: var(--accent2); transform-origin: 0 50%; }
+  .scrub em { position: absolute; left: 0; top: -16px; width: 14px; height: 42px; margin-left: -7px; background: var(--ink); box-shadow: 0 6px 14px rgba(0, 0, 0, .5); }
+  .flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  .wipe { position: absolute; inset: 0; background: var(--accent); opacity: 0; }
+  .gridlines { position: absolute; inset: 0; display: none; direction: ltr; font: 800 24px/1 var(--display); color: #fff; text-shadow: 0 0 6px #000, 0 0 3px #000; }
+  .gridlines i { position: absolute; background: rgba(0, 255, 255, .75); }
+  .gridlines u { position: absolute; text-decoration: none; }
+  .wide .bug { top: 130px; }
+  .wide .scrub { top: 76px; }
+</style>
+<div class="frozen">
+  <div class="plate" data-footage="freeze"></div>
+  <div class="shade"></div>
+  <div class="spot"></div>
+  <svg class="ink">
+    <defs>
+      <radialGradient id="__ID__-hole"><stop offset="0.9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <mask id="__ID__-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2400" height="2400">
+        <rect x="-200" y="-200" width="2400" height="2400" fill="#fff"/><ellipse id="__ID__-face" fill="url(#__ID__-hole)"/>
+      </mask>
+    </defs>
+    <g id="__ID__-draw" mask="url(#__ID__-mask)"></g>
+  </svg>
+  <div class="labels"></div>
+  <i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
+  <div class="bug"><div class="pause"><i></i><i></i></div><div class="name"><i></i><em style="font-style: normal" data-var-text="tag"></em></div></div>
+  <div class="scrub"><i></i><em></em></div>
+</div>
+<div class="gridlines"></div>
+<div class="wipe"></div>
+<div class="flash"></div>
+<script>
+  const W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;
+  const nums = text => String(text || "").split(/[,،\s]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n));
+  const [fx, fy, fw, fh] = (() => { const n = nums(vars.face); return n.length === 4 ? n : [32, 9, 50, 29.5]; })();
+  const face = { x: fx * W / 100, y: fy * H / 100, w: fw * W / 100, h: fh * H / 100 };
+  const hole = $("#__ID__-face");
+  for (const [k, v] of Object.entries({ cx: face.x + face.w / 2, cy: face.y + face.h / 2, rx: face.w / 2 * 1.08, ry: face.h / 2 * 1.08 })) hole.setAttribute(k, v);
+  const still = $(".plate > *");
+  if (still) $(".spot").append(still.cloneNode());
+  const ink = $("svg.ink");
+  ink.setAttribute("width", W); ink.setAttribute("height", H); ink.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const draw = $("#__ID__-draw");
+  const svg = (tag, attrs, parent = draw) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    parent.append(node);
+    return node;
+  };
+  const END = LENGTH - 0.46;
+
+  // Freeze: flash, the colour drains, the corners close in.
+  tl.fromTo(".flash", { opacity: 0.85 }, { opacity: 0, duration: 0.28, ease: "power2.out" }, 0);
+  tl.fromTo(".plate", { filter: "saturate(1) brightness(1)" }, { filter: "saturate(0.45) brightness(0.8)", duration: 0.35, ease: "power2.out" }, 0.04);
+  tl.fromTo(".shade", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.04);
+  $$(".corner").forEach(corner => tl.fromTo(corner, { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 0.92, duration: 0.3, ease: "back.out(1.6)" }, 0.06));
+
+  // The badge takes the side the face is not on.
+  const bug = $(".bug");
+  const leftSide = face.x + face.w / 2 > W / 2;
+  bug.style[leftSide ? "left" : "right"] = (TALL ? 120 : 160) + "px";
+  tl.fromTo(bug, { x: leftSide ? -70 : 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: "power3.out" }, 0.1);
+  for (let t = 0.6, on = 0; t < END; t += 0.45, on = 1 - on) tl.set(".bug .name i", { opacity: on }, t);
+
+  const bar = $(".scrub i"), head = $(".scrub em");
+  const track = W - 392;
+  tl.fromTo(bar, { scaleX: 0.22 }, { scaleX: 0.58, duration: 0.4, ease: "power3.out" }, 0);
+  tl.fromTo(head, { x: track * 0.22 }, { x: track * 0.58, duration: 0.4, ease: "power3.out" }, 0);
+  tl.fromTo(".scrub", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0);
+
+  const nib = svg("circle", { r: 17, fill: "var(--ink)", stroke: "rgba(0,0,0,.45)", "stroke-width": 7, opacity: 0 }, ink);
+  const stroke = (points, at, duration, width = 17) => {
+    const d = "M" + points.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+    const common = { d, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 100, "stroke-dasharray": "100 100", opacity: 0 };
+    const under = svg("path", { ...common, stroke: "rgba(0,0,0,.42)", "stroke-width": width + 9, transform: "translate(4 8)" });
+    const top = svg("path", { ...common, stroke: "var(--accent)", "stroke-width": width });
+    for (const path of [under, top]) {
+      tl.set(path, { opacity: 1 }, at);
+      tl.fromTo(path, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration, ease: "none" }, at);
+    }
+    tl.set(nib, { opacity: 1, x: points[0][0], y: points[0][1] }, at);
+    tl.to(nib, { keyframes: points.slice(1).map(p => ({ x: p[0], y: p[1], duration: duration / (points.length - 1), ease: "none" })) }, at);
+    tl.set(nib, { opacity: 0 }, at + duration + 0.02);
+  };
+
+  // While measuring, only the lines are on the picture.
+  const marks = vars.grid === "on" ? [] : vars.marks;
+  const labels = [];
+  marks.forEach((item, i) => {
+    const at = Math.min(when(item, i, marks, { from: 0.4, to: LENGTH * 0.62 }), Math.max(0.1, END - 0.6));
+    const kind = /^(دايرة|دائرة|ring|circle)$/i.test(item.text) ? "ring" : /^(سهم|arrow)$/i.test(item.text) ? "arrow" : /^(منطقة|zone)$/i.test(item.text) ? "zone" : "label";
+    const n = nums(item.value);
+    if (kind === "ring") {
+      const [x = 50, y = 68, w = 36, h] = n;
+      const cx = x * W / 100, cy = y * H / 100, rx = w * W / 200, ry = h ? h * H / 200 : rx * 0.8;
+      const points = Array.from({ length: 90 }, (_, k) => {
+        const a = -2.5 + k / 89 * Math.PI * 2.16;
+        const grow = 1 + 0.035 * Math.sin(2.3 * a) + k / 89 * 0.07 - 0.035;
+        return [cx + rx * grow * Math.cos(a), cy + ry * grow * Math.sin(a) - k / 89 * 14];
+      });
+      stroke(points, at, 0.55);
+      // Inside the ring the picture keeps its colour, like a spotlight.
+      const spot = $(".spot");
+      tl.fromTo(spot, { clipPath: "ellipse(0px 0px at " + cx + "px " + cy + "px)", filter: "saturate(1.15) brightness(1.08)" },
+        { clipPath: "ellipse(" + rx + "px " + ry + "px at " + cx + "px " + cy + "px)", duration: 0.45, ease: "power3.out", immediateRender: false }, at + 0.2);
+    } else if (kind === "arrow") {
+      const [x1 = 80, y1 = 80, x2 = 60, y2 = 70] = n;
+      const a = [x1 * W / 100, y1 * H / 100], b = [x2 * W / 100, y2 * H / 100];
+      const dx = b[0] - a[0], dy = b[1] - a[1], bend = dx < 0 ? 0.26 : -0.26;
+      const c = [(a[0] + b[0]) / 2 - dy * bend, (a[1] + b[1]) / 2 + dx * bend];
+      const points = Array.from({ length: 32 }, (_, k) => {
+        const t = k / 31;
+        return [0, 1].map(j => (1 - t) * (1 - t) * a[j] + 2 * (1 - t) * t * c[j] + t * t * b[j]);
+      });
+      stroke(points, at, 0.34, 20);
+      const angle = Math.atan2(b[1] - c[1], b[0] - c[0]);
+      const tip = (length, spread) => [b[0] + Math.cos(angle) * 22 - Math.cos(angle + spread) * length, b[1] + Math.sin(angle) * 22 - Math.sin(angle + spread) * length];
+      const head = svg("path", { d: "M" + tip(76, 0.55) + " L" + [b[0] + Math.cos(angle) * 22, b[1] + Math.sin(angle) * 22] + " L" + tip(76, -0.55),
+        fill: "none", stroke: "var(--accent)", "stroke-width": 22, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0 });
+      tl.set(head, { opacity: 1 }, at + 0.32);
+      tl.fromTo(head, { scale: 0.2, svgOrigin: b[0] + " " + b[1] }, { scale: 1, duration: 0.2, ease: "back.out(2.4)", immediateRender: false }, at + 0.32);
+    } else if (kind === "zone") {
+      const [x = 8, y = 86, w = 84, h = 10] = n;
+      const l = x * W / 100, t = y * H / 100, wide = w * W / 100, tall = h * H / 100, lean = wide * 0.11;
+      const d = "M" + (l + lean) + " " + t + " L" + (l + wide - lean) + " " + t + " L" + (l + wide) + " " + (t + tall) + " L" + l + " " + (t + tall) + " Z";
+      const zone = svg("g", { opacity: 0 });
+      svg("path", { d, fill: "var(--accent2)", "fill-opacity": 0.4 }, zone);
+      const edge = svg("path", { d, fill: "none", stroke: "var(--ink)", "stroke-width": 9, "stroke-dasharray": "30 22" }, zone);
+      tl.set(zone, { opacity: 1 }, at);
+      tl.fromTo(zone, { scaleY: 0, svgOrigin: (l + wide / 2) + " " + (t + tall) }, { scaleY: 1, duration: 0.36, ease: "power3.out", immediateRender: false }, at);
+      tl.fromTo(edge, { strokeDashoffset: 0 }, { strokeDashoffset: -52 * Math.round((LENGTH - at) * 2), duration: LENGTH - at, ease: "none", immediateRender: false }, at);
+    } else labels.push({ item, at, x: (n[0] ?? 66) * W / 100, y: (n[1] ?? 46) * H / 100 });
+  });
+
+  labels.forEach(({ item, at, x, y }, i) => {
+    const box = make("div", "lab", $(".labels"));
+    // One finding at a time: the next label takes the place of this one.
+    if (labels[i + 1]) tl.fromTo(box, { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, Math.max(at + 0.3, labels[i + 1].at - 0.08));
+    const kicker = i === 0 && vars.kicker ? make("span", "", box, vars.kicker) : null;
+    const word = make("b", "", box, item.text);
+    const room = TALL ? 660 : 620;
+    fit(word, { width: room, lines: 2, text: item.text });
+    const one = widthOf(word, item.text);
+    let inner = Math.min(one, room), rows = 1;
+    if (one > room) {
+      const parts = item.text.split(/\s+/);
+      // The narrowest two-line split, so the yellow block has no hole on one side.
+      inner = Math.min(room, ...parts.slice(1).map((_, k) => Math.max(widthOf(word, parts.slice(0, k + 1).join(" ")), widthOf(word, parts.slice(k + 1).join(" ")))));
+      rows = 2;
+    }
+    word.style.width = (inner + 8) + "px";
+    const size = parseFloat(getComputedStyle(word).fontSize);
+    const width = Math.max(inner + 8 + 76, kicker ? widthOf(kicker, vars.kicker) + 68 : 0);
+    const height = rows * size * 1.34 + 26 + (kicker ? 74 : 0);
+    const edge = TALL ? 120 : 140, top = TALL ? 396 : 90, bottom = TALL ? 990 : H - 270;
+    const left = Math.min(Math.max(x - width / 2, edge), W - edge - width);
+    let at_y = Math.min(Math.max(y - height / 2, top), bottom - height);
+    // A label never sits on the face.
+    if (left < face.x + face.w && left + width > face.x && at_y < face.y + face.h && at_y + height > face.y) {
+      const below = face.y + face.h + 12, above = face.y - height - 12;
+      at_y = below + height > bottom && above >= top ? above : below;
+    }
+    box.style.left = left + "px"; box.style.top = at_y + "px"; box.style.width = width + "px";
+    if (kicker) tl.fromTo(kicker, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.22, ease: "power3.out" }, at);
+    tl.fromTo(word, { clipPath: "inset(0% 0% 0% 100%)", x: 50 }, { clipPath: "inset(0% 0% 0% 0%)", x: 0, duration: 0.3, ease: "power4.out" }, at + 0.06);
+  });
+  draw.parentNode.append(nib);
+
+  // A slanted band crosses and takes the frozen picture with it; the live video is underneath.
+  const lean = 210, from = W + 460, to = -460;
+  const frozenAt = x => "polygon(-900px 0px, " + (x + lean) + "px 0px, " + (x - lean) + "px " + H + "px, -900px " + H + "px)";
+  const bandAt = x => "polygon(" + (x + lean - 170) + "px 0px, " + (x + lean + 170) + "px 0px, " + (x - lean + 170) + "px " + H + "px, " + (x - lean - 170) + "px " + H + "px)";
+  tl.set(".wipe", { opacity: 1 }, END);
+  tl.fromTo(".wipe", { clipPath: bandAt(from) }, { clipPath: bandAt(to), duration: LENGTH - END - 0.02, ease: "power1.inOut", immediateRender: false }, END);
+  tl.fromTo(".frozen", { clipPath: frozenAt(from) }, { clipPath: frozenAt(to), duration: LENGTH - END - 0.02, ease: "power1.inOut", immediateRender: false }, END);
+  tl.set(".wipe", { opacity: 0 }, LENGTH - 0.02);
+
+  if (vars.grid === "on") {
+    const grid = $(".gridlines");
+    grid.style.display = "block";
+    for (let p = 10; p < 100; p += 10) {
+      const v = make("i", "", grid), h = make("i", "", grid);
+      v.style.cssText = "left:" + p + "%;top:0;bottom:0;width:2px"; h.style.cssText = "top:" + p + "%;left:0;right:0;height:2px";
+      make("u", "", grid, "x" + p).style.cssText = "left:" + p + "%;top:6px;margin-left:4px";
+      make("u", "", grid, "y" + p).style.cssText = "top:" + p + "%;left:6px;margin-top:4px";
+    }
+  }
+</script>

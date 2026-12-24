@@ -1,11 +1,11 @@
-import { autoUpdate } from './auto-update.mjs'
 import { desktopReady, runHyperFrames } from './desktop.mjs'
 import { formatDuration, runSteps } from './progress.mjs'
+import { describe, refresh, versionOf } from './session.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, chmodSync, statSync } from 'node:fs'
 import { homedir, arch, platform } from 'node:os'
-import { delimiter, dirname, join } from 'node:path'
+import { basename, delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -17,18 +17,29 @@ const runtime = process.env.EDITING_WORKFLOW_HOME || (windows
 const hfVersion = '0.10.15'
 const args = process.argv.slice(2)
 const checkOnly = args[0] === '--check'
+const opening = args[0] === '--session'
 const toolMode = args[0] === '--run' || args[0] === '--paths'
-// Re-enter once to load updated modules before handling the original command.
-const reloaded = process.env.EDITING_WORKFLOW_RELOADED === '1'
+const updating = args[0] === '--run' && args[1] === 'update'
+
+// Update first, then start again so the command below runs from the new files.
+let copy = { status: process.env.EDITING_WORKFLOW_RELOADED, kept: process.env.EDITING_WORKFLOW_KEPT }
 delete process.env.EDITING_WORKFLOW_RELOADED
-if (!reloaded && !checkOnly && !(args[1] === 'update' && args.length > 2) && await autoUpdate(root)) {
-  const child = spawnSync(process.execPath, [process.argv[1], ...args], {
-    stdio: 'inherit', windowsHide: true, env: {...process.env, EDITING_WORKFLOW_RELOADED: '1'}
-  })
-  process.exit(child.status ?? 1)
+delete process.env.EDITING_WORKFLOW_KEPT
+if (!copy.status && !checkOnly && !updating) {
+  copy = await refresh(root, { runtime, opening: !toolMode })
+  if (copy.status === 'updated') {
+    const child = spawnSync(process.execPath, [process.argv[1], ...args], {
+      stdio: 'inherit', windowsHide: true,
+      env: { ...process.env, EDITING_WORKFLOW_RELOADED: copy.status, EDITING_WORKFLOW_KEPT: copy.kept ?? '' },
+    })
+    process.exit(child.status ?? 1)
+  }
 }
-if (args[0] === '--run' && args[1] === 'update' && args.length === 2 && existsSync(join(root, '.workflow-access'))) {
-  process.exit(0)
+if (!opening && ['updated', 'edited', 'failed'].includes(copy.status)) console.error(describe(copy, versionOf(root)))
+if (updating && existsSync(join(root, '.workflow-access')) && args[2] !== '--to') {
+  const result = await refresh(root, { runtime, opening: true, replace: args[2] === '--replace', dry: args[2] === '--check' })
+  console.log(describe(result, versionOf(root)))
+  process.exit(['updated', 'current', 'available'].includes(result.status) ? 0 : 1)
 }
 const tools = join(runtime, 'tools')
 const media = join(runtime, 'media')
@@ -87,13 +98,23 @@ function command(program, args, { quiet = false, timeout = 900_000, allowFailure
   return result
 }
 
+// Antivirus on Windows can hold files that were just extracted, so a rename is tried for a while.
+function move(from, to) {
+  for (let attempt = 0; ; attempt++) {
+    try { return renameSync(from, to) } catch (error) {
+      if (!windows || attempt >= 40 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500)
+    }
+  }
+}
+
 function runCommandAsync(program, args, {
-  timeout = 900_000, allowFailure = false, reporter = null,
+  cwd = existsSync(runtime) ? runtime : root, timeout = 900_000, allowFailure = false, reporter = null,
   heartbeatLabel = null, heartbeatMs = 10_000, streamOutput = false,
 } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(program, args, {
-      cwd: existsSync(runtime) ? runtime : root,
+      cwd,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
@@ -237,9 +258,11 @@ async function download(url, output, sha256, { reporter = null, label = null, ex
     : null
 
   try {
+    // Relative names: curl on Windows cannot open a path under an Arabic user name.
+    // Slow internet may take as long as it needs; only a download that stops moving is given up.
     await runCommandAsync(curl, ['--fail', '--location', '--silent', '--show-error', '--retry', '2',
-      '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '20', '--max-time', '900',
-      '--dump-header', headerFile, '--output', output, url], { timeout: 960_000 })
+      '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '20', '--speed-limit', '1024', '--speed-time', '60',
+      '--dump-header', basename(headerFile), '--output', basename(output), url], { cwd: dirname(output), timeout: 0 })
   } finally {
     if (progressTimer) clearInterval(progressTimer)
     rmSync(headerFile, { force: true })
@@ -254,7 +277,7 @@ async function download(url, output, sha256, { reporter = null, label = null, ex
 async function staging(action) {
   const stage = mkdtempSync(join(runtime, 'install-'))
   try { return await action(stage) }
-  finally { rmSync(stage, { recursive: true, force: true }) }
+  finally { rmSync(stage, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }) }
 }
 
 function desktopApp() {
@@ -278,8 +301,8 @@ async function installDesktop(reporter) {
     const archive = join(stage, 'desktop.zip')
     await download(asset.url, archive, asset.sha256, { reporter, label: 'HyperFrames desktop archive' })
     reporter?.phase('Extracting HyperFrames desktop archive…')
-    await runCommandAsync(tar, ['-xf', archive, '-C', stage], {
-      reporter, heartbeatLabel: 'extracting HyperFrames desktop archive',
+    await runCommandAsync(tar, ['-xf', basename(archive)], {
+      cwd: stage, reporter, heartbeatLabel: 'extracting HyperFrames desktop archive',
     })
     if (windows) {
       // Install the official portable build where the HyperFrames CLI looks for the app.
@@ -290,9 +313,9 @@ async function installDesktop(reporter) {
       reporter?.phase('Installing HyperFrames portable build…')
       mkdirSync(dirname(windowsAppDir), { recursive: true })
       if (existsSync(windowsAppDir)) {
-        renameSync(windowsAppDir, join(dirname(windowsAppDir), `HyperFrames.previous-${Date.now()}`))
+        move(windowsAppDir, join(dirname(windowsAppDir), `HyperFrames.previous-${Date.now()}`))
       }
-      renameSync(packageDir, windowsAppDir)
+      move(packageDir, windowsAppDir)
     } else {
       const app = join(stage, 'HyperFrames.app')
       reporter?.phase('Verifying HyperFrames.app code signature…')
@@ -328,8 +351,8 @@ async function installMedia(reporter) {
       reporter, label: 'micromamba bootstrap',
     })
     reporter?.phase('Extracting micromamba…')
-    await runCommandAsync(tar, ['-xf', archive, '-C', stage, entry], {
-      reporter, heartbeatLabel: 'extracting micromamba',
+    await runCommandAsync(tar, ['-xf', basename(archive), entry], {
+      cwd: stage, reporter, heartbeatLabel: 'extracting micromamba',
     })
     reporter?.phase(`Installing ${wanted.join(', ')} via micromamba…`)
     await runCommandAsync(join(stage, entry), [existsSync(join(media, 'conda-meta')) ? 'install' : 'create',
@@ -354,7 +377,7 @@ async function installDownloader(reporter) {
       reporter, label: asset,
     })
     if (!windows) chmodSync(file, 0o755)
-    renameSync(file, join(tools, 'yt-dlp' + exe))
+    move(file, join(tools, 'yt-dlp' + exe))
   })
 }
 
@@ -371,8 +394,8 @@ async function installWhisperModel(reporter) {
       file, '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe', {
         reporter, label: 'ggml-base.bin', expectedBytes: whisperModelBytes,
       })
-    renameSync(file, whisperModel)
-  } finally { rmSync(stage, { recursive: true, force: true }) }
+    move(file, whisperModel)
+  } finally { rmSync(stage, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }) }
 }
 
 async function installCli(reporter) {
@@ -395,14 +418,14 @@ async function installSkills(reporter) {
         reporter, label: 'HyperFrames skills bundle',
       })
     reporter?.phase('Extracting HyperFrames skills…')
-    await runCommandAsync(tar, ['-xf', archive, '-C', stage], {
-      reporter, heartbeatLabel: 'extracting HyperFrames skills',
+    await runCommandAsync(tar, ['-xf', basename(archive)], {
+      cwd: stage, reporter, heartbeatLabel: 'extracting HyperFrames skills',
     })
     const bundle = join(stage, 'hyperframes')
     if (existsSync(dirname(skills))) {
-      renameSync(dirname(skills), join(runtime, `hyperframes.previous-${Date.now()}`))
+      move(dirname(skills), join(runtime, `hyperframes.previous-${Date.now()}`))
     }
-    renameSync(bundle, dirname(skills))
+    move(bundle, dirname(skills))
   })
 }
 
@@ -440,29 +463,60 @@ async function installFolders(reporter) {
   for (const folder of missing) mkdirSync(folder, { recursive: true })
 }
 
+// Cheap enough to run every time the folder is opened.
+const looksInstalled = () => Boolean(existsSync(cli) && skillsReady() && desktopApp())
+
 process.env.EDITING_PRESETS_HOME ||= join(root, '..', 'creator-editing-presets')
 
 function reportPaths() {
   console.log(JSON.stringify({ desktop: desktopApp(), skills, downloads: join(home, 'Downloads'), presets: process.env.EDITING_PRESETS_HOME }))
 }
 
-if (toolMode) {
+// Workflow tools started with --run <name>, next to the installed programs.
+const scripts = {
+  'download-video': 'skills/download-video/download.mjs',
+  color: 'scripts/color/cli.mjs',
+  captions: 'skills/captions/captions.mjs',
+  board: 'skills/explain-board/board.mjs',
+  vox: 'skills/video-styles/vox.mjs',
+  scene: 'skills/video-styles/scene.mjs',
+  style: 'skills/my-style/style.mjs',
+  cut: 'skills/clean-cut/cut.mjs',
+  sound: 'skills/sound-effects/sound.mjs',
+  thumb: 'skills/thumbnail/thumb.mjs',
+  transcript: 'skills/video-transcript/transcript.mjs',
+  'check-video': 'skills/pre-publish/check-video.mjs',
+  gemini: 'skills/gemini-media/gemini.mjs',
+  'codex-image': 'skills/codex-images/codex-image.mjs',
+}
+const programs = ['ffmpeg', 'ffprobe', 'yt-dlp', 'whisper-cli']
+
+if (opening) {
+  console.log(describe(copy, versionOf(root)))
+  console.log(looksInstalled() ? 'Tools: ready.' : 'Tools: not installed on this computer yet. Suggest that the user types: setup')
+} else if (toolMode) {
+  // Workflow tools find the pinned CLI and the private data folder here.
+  process.env.EDITING_WORKFLOW_CLI = cli
+  process.env.EDITING_WORKFLOW_HOME = runtime
+  const [tool, ...parameters] = args.slice(1)
   if (args[0] === '--paths') reportPaths()
-  else if (args[1] === 'hyperframes') process.exitCode = runHyperFrames(cli, args.slice(2), desktopApp())
-  else if (!['ffmpeg', 'ffprobe', 'yt-dlp', 'whisper-cli', 'download-video', 'color', 'update'].includes(args[1])) {
-    throw new Error('Usage: setup --run <hyperframes|ffmpeg|ffprobe|yt-dlp|whisper-cli|download-video|color|update> [arguments]')
-  } else {
-    const [tool, ...parameters] = args.slice(1)
-    const script = {
-      'download-video': join(root, 'skills', 'download-video', 'download.mjs'),
-      color: join(root, 'scripts', 'color', 'cli.mjs'),
-      update: join(root, 'scripts', parameters[0] === '--to' ? 'upgrade-folder.mjs' : 'update.mjs')
-    }[tool]
+  else if (tool === 'hyperframes') process.exitCode = runHyperFrames(cli, parameters, desktopApp())
+  else {
+    const script = tool === 'update'
+      ? join('scripts', parameters[0] === '--to' ? 'upgrade-folder.mjs' : 'update.mjs')
+      : Object.hasOwn(scripts, tool) ? scripts[tool] : null
+    if (!script && !programs.includes(tool)) {
+      console.error(`${tool ? `There is no tool called "${tool}". ` : ''}Usage: setup --run <${['hyperframes', ...programs, ...Object.keys(scripts), 'update'].join('|')}> [arguments]`)
+      process.exit(2)
+    }
     if (tool === 'update' && parameters[0] === '--to') {
-      if (parameters.length !== 2) throw new Error('Usage: update --to <fresh-sibling-folder>')
+      if (parameters.length !== 2) {
+        console.error('Usage: setup --run update --to <fresh-sibling-folder>')
+        process.exit(2)
+      }
       parameters.shift()
     }
-    const processArgs = script ? [script, ...parameters] : parameters
+    const processArgs = script ? [join(root, script), ...parameters] : parameters
     // Keep the caller's project directory for HyperFrames commands.
     const result = spawnSync(script ? process.execPath : tool + exe, processArgs, { stdio: 'inherit', windowsHide: true })
     process.exitCode = result.status ?? 1

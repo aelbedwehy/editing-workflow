@@ -1,0 +1,171 @@
+<!--sample
+{
+  "title": "شاشة القفل والإشعارات",
+  "about": "A phone lock screen. mode=pile: notifications land one by one (the pressure, the noise). mode=clear: they start full and are swiped away one by one, keep=last leaves the last, keep=none ends on a calm screen. Item: «عنوان = التفاصيل», optionally starting with رسالة: ايميل: فلوس: تنبيه: ميعاد: قلب: or فيديو: for the icon. Keep captions off while it plays.",
+  "style": "clean-os",
+  "kind": "full",
+  "seconds": 5,
+  "still": 4.2,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "bg": "#27408f", "panel": "#ffffff", "ink": "#111527", "soft": "#565d74", "accent": "#3d6bff", "accent2": "#ffab85" },
+  "fields": [
+    { "id": "time", "type": "text", "label": "الساعة", "default": "11:47" },
+    { "id": "date", "type": "text", "label": "التاريخ", "default": "الخميس 14 مايو" },
+    { "id": "items", "type": "list", "label": "الإشعارات، بينهم |", "max": 7, "default": "فيديو: العميل = التعديل رقم 12 وصل | ايميل: الشغل = محتاجينه الصبح | تنبيه: التليفون = البطارية 4% | ميعاد: الاجتماع = بدأ من ربع ساعة | رسالة: ماما = إنت فين يا ابني؟" },
+    { "id": "mode", "type": "choice", "label": "بتتكوّم ولا بتتمسح", "options": ["pile", "clear"], "default": "pile" },
+    { "id": "keep", "type": "choice", "label": "في المسح: إيه اللي يفضل", "options": ["last", "none"], "default": "none" },
+    { "id": "calm", "type": "text", "label": "الكلام لما الشاشة تفضى", "default": "مفيش حاجة مستعجلة" }
+  ],
+  "sounds": [ { "each": "items", "kind": "pop", "why": "إشعار" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); color: #ffffff; }
+  .wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bar { position: absolute; left: 70px; right: 70px; top: 46px; direction: ltr; display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
+  .head { position: absolute; left: 0; right: 0; top: 190px; text-align: center; text-shadow: 0 4px 28px rgba(10, 16, 60, .28); }
+  .lock { display: block; margin: 0 auto 8px; }
+  .date { font-size: 48px; font-weight: 500; line-height: 1.5; }
+  .clock { direction: ltr; font-size: 260px; font-weight: 600; line-height: 1.04; letter-spacing: -4px; }
+  .cards { position: absolute; left: 100px; right: 100px; top: 618px; height: 660px; color: var(--ink); }
+  .card { position: absolute; left: 0; right: 0; top: 0; height: 198px; box-sizing: border-box; display: flex; align-items: center; gap: 30px; padding: 0 34px; border-radius: 52px; background: color-mix(in srgb, var(--panel) 90%, transparent); box-shadow: 0 24px 48px rgba(18, 24, 80, .26), inset 0 2px 0 rgba(255, 255, 255, .7); transform-origin: 50% 100%; }
+  .icon { flex: none; width: 128px; height: 128px; border-radius: 38px; display: grid; place-items: center; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .32); }
+  .text { flex: 1; min-width: 0; }
+  .text b, .text p { display: block; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .text b { font-size: 52px; font-weight: 800; line-height: 1.45; margin-bottom: -6px; }
+  .text p { font-size: 47px; font-weight: 400; line-height: 1.66; color: var(--soft); }
+  .now { align-self: flex-start; margin-top: 34px; font-size: 40px; color: var(--soft); line-height: 1.2; white-space: nowrap; }
+  .calm { position: absolute; left: 120px; right: 120px; top: 720px; text-align: center; }
+  .calm i { display: grid; place-items: center; width: 210px; height: 210px; margin: 0 auto 36px; border-radius: 50%; background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: 0 30px 60px rgba(18, 24, 80, .3); }
+  .calm b { display: block; font-size: 80px; font-weight: 700; line-height: 1.45; text-wrap: balance; text-shadow: 0 4px 30px rgba(10, 16, 60, .45); }
+  .homebar { position: absolute; left: 50%; bottom: 34px; width: 340px; height: 12px; margin-left: -170px; border-radius: 6px; background: rgba(255, 255, 255, .85); }
+  .wide .head { left: 1060px; right: 100px; top: 230px; } .wide .clock { font-size: 270px; }
+  .wide .cards { left: 130px; right: 960px; top: 230px; }
+  .wide .calm { left: 130px; right: 960px; top: 300px; }
+  .wide .bar { top: 36px; }
+</style>
+<svg class="wall" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="__ID__-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--bg)"/>
+      <stop offset=".34" style="stop-color: color-mix(in srgb, var(--bg) 52%, var(--accent))"/>
+      <stop offset=".56" style="stop-color: color-mix(in srgb, var(--accent2) 52%, var(--accent))"/>
+      <stop offset=".72" style="stop-color: var(--accent2)"/>
+    </linearGradient>
+    <radialGradient id="__ID__-sun"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" style="stop-color: var(--accent2)" stop-opacity=".75"/><stop offset="1" style="stop-color: var(--accent2)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="__ID__-h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--accent2) 66%, var(--accent))"/><stop offset="1" style="stop-color: color-mix(in srgb, var(--accent) 80%, var(--accent2))"/></linearGradient>
+    <linearGradient id="__ID__-h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--accent) 70%, var(--accent2))"/><stop offset="1" style="stop-color: var(--bg)"/></linearGradient>
+    <linearGradient id="__ID__-h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--bg) 70%, var(--accent))"/><stop offset="1" style="stop-color: color-mix(in srgb, var(--bg) 62%, #000000)"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#__ID__-sky)"/>
+  <g class="land" data-layout-allow-overflow>
+    <circle cx="300" cy="1270" r="470" fill="url(#__ID__-sun)"/>
+    <path d="M-60 1430C170 1250 360 1290 560 1390s380 40 580-150V1980H-60z" fill="url(#__ID__-h1)"/>
+    <path d="M-60 1520c250-30 420 190 700 110s330-190 500-170V1980H-60z" fill="url(#__ID__-h2)"/>
+    <path d="M-60 1750c220-150 470-110 690-10s360 40 510-60V1980H-60z" fill="url(#__ID__-h3)"/>
+  </g>
+</svg>
+<div class="bar"><svg width="52" height="34" viewBox="0 0 26 17" fill="currentColor"><rect x="0" y="12" width="4" height="5" rx="1"/><rect x="7" y="8" width="4" height="9" rx="1"/><rect x="14" y="4" width="4" height="13" rx="1"/><rect x="21" y="0" width="4" height="17" rx="1"/></svg><svg width="66" height="32" viewBox="0 0 33 16" fill="none"><rect x="1" y="1" width="27" height="14" rx="4" stroke="currentColor" stroke-width="1.600" opacity=".6"/><rect x="3.500" y="3.500" width="17" height="9" rx="2" fill="currentColor"/><path d="M30.500 5.500v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></div>
+<div class="head">
+  <svg class="lock" width="50" height="62" viewBox="0 0 24 30" fill="currentColor"><rect x="2" y="13" width="20" height="16" rx="4"/><path d="M6 13V8a6 6 0 0 1 12 0v5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+  <div class="date" data-var-text="date"></div>
+  <div class="clock" data-var-text="time"></div>
+</div>
+<div class="cards"></div>
+<div class="calm"><i><svg width="120" height="120" viewBox="0 0 24 24" fill="var(--accent)"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></i><b data-var-text="calm"></b></div>
+<div class="homebar"></div>
+<script>
+  const GLYPH = {
+    "رسالة": ["M10 14h44a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H30L16 58V48h-6a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z", "color-mix(in srgb, var(--accent) 62%, #12c48b)"],
+    "ايميل": ["M5 13h54v38H5zM9 19l23 17 23-17", "var(--accent)"],
+    "فلوس": ["M4 15h56v34H4zM32 22a10 10 0 1 0 .1 0z", "color-mix(in srgb, #12b07a 85%, var(--accent))"],
+    "تنبيه": ["M32 5a18 18 0 0 0-18 18v12L7 46h50l-7-11V23A18 18 0 0 0 32 5zM25 51a7 7 0 0 0 14 0z", "color-mix(in srgb, var(--accent2) 45%, #f0364f)"],
+    "ميعاد": ["M7 11h50v47H7zM7 25h50M20 5v11M44 5v11", "color-mix(in srgb, var(--accent2) 70%, #f08a00)"],
+    "قلب": ["M32 56S6 41 6 23a13.500 13.500 0 0 1 26-6 13.500 13.500 0 0 1 26 6c0 18-26 33-26 33z", "color-mix(in srgb, #f0367a 75%, var(--accent2))"],
+    "فيديو": ["M4 15h40v34H4zM47 27l13-9v28l-13-9z", "color-mix(in srgb, var(--accent) 55%, #9a4dff)"],
+  };
+  const glyph = (name, colour) => {
+    const lines = name === "ايميل" || name === "ميعاد" || name === "فلوس";
+    if (!lines) return '<path d="' + GLYPH[name][0] + '" fill="#ffffff"/>';
+    if (name === "ايميل") return '<rect x="5" y="13" width="54" height="38" rx="7" fill="#ffffff"/><path d="M9 19l23 17 23-17" fill="none" style="stroke:' + colour + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (name === "فلوس") return '<rect x="4" y="15" width="56" height="34" rx="6" fill="#ffffff"/><circle cx="32" cy="32" r="10" style="fill:' + colour + '"/>';
+    return '<rect x="7" y="11" width="50" height="47" rx="9" fill="#ffffff"/><path d="M7 25h50" style="stroke:' + colour + '" stroke-width="5"/><path d="M20 5v11M44 5v11" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><path d="M22 41l7 7 13-14" fill="none" style="stroke:' + colour + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  };
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const skyInk = accentText(vars.bg);
+  $(".stage").style.color = skyInk;
+  $(".homebar").style.background = skyInk === "#ffffff" ? "rgba(255, 255, 255, .85)" : "rgba(16, 18, 20, .35)";
+  const AGES = ["دلوقتي", "من دقيقتين", "من 5 دقايق", "من ربع ساعة", "من نص ساعة", "من ساعة", "إمبارح"];
+  const items = vars.items, box = $(".cards"), clear = vars.mode === "clear";
+  const names = Object.keys(GLYPH);
+  const times = items.map((item, i) => clear
+    ? when(item, i, items, { from: 0.8, to: Math.max(1.1, LENGTH - (vars.keep === "last" ? 1.3 : 1.5)) })
+    : when(item, i, items, { from: 0.25, to: Math.max(0.5, LENGTH * 0.66) }));
+  const cards = items.map((item, i) => {
+    const found = /^([^:]{2,8}):\s*([\s\S]+)$/.exec(item.text);
+    const kind = found && GLYPH[found[1].replace(/[إأ]/g, "ا")] ? found[1].replace(/[إأ]/g, "ا") : "";
+    const name = kind || names[[6, 1, 3, 4, 0, 2, 5][i % 7]];
+    const card = make("div", "card", box);
+    card.id = "__ID__-card-" + i;
+    card.style.zIndex = String(clear ? 20 - i : i + 1);
+    const icon = make("div", "icon", card);
+    icon.style.background = "linear-gradient(150deg, color-mix(in srgb, " + GLYPH[name][1] + " 68%, #ffffff), " + GLYPH[name][1] + " 72%)";
+    icon.innerHTML = '<svg width="70" height="70" viewBox="0 0 64 64">' + glyph(name, GLYPH[name][1]) + "</svg>";
+    const text = make("div", "text", card);
+    const headText = kind ? found[2] : item.text;
+    const title = make("b", "", text), body = make("p", "", text);
+    title.innerHTML = bidi(headText);
+    const room = TALL ? 520 : 470;
+    fit(title, { width: room, min: 0.72, text: headText });
+    if (item.value) {
+      body.innerHTML = bidi(item.value);
+      fit(body, { width: room, min: 0.78, text: item.value });
+    } else body.style.display = "none";
+    make("span", "now", card, clear ? AGES[Math.min(i, AGES.length - 1)] : "دلوقتي");
+    return card;
+  });
+  // Depth 0 is the top card. From the fourth on they tuck under the third.
+  const place = depth => depth < 3 ? { y: depth * 214, scale: 1, opacity: 1 }
+    : { y: 428 + Math.min(depth - 2, 2) * 26, scale: 1 - Math.min(depth - 2, 2) * 0.06, opacity: depth > 4 ? 0 : 1 };
+  // A card tucked under the third shows only its edge, never its words.
+  const inside = card => [...card.children];
+  const move = (card, from, to, at, duration = 0.32) => {
+    tl.fromTo(card, place(from), { ...place(to), duration, ease: "power3.out", immediateRender: false }, at);
+    if ((from < 3) !== (to < 3)) tl.fromTo(inside(card), { opacity: from < 3 ? 1 : 0 }, { opacity: to < 3 ? 1 : 0, duration: duration * 0.6, immediateRender: false }, at);
+  };
+
+  if (!TALL) $(".wall").setAttribute("viewBox", "0 800 1080 608");
+  tl.fromTo(".land", { y: 46 }, { y: 0, duration: LENGTH, ease: "power1.out" }, 0);
+  if (clear) {
+    cards.forEach((card, i) => {
+      tl.set(card, place(i), 0);
+      if (i > 2) tl.set(inside(card), { opacity: 0 }, 0);
+    });
+    const last = items.length - 1;
+    cards.forEach((card, i) => {
+      const at = times[i];
+      if (i === last && vars.keep === "last") {
+        tl.fromTo(card, { scale: 1, boxShadow: "0 0 0 0px " + vars.accent }, { scale: 1.06, boxShadow: "0 0 0 9px " + vars.accent, duration: 0.4, ease: "back.out(2)", immediateRender: false }, at);
+        return;
+      }
+      tl.fromTo(card, { x: 0, opacity: 1 }, { x: 1150, opacity: 0.3, duration: 0.3, ease: "power2.in", immediateRender: false }, at - 0.06);
+      tl.set(card, { opacity: 0 }, at + 0.25);
+      for (let next = i + 1; next < items.length; next++) move(cards[next], next - i, next - i - 1, at + 0.14);
+    });
+    if (vars.keep === "none") tl.fromTo(".calm", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, times[last] + 0.25);
+    else tl.set(".calm", { opacity: 0 }, 0);
+  } else {
+    tl.set(".calm", { opacity: 0 }, 0);
+    cards.forEach((card, i) => {
+      const at = times[i];
+      tl.set(card, { opacity: 0 }, 0);
+      tl.fromTo(card, { opacity: 0, y: -90, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.6)", immediateRender: false }, at);
+      for (let older = 0; older < i; older++) move(cards[older], i - older - 1, i - older, at, 0.26);
+    });
+    // The phone itself cannot take it any more.
+    if (items.length > 3) {
+      const at = times[items.length - 1] + 0.28;
+      [-18, 16, -13, 10, -6, 3, 0].forEach((x, n, all) => tl.fromTo(box, { x: n ? all[n - 1] : 0 }, { x, duration: 0.05, immediateRender: false }, at + n * 0.05));
+    }
+  }
+</script>

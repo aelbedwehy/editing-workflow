@@ -1,0 +1,29 @@
+{
+"about": "Every file here is CC0 1.0 (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/ . Times are seconds inside the file: hit is where the sound lands (its peak). loud and peak are dBFS as the sound comes out of a render (one-channel files play 3 dB hotter there).",
+"sounds": {
+  "whoosh-1": {"kind":"whoosh","seconds":0.424,"hit":0.085,"loud":-7.6,"peak":-1.4,"title":"Whoosh","author":"qubodup","source":"https://freesound.org/people/qubodup/sounds/60013/","licence":"CC0 1.0"},
+  "whoosh-2": {"kind":"whoosh","seconds":0.397,"hit":0.096,"loud":-4,"peak":-1.1,"title":"whoosh low","author":"MeanRaccoon","source":"https://freesound.org/people/MeanRaccoon/sounds/830856/","licence":"CC0 1.0"},
+  "whoosh-3": {"kind":"whoosh","seconds":0.17,"hit":0.038,"loud":-3.9,"peak":2.2,"title":"Swish Single 4","author":"deleted_user_6479820","source":"https://freesound.org/people/deleted_user_6479820/sounds/393811/","licence":"CC0 1.0"},
+  "pop-1": {"kind":"pop","seconds":0.113,"hit":0.005,"loud":-1.8,"peak":3.2,"title":"POP SFX Neutral","author":"ethernel0","source":"https://freesound.org/people/ethernel0/sounds/776016/","licence":"CC0 1.0"},
+  "pop-2": {"kind":"pop","seconds":0.092,"hit":0.003,"loud":-2,"peak":3,"title":"ppop.wav","author":"Narjara","source":"https://freesound.org/people/Narjara/sounds/527522/","licence":"CC0 1.0"},
+  "pop-3": {"kind":"pop","seconds":0.24,"hit":0.005,"loud":0,"peak":3.5,"title":"Plop!","author":"Breviceps","source":"https://freesound.org/people/Breviceps/sounds/447910/","licence":"CC0 1.0"},
+  "click-1": {"kind":"click","seconds":0.09,"hit":0.003,"loud":-12.7,"peak":-0.4,"title":"Classic Click","author":"adh.dreaming","source":"https://freesound.org/people/adh.dreaming/sounds/671105/","licence":"CC0 1.0"},
+  "click-2": {"kind":"click","seconds":0.123,"hit":0.005,"loud":-10.3,"peak":2,"title":"Mouse_Click_1","author":"Mediasaur","source":"https://freesound.org/people/Mediasaur/sounds/788933/","licence":"CC0 1.0"},
+  "click-3": {"kind":"click","seconds":0.094,"hit":0,"loud":-12.5,"peak":2.2,"title":"Interface Sounds: click_001","author":"Kenney","source":"https://kenney.nl/assets/interface-sounds","licence":"CC0 1.0"},
+  "tick-1": {"kind":"tick","seconds":0.021,"hit":0,"loud":-10.6,"peak":2.9,"title":"Click / Tick","author":"Squirrel_404","source":"https://freesound.org/people/Squirrel_404/sounds/683048/","licence":"CC0 1.0"},
+  "tick-2": {"kind":"tick","seconds":0.073,"hit":0,"loud":-5.4,"peak":2.5,"title":"Soft UI Button Click","author":"Jummit","source":"https://freesound.org/people/Jummit/sounds/528561/","licence":"CC0 1.0"},
+  "tick-3": {"kind":"tick","seconds":0.02,"hit":0.001,"loud":-4,"peak":2.1,"title":"Points_Tick2","author":"BaggoNotes","source":"https://freesound.org/people/BaggoNotes/sounds/721514/","licence":"CC0 1.0"},
+  "riser-1": {"kind":"riser","seconds":2.014,"hit":2.005,"loud":-4,"peak":2.4,"title":"Cinematic Riser #3 subtle","author":"BeaconStudio","source":"https://freesound.org/people/BeaconStudio/sounds/859482/","licence":"CC0 1.0"},
+  "riser-2": {"kind":"riser","seconds":2.459,"hit":2.215,"loud":-10.1,"peak":0,"title":"Riser sound effect short.wav","author":"syntheffects","source":"https://freesound.org/people/syntheffects/sounds/685256/","licence":"CC0 1.0"},
+  "impact-1": {"kind":"impact","seconds":0.271,"hit":0.058,"loud":0.2,"peak":3,"title":"soft_impact3","author":"peoplearehappy","source":"https://freesound.org/people/peoplearehappy/sounds/841274/","licence":"CC0 1.0"},
+  "impact-2": {"kind":"impact","seconds":0.747,"hit":0.035,"loud":-4.6,"peak":0,"title":"Oil Drum Soft Impact.wav","author":"DeVern","source":"https://freesound.org/people/DeVern/sounds/524817/","licence":"CC0 1.0"},
+  "impact-3": {"kind":"impact","seconds":0.527,"hit":0.004,"loud":0.4,"peak":3.1,"title":"Impact Sounds: impactSoft_heavy_000","author":"Kenney","source":"https://kenney.nl/assets/impact-sounds","licence":"CC0 1.0"},
+  "typing-1": {"kind":"typing","seconds":3.004,"hit":0,"loud":-6.9,"peak":-0.7,"title":"typing","author":"Alivvie","source":"https://freesound.org/people/Alivvie/sounds/323432/","licence":"CC0 1.0","changed":"first 3 s only"},
+  "typing-2": {"kind":"typing","seconds":3,"hit":0,"loud":-13.6,"peak":-2.3,"title":"Keyboard typing","author":"Breviceps","source":"https://freesound.org/people/Breviceps/sounds/447909/","licence":"CC0 1.0","changed":"first 3 s only"},
+  "ding-1": {"kind":"ding","seconds":0.079,"hit":0,"loud":-11.1,"peak":-0.6,"title":"Lil Pip","author":"adh.dreaming","source":"https://freesound.org/people/adh.dreaming/sounds/634690/","licence":"CC0 1.0"},
+  "ding-2": {"kind":"ding","seconds":1.617,"hit":0,"loud":-12.1,"peak":2.2,"title":"Triangle_Open_04","author":"cabled_mess","source":"https://freesound.org/people/cabled_mess/sounds/349504/","licence":"CC0 1.0","changed":"first 1.6 s only"},
+  "transition-1": {"kind":"transition","seconds":0.836,"hit":0.099,"loud":-10.6,"peak":-1.3,"title":"Swipe.wav","author":"LilMati","source":"https://freesound.org/people/LilMati/sounds/702773/","licence":"CC0 1.0"},
+  "transition-2": {"kind":"transition","seconds":0.359,"hit":0.026,"loud":-0.2,"peak":3.2,"title":"Broomstick whoosh 3 - Quiet - OKM1","author":"Sadiquecat","source":"https://freesound.org/people/Sadiquecat/sounds/816262/","licence":"CC0 1.0"},
+  "room-1": {"kind":"room","seconds":10.965,"hit":0,"loud":-29.7,"peak":-16.8,"title":"Roomtone Bedroom Yew","author":"leonelmail","source":"https://freesound.org/people/leonelmail/sounds/329569/","licence":"CC0 1.0","changed":"cut to 10 s starting at 5 s"}
+}
+}

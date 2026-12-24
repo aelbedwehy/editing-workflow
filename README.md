@@ -1,35 +1,43 @@
-# Creator Editing Workflow
+# Editing Flow
 
-نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+مونتاج الفيديو بالكلام. بتفتح الفولدر ده في مساعد الـ AI اللي عندك، وتكتب عايز إيه بالمصري، والفيديو بيتفتح قدامك في HyperFrames تكمّل عليه بإيدك.
 
-فك الضغط، وافتح فولدر الوركفلو في مساعد الـ AI بتاعك على جهاز المونتاج (Claude Code أو Codex أو Gemini CLI أو OpenCode)، واكتب **setup**.
-التجهيز بيثبّت تطبيق HyperFrames على جهازك لو ناقص. بعد كل تعديل أو تصدير، المشروع بيتفتح فيه عشان تقدر تكمّل بإيدك.
-هتشوف إيه اللي جاهز، وإيه اللي بيتسطّب، وفاضل كام خطوة. استنى `READY`، وبعدها قول اسم الفيديو والمطلوب.
+بيشتغل مع **Claude Code** و**Codex** و**OpenCode** و**Antigravity**، على Mac وWindows.
 
-| قول للمساعد | اللي هيحصل |
+## ابدأ
+
+1. فك الضغط، وافتح الفولدر نفسه في المساعد.
+2. اكتب **setup** واستنى كلمة `READY`.
+3. اكتب: **«إيه اللي أقدر أعمله هنا؟»**
+
+## تقدر تقول له
+
+| اكتب | هيحصل إيه |
 | --- | --- |
-| `setup` | [تجهيز الأدوات](START.md) على Mac أو Windows |
-| «لوّن الفيديو زي الصورة دي» | [مقارنة قبل وبعد](docs/color.md) لكل مشهد قبل التطبيق |
-| «احفظ التلوين ده كبريست» | حفظ اللوك في مكتبتك الخاصة برّه الوركفلو |
-| «حدّث الوركفلو» | [تحديث آمن](docs/update.md) من غير استبدال مشاريعك |
+| «شيل السكتات والكلام المتكرر من reel.mp4» | قص نضيف، وانت اللي بتوافق على اللي يتشال |
+| «اعمل كابشن رقم 2» | كابشن عربي بـ8 أشكال، كلمة بكلمة للريلز وسطر للفيديو الطويل |
+| «اشرح الـ3 خطوات دي على سبورة» | سبورة بتتكتب وانت بتتكلم |
+| «اعمل الفيديو بستايل فوكس» | قصاصات ورق وعناوين مطبوعة |
+| «وريني أشكال الفيديو» | 25 ستايل بالصور، تختار منهم برقم |
+| «اعملّي ستايل باسمي» | 3 أشكال على صورتك وألوانك، تختار واحد ويحفظه |
+| «اكتبلي سكريبت عن …» | 3 هوكات تختار منهم، وبعدها السكريبت |
+| «حوّل الكلام ده لصوت مصري» | صوت بيقرا السكريبت |
+| «طلّع 5 ريلز من الفيديو الطويل ده» | أحسن مقاطع واقفة لوحدها |
+| «بص على الفيديو قبل ما أنزله» | مراجعة، وعنوان ووصف جاهزين |
+| «إزاي أستعمل السبورة؟» | شرح خطوة خطوة |
 
-The core works with no presets. No creator, LUT or color look ships with it.
+كل الـ skills: [القايمة](skills/README.md) أو [الدليل PDF](docs/skills-guide.pdf).
 
-## First run
+## بيحدّث نفسه
 
-Open the extracted folder itself, even if you renamed it. Say `setup` in a local agent on the
-editing computer. No second download of the workflow or Git account is needed. If you already
-use the Claude Code plugin, `/creator-editing-workflow:setup-workflow` starts the same process.
-See [START.md](START.md) for terminal commands and [updates](docs/update.md) for later releases.
+كل ما تفتحه بيدوّر على إصدار جديد وينزّله لوحده، ومشاريعك وفيديوهاتك وأساليبك المحفوظة ما بتتلمسش. لو النت فاصل بيكمّل بالنسخة اللي عندك. [التفاصيل](docs/update.md) · [الجديد](docs/whats-new.md)
 
-## Edit and save styles
+النسخة اللي نزّلتها من صفحة العميل ليك لوحدك. ما تشاركش الملف ولا ملف التفعيل اللي جواه.
 
-- **«عدّل الكابشن في الثواني …»** updates the editable HyperFrames project and opens the desktop editor.
-- **«صدّر MP4»** requests an export.
-- **«ضيف content creator اسمه …»** creates a creator module.
-- **«ضيف theme لـ … فيها …»** adds a reusable theme.
-- **«احفظ التعليمات دي في module بتاع …»** saves preferences for future edits.
+## فلوس؟
 
-Original footage lives in `~/Downloads/`. Browse
-[icons and motion references](references/README.md), or follow the guide to
-[add a creator or theme](CONTRIBUTING.md).
+المونتاج والكابشن والسبورة والمؤثرات والتلوين شغالين على جهازك ببلاش. أدوات التوليد (ElevenLabs وHiggsfield وغيرها) ليها حسابات وأسعار، والمساعد لازم يقولك السعر وياخد موافقتك الأول.
+
+---
+
+**For developers.** Agents start from [AGENTS.md](AGENTS.md). Each skill is a folder in [skills/](skills/) with a `SKILL.md` for the agent and a `GUIDE.md` for the person. Setup details are in [START.md](START.md), creator styles in [CONTRIBUTING.md](CONTRIBUTING.md). As a Claude Code plugin: `/creator-editing-workflow:setup-workflow`. MIT licensed; bundled fonts, sounds and icons keep their own licences next to them.

@@ -1,0 +1,182 @@
+<!--sample
+{
+  "title": "صفحة كتاب وقلم أحمر",
+  "about": "A printed page from an old book; a red pencil underlines the one key line when the speaker says it (end the key value with ' @first words' as written in words.json). Keep the key line to 4-10 words they really say. Captions can stay: the caption band holds nothing to read.",
+  "style": "old-paper",
+  "kind": "full",
+  "seconds": 6,
+  "still": 5,
+  "fonts": { "display": "amiri", "body": "amiri", "extra": ["ruqaa"] },
+  "colors": { "bg": "#2c1b13", "panel": "#ecdfc0", "ink": "#2a1c10", "soft": "#7d6448", "accent": "#a92f1d", "accent2": "#a9834a" },
+  "fields": [
+    { "id": "head", "type": "text", "label": "عنوان الصفحة من فوق", "default": "الباب التالت" },
+    { "id": "number", "type": "text", "label": "رقم الصفحة", "default": "٤٧" },
+    { "id": "before", "type": "text", "label": "الكلام الهادي قبل السطر", "default": "كل واحد بدأ حاجة جديدة استعجل عليها في أولها، وقعد يعد الأيام ويستنى نتيجة تبان من أول أسبوع." },
+    { "id": "key", "type": "list", "label": "السطر المهم، وبعده @الكلام اللي القلم يبدأ عنده", "max": 1, "default": "اللي بيكمّل من غير ما يشوف نتيجة، هو اللي بيوصل" },
+    { "id": "after", "type": "text", "label": "الكلام الهادي بعد السطر", "default": "مش لأنه أشطر من غيره، لكن لأنه فضل مكانه لما الباقيين زهقوا ومشيوا، وكل يوم زود سطر صغير." },
+    { "id": "note", "type": "text", "label": "ملحوظة بالقلم (ممكن تفضى)", "default": "دي الخلاصة" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "whoosh", "why": "الصفحة بتستقر", "weight": 2 } ]
+}
+-->
+<style>
+  .stage { background: radial-gradient(120% 80% at 82% 6%, color-mix(in srgb, var(--bg) 62%, #b9763a) 0%, var(--bg) 48%, color-mix(in srgb, var(--bg) 62%, #000) 100%); }
+  .wood { position: absolute; inset: 0; opacity: .55; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1920'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .11' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .36 0 0 0 0 .24 0 0 0 -1.7 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"); }
+  .camera { position: absolute; inset: 0; }
+  .book { position: absolute; }
+  .under { position: absolute; inset: 0; background: color-mix(in srgb, var(--panel) 80%, #5a3d1e); box-shadow: 0 34px 70px rgba(0, 0, 0, .55); border-radius: 6px 10px 12px 6px; }
+  .under.one { transform: translate(-13px, 15px) rotate(-.9deg); }
+  .under.two { transform: translate(9px, 9px) rotate(.55deg); background: color-mix(in srgb, var(--panel) 88%, #5a3d1e); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+  .sheet { position: absolute; inset: 0; background: var(--panel); overflow: hidden; border-radius: 4px 8px 8px 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+  .grain { position: absolute; inset: 0; opacity: .6; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .55 -.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  .age { position: absolute; inset: 0; background:
+      radial-gradient(circle at 12% 22%, rgba(140, 86, 34, .26) 0 5px, rgba(140, 86, 34, .08) 16px, transparent 40px),
+      radial-gradient(circle at 88% 68%, rgba(140, 86, 34, .3) 0 7px, rgba(140, 86, 34, .07) 22px, transparent 52px),
+      radial-gradient(circle at 17% 87%, rgba(140, 86, 34, .22) 0 4px, transparent 30px),
+      radial-gradient(circle at 74% 9%, rgba(140, 86, 34, .18) 0 3px, transparent 24px),
+      radial-gradient(ellipse 60% 40% at 0% 100%, rgba(128, 82, 32, .28), transparent 70%),
+      linear-gradient(to left, rgba(70, 40, 12, .34), rgba(70, 40, 12, .07) 46px, transparent 120px),
+      radial-gradient(ellipse 100% 90% at 50% 45%, transparent 62%, rgba(130, 84, 34, .34) 100%); }
+  .ribbon { position: absolute; top: -20px; width: 46px; height: 206px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #000), var(--accent) 45%, color-mix(in srgb, var(--accent) 72%, #000)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%); box-shadow: 0 8px 14px rgba(0, 0, 0, .4); filter: drop-shadow(0 6px 6px rgba(40, 16, 4, .35)); }
+  .wide .ribbon { height: 136px; }
+  .running { position: absolute; display: flex; justify-content: space-between; align-items: baseline; font-size: 44px; line-height: 1.4; color: var(--soft); white-space: nowrap; }
+  .rules { position: absolute; height: 9px; border-top: 3px solid var(--soft); border-bottom: 1px solid var(--soft); opacity: .75; }
+  .text { position: absolute; margin: 0; font-size: 46px; line-height: 1.75; color: var(--soft); text-align: justify; text-align-last: center; overflow: hidden; }
+  .wide .text { font-size: 38px; line-height: 1.55; }
+  .key { position: absolute; }
+  .line { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; color: var(--ink); text-shadow: 0 0 1px var(--ink); }
+  .strokes { position: absolute; left: 0; top: 0; overflow: visible; mix-blend-mode: multiply; }
+  .orn { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+  .note { position: absolute; font: 700 58px/1.3 "Aref Ruqaa"; color: var(--accent); white-space: nowrap; transform: rotate(-5deg); }
+  .pencil { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; }
+  .pencil svg { position: absolute; left: -14px; top: -44px; overflow: visible; transform-origin: 14px 44px; filter: drop-shadow(20px 30px 12px rgba(30, 12, 2, .42)); }
+  .light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 60% at 78% 10%, rgba(255, 196, 110, .2), transparent 60%), radial-gradient(130% 100% at 55% 42%, transparent 52%, rgba(20, 8, 2, .5) 100%); }
+</style>
+<div class="wood"></div>
+<div class="camera">
+  <div class="book">
+    <div class="under one"></div><div class="under two"></div>
+    <div class="sheet"><div class="age"></div><div class="grain"></div></div>
+    <div class="ribbon"></div>
+  </div>
+  <div class="print">
+    <div class="running"><span data-var-text="head"></span><span data-var-text="number"></span></div>
+    <div class="rules"></div>
+    <p class="text before" data-var-text="before"></p>
+    <div class="key" data-layout-allow-overflow></div>
+    <div class="orn"><svg width="360" height="44" viewBox="0 0 360 44" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"><path d="M6 22h110M244 22h110"/><path d="M180 6l14 16-14 16-14-16z" fill="var(--soft)" stroke="none"/><path d="M122 22c10-16 30-12 30 0-8 6-18 2-14-5M238 22c-10-16-30-12-30 0 8 6 18 2 14-5"/></svg></div>
+    <p class="text after" data-var-text="after"></p>
+    <div class="note" data-var-text="note"></div>
+  </div>
+  <div class="pencil" data-layout-ignore><svg width="560" height="88" viewBox="0 0 560 88">
+    <g transform="rotate(0)">
+      <path d="M14 44 92 18v52z" fill="#dcae74"/>
+      <path d="M14 44 92 18v17z" fill="#eac795"/>
+      <path d="M14 44 44 34v20z" fill="var(--accent)"/>
+      <path d="M92 18h402v17H92c-8-4-8-13 0-17z" fill="var(--accent)"/>
+      <path d="M92 18h402v17H92z" fill="#fff" opacity=".16"/>
+      <path d="M92 35h402v18H92c-9-4-9-14 0-18z" fill="var(--accent)"/>
+      <path d="M92 53h402v17H92c-8-4-8-13 0-17z" fill="var(--accent)"/>
+      <path d="M92 53h402v17H92z" fill="#000" opacity=".28"/>
+      <path d="M430 18h14v52h-14zM454 18h8v52h-8z" fill="var(--accent2)"/>
+      <path d="M494 18h30c14 0 22 12 22 26s-8 26-22 26h-30z" fill="color-mix(in srgb, var(--accent) 66%, #000)"/>
+    </g>
+  </svg></div>
+</div>
+<div class="light"></div>
+<script>
+  const G = TALL
+    ? { W: 1080, book: [56, 120, 968, 1640], left: 130, width: 820, head: 232, rules: 312, before: [344, 2], key: [544, 490], size: 98, orn: 1148, after: [1290, 3], ribbon: 330, note: 130, rest: [430, 1560], tilt: 17 }
+    : { W: 1920, book: [250, 46, 1420, 1100], left: 360, width: 1200, head: 96, rules: 172, before: [192, 2], key: [324, 390], size: 96, orn: 790, after: [866, 2], ribbon: 300, note: 380, rest: [318, 350], tilt: 90 };
+  const put = (selector, style) => Object.assign($(selector).style, style);
+  put(".book", { left: G.book[0] + "px", top: G.book[1] + "px", width: G.book[2] + "px", height: G.book[3] + "px" });
+  put(".ribbon", { left: G.ribbon - 56 + "px" });
+  const span = { left: G.left + "px", width: G.width + "px" };
+  put(".running", { ...span, top: G.head + "px" });
+  put(".rules", { ...span, top: G.rules + "px" });
+  [["before", G.before], ["after", G.after]].forEach(([name, [top, rows]]) => {
+    const element = $(".text." + name);
+    put(".text." + name, { ...span, top: top + "px" });
+    fit(element, { width: G.width - 20, lines: rows, min: 0.8, text: vars[name] });
+    element.style.maxHeight = parseFloat(getComputedStyle(element).lineHeight) * rows + "px";
+  });
+
+  // The key line is broken into its own lines here, so the pencil knows where each one starts and ends.
+  const key = $(".key"), said = vars.key[0] || { text: "" }, text = said.text;
+  const probe = make("div", "line", key, text);
+  probe.style.fontSize = G.size + "px";
+  const size = fit(probe, { width: G.width, lines: 3, min: 0.62, text });
+  // Same number of lines at the narrowest width that still gives it, so no word is left alone at the end.
+  // A number stays beside the word it counts.
+  const units = text.split(/\s+/).reduce((out, word) => {
+    if (/^[0-9٠-٩]+$/.test(out[out.length - 1] || "")) out[out.length - 1] += " " + word;
+    else out.push(word);
+    return out;
+  }, []);
+  const wrap = width => units.reduce((rows, word) => {
+    const last = rows[rows.length - 1];
+    if (last && widthOf(probe, last + " " + word, size) <= width) rows[rows.length - 1] = last + " " + word;
+    else rows.push(word);
+    return rows;
+  }, []);
+  let narrow = G.width;
+  while (narrow > G.width * 0.4 && wrap(narrow - 20).length === wrap(G.width).length) narrow -= 20;
+  // The writer's own commas make better line ends than any width rule.
+  const clauses = text.split(/(?<=[،,.؛:])\s+/);
+  const lines = clauses.length > 1 && clauses.length <= 3 && clauses.every(part => widthOf(probe, part, size) <= G.width) ? clauses : wrap(narrow);
+  const widths = lines.map(line => widthOf(probe, line, size));
+  probe.remove();
+  const lineH = size * 1.66, top = Math.max(G.key[0], G.key[0] + (G.key[1] - lineH * lines.length) / 2);
+  put(".key", { left: G.left + "px", width: G.width + "px", top: top + "px", height: lineH * lines.length + "px" });
+  lines.forEach((line, i) => {
+    const element = make("div", "line", key, line);
+    Object.assign(element.style, { top: i * lineH + "px", fontSize: size + "px", lineHeight: lineH + "px" });
+  });
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "strokes");
+  svg.setAttribute("width", G.width);
+  svg.setAttribute("height", lineH * lines.length);
+  key.append(svg);
+  const under = i => i * lineH + lineH * 0.9;
+  const ends = widths.map(width => [G.width / 2 + width / 2 + 6, G.width / 2 - width / 2 - 14]);
+  const strokes = ends.map(([right, left], i) => {
+    const y = under(i), dx = left - right;
+    const d = "M" + right + " " + (y + 3) + " C" + (right + dx * 0.3) + " " + (y - 6) + " " + (right + dx * 0.66) + " " + (y + 7) + " " + left + " " + (y - 7);
+    return [[11, 0.92, 0], [4, 0.55, 9]].map(([weight, alpha, drop]) => {
+      const path = document.createElementNS(ns, "path");
+      Object.entries({ d, pathLength: 100, fill: "none", stroke: vars.accent, "stroke-width": weight, "stroke-linecap": "round", "stroke-opacity": alpha, "stroke-dasharray": "100 200", "stroke-dashoffset": 101, transform: "translate(" + drop * 2 + " " + drop + ")" })
+        .forEach(([name, value]) => path.setAttribute(name, value));
+      svg.append(path);
+      return path;
+    });
+  });
+
+  const note = $(".note");
+  note.style.left = G.note + "px";
+  note.style.top = Math.min(top + lineH * lines.length + 6, G.orn - 84) + "px";
+  if (!vars.note.trim()) note.style.display = "none";
+  else fit(note, { width: TALL ? 440 : 420, lines: 1, text: vars.note });
+  put(".orn", { top: G.orn + "px" });
+
+  // The page lands in a few held steps, like a hand setting it down, then the camera creeps towards the line.
+  const focus = (G.W / 2) + "px " + (G.key[0] + G.key[1] / 2) + "px";
+  tl.fromTo(".camera", { scale: 1.11, y: 54, rotation: -2.2, transformOrigin: focus }, { scale: 1, y: 0, rotation: -0.5, duration: 0.6, ease: "steps(7)" }, 0);
+  tl.fromTo(".camera", { scale: 1 }, { scale: 1.065, duration: Math.max(0.1, LENGTH - 0.6), ease: "none", immediateRender: false }, 0.6);
+
+  const start = Math.min(Math.max(said.at ?? 1.1, 0.4), LENGTH - 1.2);
+  const each = Math.min(0.8, (LENGTH - start - 0.55) / lines.length);
+  const at = (i, side) => ({ x: G.left + ends[i][side], y: top + under(i) + (side ? -7 : 3) });
+  tl.fromTo(".pencil", { x: at(0, 0).x + 340, y: at(0, 0).y + 420 }, { ...at(0, 0), duration: 0.4, ease: "power2.out" }, start - 0.4);
+  tl.fromTo(".pencil svg", { rotation: 46 }, { rotation: 38, duration: 0.4 }, start - 0.4);
+  strokes.forEach((pair, i) => {
+    const from = start + i * each, draw = each * 0.76;
+    tl.fromTo(pair, { strokeDashoffset: 101 }, { strokeDashoffset: 0, duration: draw, ease: "power1.inOut" }, from);
+    tl.fromTo(".pencil", at(i, 0), { ...at(i, 1), duration: draw, ease: "power1.inOut", immediateRender: false }, from);
+    if (strokes[i + 1]) tl.fromTo(".pencil", at(i, 1), { ...at(i + 1, 0), duration: each - draw, ease: "power1.inOut", immediateRender: false }, from + draw);
+  });
+  const done = start + each * (lines.length - 1) + each * 0.76;
+  tl.fromTo(".pencil", at(lines.length - 1, 1), { x: G.rest[0], y: G.rest[1], duration: 0.55, ease: "power2.inOut", immediateRender: false }, done);
+  tl.fromTo(".pencil svg", { rotation: 38 }, { rotation: G.tilt, duration: 0.55, immediateRender: false }, done);
+  if (vars.note.trim()) tl.fromTo(note, { clipPath: "inset(-30% 0% -40% 100%)" }, { clipPath: "inset(-30% 0% -40% 0%)", duration: 0.55, ease: "none" }, Math.min(done + 0.25, LENGTH - 0.65));
+</script>

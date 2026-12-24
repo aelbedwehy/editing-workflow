@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./setup.sh --session",
+            "commandWindows": ".\\setup.cmd --session",
+            "timeout": 240,
+            "statusMessage": "Editing Flow: checking for updates"
+          }
+        ]
+      }
+    ]
+  }
+}

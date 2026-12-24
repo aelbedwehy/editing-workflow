@@ -33,7 +33,7 @@ for (const value of args) {
     ...cookieArgs, '--no-playlist', '--restrict-filenames', '-S', 'res,vcodec:h264,acodec:aac',
     '--merge-output-format', 'mp4', '-P', output,
     '-o', `${date}-${site}-%(uploader|uploader_id|NA)s-%(id)s.%(ext)s`,
-    '--print', 'after_move:filepath', '--', value,
+    '--encoding', 'utf-8', '--print', 'after_move:filepath', '--', value,
   ], { stdio: 'inherit', windowsHide: true })
   if (result.status !== 0) {
     process.exitCode = 1

@@ -1,0 +1,655 @@
+<!--sample
+{
+  "title": "مسح هولوجرام لشكل ثلاثي الأبعاد",
+  "about": "Full-frame 3D hologram HUD scan: a glowing wireframe object on a rotating projector pad, locked by target boxes with 2 to 4 telemetry labels and values. object is one of phone, box, book, coffee, car, laptop. points: 'label = value @spoken words' (2 to 4 items). Keep captions off while this scene is up.",
+  "style": "hologram",
+  "kind": "full",
+  "seconds": 5,
+  "still": 4.2,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#030b11", "panel": "#071a26", "ink": "#ecfbff", "soft": "#78d6e8", "accent": "#16e2f5", "accent2": "#ffb020" },
+  "fields": [
+    { "id": "object", "type": "choice", "label": "الشكل ثلاثي الأبعاد", "options": ["phone", "box", "book", "coffee", "car", "laptop"], "default": "phone" },
+    { "id": "title", "type": "text", "label": "اسم الحاجة فوق", "default": "الموبايل" },
+    { "id": "mode", "type": "text", "label": "كلمة الشارة فوق (ممكن تفضى)", "default": "مسح هولوجرام" },
+    { "id": "points", "type": "list", "label": "البيانات: الاسم = القيمة @الكلام (من 2 لـ4)", "max": 4, "default": "الإشعارات = مقفولة | البطارية = 18 ساعة | التركيز = كامل" }
+  ],
+  "sounds": [
+    { "at": 0.04, "kind": "whoosh", "why": "شاشة الهولوجرام بتفتح", "weight": 2 },
+    { "each": "points", "kind": "click", "why": "قفل على جزء من الشكل" }
+  ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--body); }
+  .bg-glow { position: absolute; inset: 0; background:
+    radial-gradient(62% 48% at 50% 42%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%),
+    radial-gradient(85% 65% at 50% 56%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 78%),
+    radial-gradient(120% 100% at 50% 50%, transparent 45%, rgba(0, 0, 0, .72) 100%); }
+  .wide .bg-glow { background:
+    radial-gradient(46% 68% at 31% 52%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    radial-gradient(95% 95% at 50% 50%, transparent 48%, rgba(0, 0, 0, .72) 100%); }
+  .hud-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .scanlines { position: absolute; inset: 0; pointer-events: none; opacity: .22; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, .55) 3px 5px); }
+  .power { position: absolute; inset: 0; background: var(--bg); pointer-events: none; z-index: 9; }
+  .power-bar { position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; background: #ffffff; box-shadow: 0 0 36px 14px var(--accent); opacity: 0; pointer-events: none; z-index: 10; }
+  .header { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; z-index: 4; }
+  .tall .header { left: 120px; right: 120px; top: 240px; align-items: center; text-align: center; }
+  .wide .header { right: 112px; width: 710px; top: 112px; align-items: flex-start; text-align: right; }
+  .mode-row { display: inline-flex; align-items: center; gap: 16px; padding: 8px 26px 10px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 2px solid color-mix(in srgb, var(--accent) 48%, transparent); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .mode-row i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 14px var(--accent2); flex: none; }
+  .mode-row span { font: 700 40px/1.25 var(--display); color: var(--soft); white-space: nowrap; }
+  .title { margin: 0; font: 900 98px/1.18 var(--display); color: var(--ink); white-space: nowrap; text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 55%, transparent), 0 10px 28px rgba(0, 0, 0, .65); }
+  .wide .title { font-size: 92px; }
+  .cards { position: absolute; display: grid; gap: 22px; z-index: 5; }
+  .tall .cards { left: 108px; right: 108px; top: 1148px; grid-template-columns: 1fr 1fr; }
+  .tall .cards.n1 { grid-template-columns: 1fr; left: 160px; right: 160px; }
+  .tall .cards.n3 .card:last-child { grid-column: 1 / -1; }
+  .wide .cards { right: 112px; width: 710px; top: 326px; grid-template-columns: 1fr; gap: 20px; }
+  .wide .cards.n4 { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { position: relative; padding: 20px 28px 24px; background: color-mix(in srgb, var(--panel) 88%, #000); border: 2px solid color-mix(in srgb, var(--accent) 44%, transparent); border-right: 7px solid var(--accent); border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 0 28px color-mix(in srgb, var(--accent) 12%, transparent); overflow: hidden; }
+  .card.hot { border-color: color-mix(in srgb, var(--accent2) 72%, transparent); border-right-color: var(--accent2); box-shadow: 0 18px 42px rgba(0, 0, 0, .6), 0 0 32px color-mix(in srgb, var(--accent2) 24%, transparent), inset 0 0 30px color-mix(in srgb, var(--accent2) 14%, transparent); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 6px; }
+  .card-label { font: 700 40px/1.3 var(--display); color: var(--soft); white-space: nowrap; }
+  .card-idx { font: 800 32px/1 var(--display); color: color-mix(in srgb, var(--accent) 75%, var(--ink)); direction: ltr; unicode-bidi: isolate; opacity: .82; }
+  .card-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .card-val { font: 900 66px/1.25 var(--display); color: var(--accent2); white-space: nowrap; text-shadow: 0 0 22px color-mix(in srgb, var(--accent2) 48%, transparent); }
+  .card-bars { display: none; align-items: flex-end; gap: 8px; height: 54px; padding-bottom: 6px; flex: none; }
+  .card-bars i { width: 12px; border-radius: 3px; background: var(--accent2); box-shadow: 0 0 12px color-mix(in srgb, var(--accent2) 60%, transparent); transform-origin: 50% 100%; }
+  .tall .cards.n3 .card:last-child .card-bars, .tall .cards.n1 .card-bars { display: flex; }
+  .tall .cards.n3 .card:last-child .card-val { font-size: 76px; }
+  .tall .cards.n1 .card-val { font-size: 86px; }
+  .wide .cards.n4 .card-val { font-size: 56px; }
+  .card-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .card-bar i { display: block; height: 100%; background: var(--accent); transform-origin: 100% 50%; }
+  .card.hot .card-bar i { background: var(--accent2); box-shadow: 0 0 14px var(--accent2); }
+  .card-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; }
+</style>
+<div class="bg-glow" data-layout-ignore></div>
+<svg class="hud-svg" data-layout-ignore>
+  <defs>
+    <filter id="__ID__-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5.5" result="b1"/>
+      <feGaussianBlur stdDeviation="14" result="b2"/>
+      <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="__ID__-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <pattern id="__ID__-dots" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="24" r="2" fill="var(--accent)" opacity="0.28"/>
+    </pattern>
+    <radialGradient id="__ID__-dotmask-g" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="72%" stop-color="#fff" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="__ID__-dotmask"><rect width="100%" height="100%" fill="url(#__ID__-dotmask-g)"/></mask>
+    <linearGradient id="__ID__-cone" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="__ID__-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="18%" stop-color="var(--accent)" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="__ID__-padcore">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="32%" stop-color="var(--accent)" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="var(--accent)" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="__ID__-reveal"><rect id="__ID__-reveal-rect" x="0" y="0" width="1920" height="1920"/></clipPath>
+  </defs>
+  <g class="layer-grid" mask="url(#__ID__-dotmask)"></g>
+  <g class="layer-cone"></g>
+  <g class="layer-pad"></g>
+  <g class="layer-dust"></g>
+  <g class="layer-obj-wrap" clip-path="url(#__ID__-reveal)"><g class="layer-obj"></g></g>
+  <g class="layer-scan"></g>
+  <g class="layer-locks"></g>
+  <g class="layer-chrome"></g>
+</svg>
+<div class="header">
+  <div class="mode-row"><i></i><span data-var-text="mode"></span></div>
+  <h1 class="title" data-var-text="title"></h1>
+</div>
+<div class="cards"></div>
+<div class="scanlines" data-layout-ignore></div>
+<div class="power" data-layout-ignore></div>
+<div class="power-bar" data-layout-ignore></div>
+<script>
+  const W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;
+  const ns = "http://www.w3.org/2000/svg";
+  const stageSvg = $("svg.hud-svg");
+  stageSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.append(n);
+    return n;
+  };
+
+  // Header fitting
+  if (!vars.mode.trim()) $(".mode-row").style.display = "none";
+  else fit($(".mode-row span"), { width: TALL ? 640 : 540, lines: 1, min: 0.72, text: vars.mode });
+  fit($(".title"), { width: TALL ? 820 : 690, lines: 1, min: 0.56, text: vars.title });
+
+  // Background dot grid with gentle parallax
+  const gGrid = $(".layer-grid");
+  el("rect", { x: -80, y: -80, width: W + 160, height: H + 160, fill: "url(#__ID__-dots)" }, gGrid);
+  tl.fromTo(gGrid, { y: -24 }, { y: 24, duration: LENGTH, ease: "none" }, 0);
+
+  // Stage geometry for projector pad + 3D object
+  const OX = TALL ? 540 : 580;
+  const OY = TALL ? 764 : 500;
+  const PAD_Y = TALL ? 1036 : 795;
+  const PAD_RX = TALL ? 330 : 350;
+  const PAD_RY = TALL ? 86 : 92;
+  const S = TALL ? 245 : 275;
+
+  // Volumetric projector cone rising from the pad
+  const gCone = $(".layer-cone");
+  const coneTopY = TALL ? 390 : 120;
+  el("polygon", { points: (OX - PAD_RX * 0.86) + "," + PAD_Y + " " + (OX + PAD_RX * 0.86) + "," + PAD_Y + " " + (OX + PAD_RX * 1.18) + "," + coneTopY + " " + (OX - PAD_RX * 1.18) + "," + coneTopY, fill: "url(#__ID__-cone)" }, gCone);
+  [-0.58, -0.22, 0.22, 0.58].forEach(k => {
+    el("line", { x1: OX + PAD_RX * k * 0.76, y1: PAD_Y, x2: OX + PAD_RX * k * 1.05, y2: coneTopY + 60, stroke: "var(--accent)", "stroke-width": 1.6, "stroke-opacity": 0.16 }, gCone);
+  });
+
+  // Round perspective projector pad (multi-ring + spinning tick rings)
+  const gPad = $(".layer-pad");
+  el("ellipse", { cx: OX, cy: PAD_Y, rx: PAD_RX * 1.18, ry: PAD_RY * 1.32, fill: "url(#__ID__-padcore)" }, gPad);
+  const padSquash = el("g", { transform: "translate(" + OX + " " + PAD_Y + ") scale(1 " + (PAD_RY / PAD_RX).toFixed(4) + ")" }, gPad);
+  el("circle", { r: PAD_RX, fill: "none", stroke: "var(--accent)", "stroke-width": 2.4, "stroke-opacity": 0.45 }, padSquash);
+  el("circle", { r: PAD_RX * 0.82, fill: "none", stroke: "var(--accent)", "stroke-width": 3.4, "stroke-opacity": 0.78, filter: "url(#__ID__-glow)" }, padSquash);
+  el("circle", { r: PAD_RX * 0.56, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-opacity": 0.55 }, padSquash);
+  el("circle", { r: PAD_RX * 0.26, fill: "color-mix(in srgb, var(--accent) 20%, transparent)", stroke: "#ffffff", "stroke-width": 2, "stroke-opacity": 0.7 }, padSquash);
+  const spinOuter = el("g", {}, padSquash);
+  el("circle", { r: PAD_RX * 0.93, fill: "none", stroke: "var(--accent)", "stroke-width": 6, "stroke-dasharray": "18 14 4 14", "stroke-opacity": 0.72 }, spinOuter);
+  for (let a = 0; a < 36; a++) {
+    const rad = a * Math.PI * 2 / 36, r1 = PAD_RX * (a % 3 === 0 ? 0.84 : 0.88), r2 = PAD_RX * 0.98;
+    el("line", { x1: (Math.cos(rad) * r1).toFixed(1), y1: (Math.sin(rad) * r1).toFixed(1), x2: (Math.cos(rad) * r2).toFixed(1), y2: (Math.sin(rad) * r2).toFixed(1), stroke: "var(--accent)", "stroke-width": a % 3 === 0 ? 3 : 1.6, "stroke-opacity": a % 3 === 0 ? 0.85 : 0.42 }, spinOuter);
+  }
+  const spinInner = el("g", {}, padSquash);
+  el("circle", { r: PAD_RX * 0.68, fill: "none", stroke: "var(--accent2)", "stroke-width": 4.5, "stroke-dasharray": "64 38 16 38", "stroke-opacity": 0.75 }, spinInner);
+  for (let a = 0; a < 8; a++) {
+    const rad = a * Math.PI / 4;
+    el("line", { x1: (Math.cos(rad) * PAD_RX * 0.28).toFixed(1), y1: (Math.sin(rad) * PAD_RX * 0.28).toFixed(1), x2: (Math.cos(rad) * PAD_RX * 0.54).toFixed(1), y2: (Math.sin(rad) * PAD_RX * 0.54).toFixed(1), stroke: "var(--accent)", "stroke-width": 1.6, "stroke-opacity": 0.4 }, spinInner);
+  }
+  tl.fromTo(spinOuter, { rotation: 0, svgOrigin: "0 0" }, { rotation: 48, duration: LENGTH, ease: "none" }, 0);
+  tl.fromTo(spinInner, { rotation: 0, svgOrigin: "0 0" }, { rotation: -72, duration: LENGTH, ease: "none" }, 0);
+
+  // Deterministic floating hologram dust motes
+  const gDust = $(".layer-dust");
+  let seed = 41;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+  for (let i = 0; i < 28; i++) {
+    const dx = OX + (rnd() - 0.5) * PAD_RX * 2.1;
+    const dy = PAD_Y - 30 - rnd() * (PAD_Y - coneTopY - 40);
+    const r = 1.6 + rnd() * 3.4;
+    const hot = i % 7 === 0;
+    const dot = el("circle", { cx: dx.toFixed(1), cy: dy.toFixed(1), r: r.toFixed(1), fill: hot ? "var(--accent2)" : "#ffffff", opacity: 0.22 + rnd() * 0.6 }, gDust);
+    const rise = 44 + rnd() * 90;
+    tl.fromTo(dot, { y: 0, opacity: 0.15 + rnd() * 0.35 }, { y: -rise, opacity: 0.65 + rnd() * 0.3, duration: LENGTH, ease: "none" }, 0);
+  }
+
+  // 3D perspective wireframe builder
+  const ANGLES = {
+    phone:  { ry: -0.44, rx: 0.22, sc: 1.04 },
+    box:    { ry: -0.56, rx: 0.34, sc: 1.02 },
+    book:   { ry: -0.46, rx: 0.25, sc: 1.06 },
+    coffee: { ry: -0.32, rx: 0.28, sc: 1.04 },
+    car:    { ry: -0.58, rx: 0.26, sc: 1.08 },
+    laptop: { ry: -0.48, rx: 0.32, sc: 1.05 },
+  };
+  const cfg = ANGLES[vars.object] || ANGLES.phone;
+  const cy = Math.cos(cfg.ry), sy = Math.sin(cfg.ry), cx = Math.cos(cfg.rx), sx = Math.sin(cfg.rx);
+  const P = (x, y, z) => {
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const f = 5.2 / (5.2 - z2);
+    return [OX + x1 * S * cfg.sc * f, OY - y2 * S * cfg.sc * f, z2];
+  };
+
+  const gObj = $(".layer-obj");
+  const gFill = el("g", {}, gObj);
+  const gBack = el("g", {}, gObj);
+  const gMid  = el("g", {}, gObj);
+  const gGlow = el("g", { filter: "url(#__ID__-glow)" }, gObj);
+  const gHot  = el("g", { filter: "url(#__ID__-glow)" }, gObj);
+
+  const pathD = (pts, close = false) => "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + (close ? "Z" : "");
+  const face = (pts3, opacity = 0.09, fill = "var(--accent)") => {
+    el("path", { d: pathD(pts3.map(p => P(p[0], p[1], p[2])), true), fill, "fill-opacity": opacity, stroke: "none" }, gFill);
+  };
+  const wire = (pts3, { close = false, layer = "front", width = 2.6, dash = "", color = "var(--accent)", opacity = 0.94 } = {}) => {
+    const pts2 = pts3.map(p => P(p[0], p[1], p[2]));
+    const d = pathD(pts2, close);
+    const parent = layer === "back" ? gBack : layer === "mid" ? gMid : layer === "hot" ? gHot : gGlow;
+    el("path", { d, fill: "none", stroke: color, "stroke-width": width, "stroke-opacity": opacity, "stroke-linecap": "round", "stroke-linejoin": "round", ...(dash && { "stroke-dasharray": dash }) }, parent);
+    if (layer === "front" || layer === "hot") {
+      el("path", { d, fill: "none", stroke: "#ffffff", "stroke-width": Math.max(1, width * 0.42), "stroke-opacity": layer === "hot" ? 0.9 : 0.45, "stroke-linecap": "round", "stroke-linejoin": "round" }, gMid);
+    }
+  };
+  const seg = (a, b, opts) => wire([a, b], opts);
+
+  // Draws a 3D wireframe box with back/front edge depth separation and translucent panels
+  const box3 = (x0, y0, z0, x1, y1, z1, { fill = 0.08, hot = false } = {}) => {
+    const c = [
+      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+      [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+    ];
+    // Translucent holographic faces (front, top, right/left)
+    if (fill > 0) {
+      face([c[4], c[5], c[6], c[7]], fill * 1.25);
+      face([c[3], c[2], c[6], c[7]], fill * 1.1);
+      face([c[1], c[5], c[6], c[2]], fill * 0.9);
+      face([c[0], c[4], c[7], c[3]], fill * 0.7);
+    }
+    const edges = [
+      [0,1],[1,2],[2,3],[3,0], // back face
+      [0,4],[1,5],[2,6],[3,7], // depth connectors
+      [4,5],[5,6],[6,7],[7,4], // front face
+    ];
+    edges.forEach(([i, j]) => {
+      const pa = P(...c[i]), pb = P(...c[j]), avgZ = (pa[2] + pb[2]) / 2;
+      const isBack = avgZ < -0.18 && i < 4 && j < 4;
+      seg(c[i], c[j], isBack
+        ? { layer: "back", width: 1.5, opacity: 0.34, dash: "7 6" }
+        : { layer: hot ? "hot" : "front", width: hot ? 2.8 : 2.5, opacity: hot ? 0.98 : 0.9, color: hot ? "#dffeff" : "var(--accent)" });
+    });
+  };
+
+  // Draws a 3D circle on plane "xz" (horizontal), "xy" (front), or "yz" (side)
+  const circlePts = (cx0, cy0, cz0, r, plane = "xz", n = 32, r2 = r) => Array.from({ length: n }, (_, k) => {
+    const a = k * Math.PI * 2 / n, ca = Math.cos(a), sa = Math.sin(a);
+    if (plane === "xz") return [cx0 + ca * r, cy0, cz0 + sa * r2];
+    if (plane === "xy") return [cx0 + ca * r, cy0 + sa * r2, cz0];
+    return [cx0, cy0 + sa * r2, cz0 + ca * r];
+  });
+
+  // Draws a 3D tapered cylinder along Y
+  const cyl3 = (cx0, y0, y1, cz0, r0, r1, { ribs = 12, rings = 2, fill = 0.09, hot = false } = {}) => {
+    const bot = circlePts(cx0, y0, cz0, r0, "xz", 36);
+    const top = circlePts(cx0, y1, cz0, r1, "xz", 36);
+    if (fill > 0) {
+      face(top, fill * 1.2);
+      for (let i = 0; i < 18; i++) {
+        const k1 = i * 2, k2 = (k1 + 2) % 36;
+        face([bot[k1], bot[k2], top[k2], top[k1]], fill * 0.55);
+      }
+    }
+    wire(bot, { close: true, layer: "mid", width: 2.2, opacity: 0.7 });
+    wire(top, { close: true, layer: hot ? "hot" : "front", width: 2.8, opacity: 0.96 });
+    for (let m = 1; m <= rings; m++) {
+      const t = m / (rings + 1), rm = r0 + (r1 - r0) * t, ym = y0 + (y1 - y0) * t;
+      wire(circlePts(cx0, ym, cz0, rm, "xz", 32), { close: true, layer: "back", width: 1.4, opacity: 0.36 });
+    }
+    for (let i = 0; i < ribs; i++) {
+      const k = Math.round(i * 36 / ribs) % 36;
+      const pTop = P(...top[k]);
+      seg(bot[k], top[k], pTop[2] >= 0
+        ? { layer: "front", width: 2.1, opacity: 0.78 }
+        : { layer: "back", width: 1.3, opacity: 0.28, dash: "5 5" });
+    }
+  };
+
+  // Build chosen 3D object and return 4 lockable part anchors: { p: [x,y,z], w, h }
+  let anchors = [];
+  if (vars.object === "phone") {
+    box3(-0.48, -0.88, -0.07, 0.48, 0.88, 0.07, { fill: 0.09 });
+    // Inner screen frame + subtle perspective UI mesh
+    wire([[-0.41,-0.76,0.075],[0.41,-0.76,0.075],[0.41,0.76,0.075],[-0.41,0.76,0.075]], { close: true, layer: "front", width: 2.2, opacity: 0.82 });
+    face([[-0.41,-0.76,0.075],[0.41,-0.76,0.075],[0.41,0.76,0.075],[-0.41,0.76,0.075]], 0.1);
+    // Dynamic island / speaker & camera
+    wire([[-0.15,0.68,0.078],[0.15,0.68,0.078],[0.15,0.72,0.078],[-0.15,0.72,0.078]], { close: true, layer: "hot", width: 2.2 });
+    wire(circlePts(0.24, 0.70, 0.078, 0.032, "xy", 16), { close: true, layer: "hot", width: 2 });
+    // App icon grid on lower half of screen
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const ix = -0.32 + c * 0.24, iy = -0.42 + r * 0.22;
+      wire([[ix,iy,0.078],[ix+0.16,iy,0.078],[ix+0.16,iy+0.15,0.078],[ix,iy+0.15,0.078]], { close: true, layer: "mid", width: 1.7, opacity: 0.65 });
+    }
+    // Battery / dock bar at bottom
+    wire([[-0.30,-0.68,0.078],[0.30,-0.68,0.078],[0.30,-0.57,0.078],[-0.30,-0.57,0.078]], { close: true, layer: "hot", width: 2.2 });
+    face([[-0.28,-0.66,0.079],[0.16,-0.66,0.079],[0.16,-0.59,0.079],[-0.28,-0.59,0.079]], 0.28, "var(--accent2)");
+    // Side buttons
+    seg([0.48, 0.28, 0], [0.51, 0.28, 0], { layer: "front", width: 3 });
+    seg([0.48, 0.10, 0], [0.51, 0.10, 0], { layer: "front", width: 3 });
+    // 3 floating holographic notification cards exploded out along +Z
+    [[0.42, 0.30], [0.20, 0.44], [-0.02, 0.34]].forEach(([ny, nz], idx) => {
+      const w0 = -0.36, w1 = 0.36, h0 = ny - 0.08, h1 = ny + 0.08;
+      face([[w0,h0,nz],[w1,h0,nz],[w1,h1,nz],[w0,h1,nz]], idx === 1 ? 0.18 : 0.11, idx === 1 ? "var(--accent2)" : "var(--accent)");
+      wire([[w0,h0,nz],[w1,h0,nz],[w1,h1,nz],[w0,h1,nz]], { close: true, layer: idx === 1 ? "hot" : "front", width: idx === 1 ? 2.6 : 2, color: idx === 1 ? "var(--accent2)" : "var(--accent)" });
+      seg([w0 + 0.06, ny + 0.02, nz], [w1 - 0.14, ny + 0.02, nz], { layer: "mid", width: 2, opacity: 0.78 });
+      seg([w0 + 0.06, ny - 0.03, nz], [w0 + 0.38, ny - 0.03, nz], { layer: "mid", width: 1.6, opacity: 0.52 });
+      // Projection tether lines back to screen
+      seg([w0, h0, 0.078], [w0, h0, nz], { layer: "back", width: 1.3, opacity: 0.42, dash: "4 5" });
+      seg([w1, h1, 0.078], [w1, h1, nz], { layer: "back", width: 1.3, opacity: 0.42, dash: "4 5" });
+    });
+    anchors = [
+      { p: [0.06, 0.34, 0.42], w: 170, h: 102 },
+      { p: [0.0, -0.66, 0.08], w: 150, h: 82 },
+      { p: [-0.08, -0.16, 0.08], w: 162, h: 100 },
+      { p: [0.08, 0.72, 0.08], w: 132, h: 80 },
+    ];
+  } else if (vars.object === "box") {
+    box3(-0.64, -0.62, -0.54, 0.64, 0.38, 0.54, { fill: 0.09 });
+    // Open top flaps flared outward
+    const flaps = [
+      [[-0.64,0.38,0.54],[0.64,0.38,0.54],[0.70,0.68,0.88],[-0.70,0.68,0.88]],
+      [[-0.64,0.38,-0.54],[0.64,0.38,-0.54],[0.68,0.72,-0.84],[-0.68,0.72,-0.84]],
+      [[-0.64,0.38,-0.54],[-0.64,0.38,0.54],[-0.96,0.66,0.56],[-0.96,0.66,-0.56]],
+      [[0.64,0.38,-0.54],[0.64,0.38,0.54],[0.96,0.66,0.56],[0.96,0.66,-0.56]],
+    ];
+    flaps.forEach((f, idx) => {
+      face(f, idx === 0 || idx === 3 ? 0.11 : 0.06);
+      wire(f, { close: true, layer: idx === 0 || idx === 3 ? "front" : "mid", width: 2.3, opacity: idx === 1 ? 0.55 : 0.9 });
+    });
+    // Glowing levitating core cube emerging from open box
+    box3(-0.26, 0.34, -0.26, 0.26, 0.84, 0.26, { fill: 0.18, hot: true });
+    // Front label + wireframe barcode
+    wire([[-0.44,-0.32,0.545],[0.24,-0.32,0.545],[0.24,0.12,0.545],[-0.44,0.12,0.545]], { close: true, layer: "hot", width: 2.2 });
+    for (let b = 0; b < 8; b++) {
+      const bx = -0.36 + b * 0.072;
+      seg([bx, -0.26, 0.546], [bx, -0.06, 0.546], { layer: "front", width: b % 2 ? 3.2 : 1.6, opacity: 0.85 });
+    }
+    seg([-0.36, 0.04, 0.546], [0.14, 0.04, 0.546], { layer: "front", width: 2.4, color: "var(--accent2)" });
+    // Side structural X-rib
+    seg([0.645, -0.52, -0.44], [0.645, 0.28, 0.44], { layer: "mid", width: 1.6, opacity: 0.45, dash: "6 6" });
+    seg([0.645, 0.28, -0.44], [0.645, -0.52, 0.44], { layer: "mid", width: 1.6, opacity: 0.45, dash: "6 6" });
+    anchors = [
+      { p: [0.0, 0.62, 0.08], w: 165, h: 120 },
+      { p: [-0.10, -0.10, 0.55], w: 155, h: 112 },
+      { p: [0.64, -0.12, 0.02], w: 145, h: 115 },
+      { p: [-0.46, -0.50, 0.44], w: 130, h: 98 },
+    ];
+  } else if (vars.object === "book") {
+    // Standing slightly-open hardcover book with fanned 3D pages + floating bookmark
+    // Back cover
+    const bc = [[-0.56,-0.74,-0.28],[0.52,-0.74,-0.46],[0.52,0.74,-0.46],[-0.56,0.74,-0.28]];
+    face(bc, 0.06); wire(bc, { close: true, layer: "back", width: 1.8, opacity: 0.5 });
+    // Thick spine block on left/back
+    box3(-0.62, -0.74, -0.28, -0.48, 0.74, 0.24, { fill: 0.14 });
+    // Fanned 3D page sheets between covers
+    for (let k = 0; k < 6; k++) {
+      const t = k / 5, zFront = -0.34 + t * 0.66, xEnd = 0.50 + Math.sin(t * Math.PI) * 0.08;
+      const pg = [[-0.48,-0.69,-0.22 + t * 0.42],[xEnd,-0.69,zFront],[xEnd,0.69,zFront],[-0.48,0.69,-0.22 + t * 0.42]];
+      wire(pg, { close: true, layer: k === 5 ? "front" : "mid", width: k === 5 ? 2.2 : 1.5, opacity: 0.42 + t * 0.45 });
+    }
+    // Front cover angled slightly open
+    const fc = [[-0.48,-0.74,0.24],[0.56,-0.74,0.46],[0.56,0.74,0.46],[-0.48,0.74,0.24]];
+    face(fc, 0.13);
+    wire(fc, { close: true, layer: "hot", width: 2.8 });
+    // Ornate inner frame & title lines on front cover
+    const fi = [[-0.36,-0.60,0.27],[0.44,-0.60,0.44],[0.44,0.60,0.44],[-0.36,0.60,0.27]];
+    wire(fi, { close: true, layer: "front", width: 1.9, opacity: 0.78 });
+    seg([-0.22, 0.34, 0.30], [0.30, 0.34, 0.41], { layer: "hot", width: 3.2, color: "var(--accent2)" });
+    seg([-0.14, 0.20, 0.32], [0.22, 0.20, 0.39], { layer: "front", width: 2.2 });
+    // Emblem diamond on cover center
+    wire([[0.04, 0.04, 0.36], [0.18, -0.14, 0.39], [0.04, -0.32, 0.36], [-0.10, -0.14, 0.33]], { close: true, layer: "hot", width: 2.3 });
+    // Bookmark ribbon emerging from top pages
+    const rib = [[0.04, 0.69, 0.12], [0.18, 0.69, 0.16], [0.20, 0.96, 0.24], [0.12, 0.88, 0.23], [0.06, 0.96, 0.20]];
+    face(rib, 0.28, "var(--accent2)");
+    wire(rib, { close: true, layer: "hot", width: 2.2, color: "var(--accent2)" });
+    anchors = [
+      { p: [0.04, 0.16, 0.38], w: 170, h: 125 },
+      { p: [0.50, -0.10, 0.10], w: 145, h: 135 },
+      { p: [-0.55, 0.12, 0.0], w: 125, h: 145 },
+      { p: [0.12, 0.82, 0.20], w: 130, h: 98 },
+    ];
+  } else if (vars.object === "coffee") {
+    // Tapered coffee cup + middle heat sleeve + stepped dome lid + rising 3D steam ribbons
+    cyl3(0, -0.78, 0.30, 0, 0.36, 0.52, { ribs: 12, rings: 3, fill: 0.08 });
+    // Embossed heat sleeve
+    cyl3(0, -0.34, 0.08, 0, 0.44, 0.50, { ribs: 10, rings: 1, fill: 0.14, hot: true });
+    // Sleeve emblem ring on front
+    wire(circlePts(0, -0.13, 0.48, 0.14, "xy", 24), { close: true, layer: "hot", width: 2.4, color: "var(--accent2)" });
+    // Lid flange + stepped dome cap
+    cyl3(0, 0.30, 0.40, 0, 0.57, 0.55, { ribs: 12, rings: 0, fill: 0.11, hot: true });
+    cyl3(0, 0.40, 0.50, 0, 0.49, 0.44, { ribs: 8, rings: 0, fill: 0.1, hot: true });
+    // Raised sip spout on front of lid
+    wire([[-0.10,0.48,0.34],[0.10,0.48,0.34],[0.08,0.55,0.42],[-0.08,0.55,0.42]], { close: true, layer: "hot", width: 2.4, color: "var(--accent2)" });
+    // 3 sinusoidal wireframe steam wisps rising above lid
+    [[-0.18, 0.04], [0.02, -0.06], [0.20, 0.06]].forEach(([sx0, sz0], idx) => {
+      const pts = Array.from({ length: 18 }, (_, k) => {
+        const t = k / 17;
+        return [sx0 + Math.sin(t * Math.PI * 2.2 + idx) * 0.09, 0.56 + t * 0.54, sz0 + Math.cos(t * Math.PI * 1.8 + idx) * 0.06];
+      });
+      wire(pts, { layer: idx === 1 ? "hot" : "front", width: idx === 1 ? 2.8 : 2.1, opacity: 0.85, color: idx === 1 ? "var(--accent2)" : "var(--accent)" });
+    });
+    anchors = [
+      { p: [0.02, 0.82, 0.04], w: 155, h: 112 },
+      { p: [0.06, 0.44, 0.38], w: 165, h: 98 },
+      { p: [0.0, -0.13, 0.48], w: 170, h: 112 },
+      { p: [0.0, -0.64, 0.34], w: 145, h: 96 },
+    ];
+  } else if (vars.object === "car") {
+    // 3D futuristic coupe: left & right sculpted silhouettes + cross ribs + greenhouse + 4 spoked wheels
+    const profile = [
+      [-1.08, -0.34], [-1.05, -0.06], [-0.94, 0.04], [-0.52, 0.12],
+      [-0.18, 0.44], [0.36, 0.44], [0.76, 0.16], [1.04, 0.14], [1.08, -0.10], [1.02, -0.34],
+    ];
+    const zL = 0.44, zR = -0.44, zCabL = 0.32, zCabR = -0.32;
+    const sideL = profile.map(([x, y], i) => [x, y, (i === 4 || i === 5) ? zCabL : zL]);
+    const sideR = profile.map(([x, y], i) => [x, y, (i === 4 || i === 5) ? zCabR : zR]);
+    face(sideL, 0.1);
+    wire(sideL, { close: true, layer: "hot", width: 2.8 });
+    wire(sideR, { close: true, layer: "back", width: 1.7, opacity: 0.45 });
+    // Cross-section ribs joining left & right sides (hood, windshield, roof, rear, bumper)
+    profile.forEach((_, i) => {
+      const isHot = i === 1 || i === 3 || i === 4 || i === 5 || i === 7;
+      seg(sideL[i], sideR[i], { layer: isHot ? "front" : "mid", width: isHot ? 2.4 : 1.7, opacity: isHot ? 0.9 : 0.55 });
+    });
+    // Translucent windshield & roof panels
+    face([sideL[3], sideR[3], sideR[4], sideL[4]], 0.18);
+    face([sideL[4], sideR[4], sideR[5], sideL[5]], 0.13);
+    // Beltline & side window frame
+    seg([-0.96, 0.02, zL], [0.98, 0.08, zL], { layer: "front", width: 2.1, opacity: 0.8 });
+    seg([0.08, 0.10, zL], [0.06, 0.44, zCabL], { layer: "mid", width: 1.9, opacity: 0.72 });
+    // Glowing front LED headlight bar + rear taillight bar
+    wire([[-1.04,-0.04,0.36],[-1.04,-0.04,-0.36],[-1.01,0.03,-0.34],[-1.01,0.03,0.34]], { close: true, layer: "hot", width: 2.8, color: "var(--accent2)" });
+    wire([[1.05,0.08,0.36],[1.05,0.08,-0.36]], { layer: "hot", width: 3.2, color: "var(--accent2)" });
+    // 4 perspective 3D wheels with hubs & spokes
+    [[-0.64, zL, true], [0.64, zL, true], [-0.64, zR, false], [0.64, zR, false]].forEach(([wx, wz, front]) => {
+      const outer = circlePts(wx, -0.34, wz, 0.24, "xy", 24);
+      const inner = circlePts(wx, -0.34, wz, 0.13, "xy", 16);
+      wire(outer, { close: true, layer: front ? "hot" : "back", width: front ? 2.8 : 1.5, opacity: front ? 0.96 : 0.36 });
+      wire(inner, { close: true, layer: front ? "front" : "back", width: front ? 2 : 1.2, opacity: front ? 0.82 : 0.28 });
+      if (front) {
+        for (let s = 0; s < 5; s++) {
+          const a = s * Math.PI * 2 / 5;
+          seg([wx, -0.34, wz], [wx + Math.cos(a) * 0.22, -0.34 + Math.sin(a) * 0.22, wz], { layer: "mid", width: 1.7, opacity: 0.72 });
+        }
+      }
+    });
+    anchors = [
+      { p: [-0.98, 0.0, 0.16], w: 150, h: 105 },
+      { p: [-0.04, 0.32, 0.22], w: 175, h: 112 },
+      { p: [-0.64, -0.34, 0.44], w: 145, h: 135 },
+      { p: [0.88, 0.08, 0.14], w: 145, h: 108 },
+    ];
+  } else {
+    // laptop: thin 3D base + keyboard grid + trackpad + angled open screen with floating UI charts
+    box3(-0.78, -0.50, -0.44, 0.78, -0.42, 0.56, { fill: 0.1 });
+    // Keyboard grid (4 rows x 9 cols)
+    for (let r = 0; r <= 4; r++) {
+      const kz = -0.34 + r * 0.125;
+      seg([-0.68, -0.415, kz], [0.68, -0.415, kz], { layer: "mid", width: 1.5, opacity: 0.65 });
+    }
+    for (let c = 0; c <= 9; c++) {
+      const kx = -0.68 + c * (1.36 / 9);
+      seg([kx, -0.415, -0.34], [kx, -0.415, 0.16], { layer: "mid", width: 1.4, opacity: 0.58 });
+    }
+    // Trackpad
+    wire([[-0.24,-0.414,0.24],[0.24,-0.414,0.24],[0.24,-0.414,0.48],[-0.24,-0.414,0.48]], { close: true, layer: "front", width: 2.1, opacity: 0.85 });
+    // Angled display screen leaning back from hinge (z = -0.44 to -0.74, y = -0.42 to 0.64)
+    const scr = [[-0.78,-0.42,-0.44],[0.78,-0.42,-0.44],[0.78,0.64,-0.74],[-0.78,0.64,-0.74]];
+    const scrBack = scr.map(([x,y,z]) => [x, y, z - 0.04]);
+    face(scr, 0.13);
+    wire(scr, { close: true, layer: "hot", width: 2.8 });
+    wire(scrBack, { close: true, layer: "back", width: 1.4, opacity: 0.38 });
+    scr.forEach((p, i) => seg(p, scrBack[i], { layer: "mid", width: 1.6, opacity: 0.6 }));
+    // Inner display viewport + floating holographic chart/code lines
+    const ptOnScr = (u, v, pop = 0.02) => [-0.70 + u * 1.40, -0.34 + v * 0.90, -0.46 - v * 0.25 + pop];
+    wire([ptOnScr(0,0,0), ptOnScr(1,0,0), ptOnScr(1,1,0), ptOnScr(0,1,0)], { close: true, layer: "front", width: 1.9, opacity: 0.78 });
+    // Floating chart wave popped slightly in front of screen
+    const wave = Array.from({ length: 14 }, (_, k) => {
+      const u = 0.08 + k / 13 * 0.84, v = 0.34 + Math.sin(k * 0.72) * 0.16 + k * 0.024;
+      return ptOnScr(u, v, 0.12);
+    });
+    wire(wave, { layer: "hot", width: 3.2, color: "var(--accent2)" });
+    // 3 floating code/metric bars inside screen
+    [0.82, 0.72, 0.62].forEach((v, idx) => {
+      seg(ptOnScr(0.08, v, 0.06), ptOnScr(0.56 - idx * 0.11, v, 0.06), { layer: "front", width: 2.4, opacity: 0.85 });
+    });
+    // Webcam dot
+    wire(circlePts(0, 0.59, -0.71, 0.024, "xy", 12), { close: true, layer: "hot", width: 2 });
+    anchors = [
+      { p: [0.04, 0.16, -0.48], w: 185, h: 128 },
+      { p: [0.06, -0.42, -0.06], w: 175, h: 98 },
+      { p: [0.0, -0.42, 0.36], w: 140, h: 86 },
+      { p: [0.0, 0.58, -0.70], w: 120, h: 82 },
+    ];
+  }
+
+  // Gentle levitation of the 3D hologram object
+  tl.fromTo(gObj, { y: 12 }, { y: -14, duration: LENGTH, ease: "sine.inOut" }, 0);
+
+  // Rising laser scan plane revealing the wireframe from the pad upwards
+  const objTop = TALL ? 420 : 140, objBot = PAD_Y + 12;
+  const revealRect = $("#__ID__-reveal-rect");
+  revealRect.setAttribute("x", 0);
+  revealRect.setAttribute("width", W);
+  tl.fromTo(revealRect, { attr: { y: objBot, height: 0 } }, { attr: { y: objTop - 30, height: objBot - objTop + 60 }, duration: 0.92, ease: "power2.out" }, 0.14);
+
+  const gScan = $(".layer-scan");
+  const scanW = PAD_RX * 1.12;
+  const scanBar = el("g", {}, gScan);
+  el("rect", { x: OX - scanW, y: 0, width: scanW * 2, height: 68, fill: "url(#__ID__-beam)" }, scanBar);
+  el("line", { x1: OX - scanW, y1: 0, x2: OX + scanW, y2: 0, stroke: "#ffffff", "stroke-width": 4.5, filter: "url(#__ID__-glow)" }, scanBar);
+  el("ellipse", { cx: OX, cy: 0, rx: scanW * 0.86, ry: 22, fill: "none", stroke: "#ffffff", "stroke-width": 2.4, "stroke-opacity": 0.85, filter: "url(#__ID__-glow)" }, scanBar);
+  tl.fromTo(scanBar, { y: objBot, opacity: 0 }, { y: objBot - 40, opacity: 1, duration: 0.12, ease: "none" }, 0.12);
+  tl.fromTo(scanBar, { y: objBot - 40 }, { y: objTop, duration: 0.88, ease: "power2.out", immediateRender: false }, 0.24);
+  tl.fromTo(scanBar, { opacity: 1 }, { opacity: 0, duration: 0.2, immediateRender: false }, 1.06);
+  // Subtle ambient second scan pass midway so the hologram stays alive
+  if (LENGTH > 3.2) {
+    tl.fromTo(scanBar, { y: objTop + 40, opacity: 0 }, { y: objTop + 80, opacity: 0.45, duration: 0.18, immediateRender: false }, LENGTH * 0.56);
+    tl.fromTo(scanBar, { y: objTop + 80 }, { y: objBot - 40, duration: 1.1, ease: "sine.inOut", immediateRender: false }, LENGTH * 0.56 + 0.18);
+    tl.fromTo(scanBar, { opacity: 0.45 }, { opacity: 0, duration: 0.2, immediateRender: false }, LENGTH * 0.56 + 1.18);
+  }
+
+  // Telemetry cards + target lock boxes on the 3D parts
+  const points = vars.points.slice(0, 4);
+  const cardsEl = $(".cards");
+  cardsEl.classList.add("n" + Math.max(1, points.length));
+  const gLocks = $(".layer-locks");
+
+  const lockTimes = points.map((item, i) => Math.min(when(item, i, points, { from: 0.88, to: Math.max(1.2, LENGTH * 0.66) }), Math.max(0.6, LENGTH - 0.8)));
+
+  points.forEach((item, i) => {
+    const at = lockTimes[i];
+    const nextAt = lockTimes[i + 1];
+    const anchor = anchors[i % anchors.length];
+    const [ax, ay] = P(...anchor.p);
+    const bw = anchor.w, bh = anchor.h, cr = 22;
+
+    // Target lock reticle box on the 3D wireframe part
+    const lock = el("g", { opacity: 0 }, gLocks);
+    const frame = el("g", {}, lock);
+    const corners = [
+      "M" + (-bw/2) + " " + (-bh/2 + cr) + " V" + (-bh/2) + " H" + (-bw/2 + cr),
+      "M" + (bw/2 - cr) + " " + (-bh/2) + " H" + (bw/2) + " V" + (-bh/2 + cr),
+      "M" + (bw/2) + " " + (bh/2 - cr) + " V" + (bh/2) + " H" + (bw/2 - cr),
+      "M" + (-bw/2 + cr) + " " + (bh/2) + " H" + (-bw/2) + " V" + (bh/2 - cr),
+    ].join(" ");
+    const boxPath = el("path", { d: corners, fill: "none", stroke: "var(--accent2)", "stroke-width": 5, "stroke-linecap": "square", filter: "url(#__ID__-glow)" }, frame);
+    const innerRect = el("rect", { x: -bw/2 + 6, y: -bh/2 + 6, width: bw - 12, height: bh - 12, fill: "var(--accent2)", "fill-opacity": 0.1, stroke: "var(--accent2)", "stroke-width": 1.4, "stroke-opacity": 0.45, "stroke-dasharray": "6 6" }, frame);
+    el("circle", { cx: 0, cy: 0, r: 6, fill: "#ffffff", filter: "url(#__ID__-glow)" }, frame);
+    el("circle", { cx: 0, cy: 0, r: 16, fill: "none", stroke: "var(--accent2)", "stroke-width": 2, "stroke-opacity": 0.85 }, frame);
+    // Number tag badge alternating top-right / top-left so adjacent locks never collide
+    const bx = i % 2 === 0 ? (bw / 2 - 22) : (-bw / 2 + 22);
+    const badge = el("g", { transform: "translate(" + bx + " " + (-bh/2 - 22) + ")" }, lock);
+    const badgeBg = el("rect", { x: -22, y: -18, width: 44, height: 32, rx: 6, fill: "var(--accent2)" }, badge);
+    const bTxt = el("text", { x: 0, y: 6, "text-anchor": "middle", fill: "#061016", "font-family": "var(--display)", "font-weight": 900, "font-size": 24 }, badge);
+    bTxt.textContent = "0" + (i + 1);
+    const flash = el("path", { d: corners, fill: "none", stroke: "#ffffff", "stroke-width": 9, opacity: 0 }, frame);
+
+    // Subtle leader elbow pointing out from box
+    const dirX = i % 2 === 0 ? 1 : -1;
+    const lx1 = dirX * (bw / 2 + 4), lx2 = dirX * (bw / 2 + 46);
+    const leader = el("path", { d: "M" + lx1 + " 0 L" + lx2 + " " + (dirX > 0 ? -18 : 18), fill: "none", stroke: "var(--accent2)", "stroke-width": 2.4, pathLength: 100, "stroke-dasharray": "100 100", "stroke-dashoffset": 100 }, lock);
+
+    // Place lock at projected 3D anchor and follow the hologram's gentle float
+    tl.set(lock, { x: ax, y: ay + 12 }, 0);
+    tl.fromTo(lock, { y: ay + 12 }, { y: ay - 14, duration: LENGTH, ease: "sine.inOut", immediateRender: false }, 0);
+    tl.set(lock, { opacity: 1 }, at);
+    tl.fromTo(frame, { scale: 1.9, rotation: 45, opacity: 0, svgOrigin: "0 0" }, { scale: 1, rotation: 0, opacity: 1, duration: 0.24, ease: "power3.out", immediateRender: false }, at);
+    tl.fromTo(badge, { scale: 0.3, opacity: 0, svgOrigin: "0 0" }, { scale: 1, opacity: 1, duration: 0.2, ease: "back.out(2)", immediateRender: false }, at + 0.14);
+    tl.fromTo(flash, { opacity: 0.95 }, { opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, at + 0.16);
+    tl.fromTo(leader, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.24, ease: "power2.out", immediateRender: false }, at + 0.16);
+    // Cool earlier locks to calm cyan when the next target locks
+    if (nextAt !== undefined) {
+      tl.to([boxPath, leader], { attr: { stroke: "var(--accent)" }, opacity: 0.56, duration: 0.22 }, nextAt);
+      tl.to(innerRect, { attr: { fill: "var(--accent)", stroke: "var(--accent)" }, opacity: 0.38, duration: 0.22 }, nextAt);
+      tl.to(badgeBg, { attr: { fill: "var(--accent)" }, duration: 0.22 }, nextAt);
+      tl.to(badge, { opacity: 0.78, duration: 0.22 }, nextAt);
+    }
+
+    // Telemetry data card
+    const isLast = i === points.length - 1;
+    const isWide = TALL && (points.length === 1 || (points.length === 3 && isLast));
+    const card = make("div", "card" + (isLast ? " hot" : ""), cardsEl);
+    const topRow = make("div", "card-top", card);
+    const labelEl = make("span", "card-label", topRow, item.text);
+    make("span", "card-idx", topRow, "0" + (i + 1));
+    const bodyRow = make("div", "card-body", card);
+    const valEl = make("div", "card-val", bodyRow, item.value || "جاهز");
+    const barsEl = make("div", "card-bars", bodyRow);
+    [22, 34, 46, 38, 52].forEach((bh0, k) => {
+      const b = make("i", "", barsEl);
+      b.style.height = bh0 + "px";
+      tl.fromTo(b, { scaleY: 0.15, opacity: 0.4 }, { scaleY: 1, opacity: 1, duration: 0.34, ease: "power3.out" }, at + 0.14 + k * 0.05);
+    });
+    const barWrap = make("div", "card-bar", card);
+    const barFill = make("i", "", barWrap);
+    const cardFlash = make("div", "card-flash", card);
+
+    const cardW = TALL ? (isWide ? 620 : 352) : (points.length === 4 ? 286 : 630);
+    fit(labelEl, { width: cardW - 60, lines: 1, min: 0.68, text: item.text });
+    fit(valEl, { width: cardW, lines: 1, min: 0.56, text: item.value || "جاهز" });
+
+    tl.fromTo(card, { opacity: 0, y: 28, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "power3.out" }, at + 0.06);
+    tl.fromTo(cardFlash, { opacity: 0.55 }, { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, at + 0.12);
+    tl.fromTo(barFill, { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, at + 0.14);
+    tl.fromTo(valEl, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.24, ease: "power3.out" }, at + 0.1);
+  });
+
+  // Edge HUD chrome: corner brackets + side parallax rulers
+  const gChrome = $(".layer-chrome");
+  const M = TALL ? 48 : 54, T0 = TALL ? 168 : 48, B0 = TALL ? H - 210 : H - 48, BK = 58;
+  const brk = [
+    "M" + M + " " + (T0 + BK) + " V" + T0 + " H" + (M + BK),
+    "M" + (W - M - BK) + " " + T0 + " H" + (W - M) + " V" + (T0 + BK),
+    "M" + (W - M) + " " + (B0 - BK) + " V" + B0 + " H" + (W - M - BK),
+    "M" + (M + BK) + " " + B0 + " H" + M + " V" + (B0 - BK),
+  ].join(" ");
+  el("path", { d: brk, fill: "none", stroke: "var(--accent)", "stroke-width": 4.5, "stroke-opacity": 0.72 }, gChrome);
+
+  const rulers = el("g", {}, gChrome);
+  const rTop = T0 + 140, rBot = B0 - 140;
+  for (let y = rTop; y <= rBot; y += 36) {
+    const major = (y - rTop) % 144 === 0;
+    const len = major ? 26 : 12;
+    el("line", { x1: M, y1: y, x2: M + len, y2: y, stroke: "var(--accent)", "stroke-width": major ? 2.6 : 1.4, "stroke-opacity": major ? 0.58 : 0.3 }, rulers);
+    el("line", { x1: W - M - len, y1: y, x2: W - M, y2: y, stroke: "var(--accent)", "stroke-width": major ? 2.6 : 1.4, "stroke-opacity": major ? 0.58 : 0.3 }, rulers);
+  }
+  tl.fromTo(rulers, { y: 36 }, { y: -36, duration: LENGTH, ease: "none" }, 0);
+
+  // 3-frame power-on flash: bright horizontal line expands to full HUD stage
+  tl.fromTo(".power-bar", { opacity: 1, scaleX: 0.08, scaleY: 1 }, { opacity: 1, scaleX: 1, scaleY: 2.2, duration: 0.1, ease: "power3.out" }, 0);
+  tl.fromTo(".power-bar", { opacity: 1, scaleY: 2.2 }, { opacity: 0, scaleY: 18, duration: 0.14, ease: "power2.out", immediateRender: false }, 0.1);
+  tl.fromTo(".power", { opacity: 1 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0.06);
+  tl.fromTo(".header", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.14);
+</script>

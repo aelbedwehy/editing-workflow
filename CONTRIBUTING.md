@@ -1,51 +1,35 @@
-# Add a creator or theme
+# Creators, themes and new skills
 
-All paths here are relative to the **external** `presets` directory reported by `--paths`.
-It defaults to a sibling `creator-editing-presets/`; set `EDITING_PRESETS_HOME` to an absolute
-directory to override it. No repository or download is required. Create folders only on save.
+## A creator or theme
 
-Use `modules/<creator-slug>/MODULE.md` for the display name, aliases, default theme, language,
-and shared editing or brand rules. Use lowercase, hyphenated slugs. If a creator already has a
-module, add or revise the named theme inside it.
+Paths here are inside the **personal library**, outside this folder. `bash setup.sh --paths` prints it as `presets` (default: a `creator-editing-presets/` folder beside this one; `EDITING_PRESETS_HOME` overrides it). Create folders only when something is saved.
 
-## Write a theme
+`modules/<creator>/MODULE.md` holds the display name, aliases, default theme, language and rules shared by all their videos. Slugs are lowercase with hyphens. A creator who already has a module gets a new or revised theme inside it.
 
-Create `modules/<creator-slug>/themes/<theme-slug>.md`. Include the decisions the user supplied
-and link to their references. Omit unspecified fields until the project or creator provides them.
+`modules/<creator>/themes/<theme>.md` holds one look. Write only what the user decided or approved:
 
 ```markdown
 # Theme name
 
+- Base: a built-in style from skills/video-styles, if it starts from one
 - Use cases and reference timestamps
 - Palette and contrast
-- Typeface, weights, sizes, line spacing and Arabic direction if applicable
-- Caption line breaks, emphasis, placement and safe areas
+- Typeface, weights, sizes, line spacing
+- Caption style by name, position, how many coloured words
 - Layer order from front to back
 - Cut rhythm, transitions and motion
-- Dialogue, music and sound effects
-- Relative links to CSS, fonts, icons, lower thirds and other assets
+- Voice, music and sound effects
+- Relative links to fonts, logos, lower thirds and other assets
 ```
 
-Store reusable assets under the creator's `assets/` folder. Keep fonts and their licenses together.
-Use stable relative links. When adapting HyperFrames blocks, record the registry item name and
-capture the changes that make it fit the theme. Keep footage, exports and project files in their
-local locations.
+Assets go in the creator's `assets/` folder, fonts with their licence, linked relatively. Footage, exports and projects stay out. For a HyperFrames block, note its registry name and what was changed.
 
-Update the default theme link in `MODULE.md` when adding the first theme or changing the default
-on request. Add new discoverable modules to the external `modules/README.md`. Requests to save
-a style update the local module. Publish a module update when the user asks for that action.
+Check a new theme on a short project before calling it done: default link, asset paths, fonts loading, captions, layer order, contrast and safe areas. For saved color looks see [color review](docs/color.md).
 
-## Verify the style
+## A skill (maintainers)
 
-1. Read the creator module and the theme together. Verify the default link and asset paths.
-2. Apply the theme to a short editable HyperFrames project. Check captions, font load, layer order,
-   contrast and safe areas at the affected timestamps. Keep evidence in the local project.
-3. Hand back the theme path and the editable preview when the request includes a video edit.
-
-For reusable color looks see [color review](docs/color.md).
-
-## Build a clean distribution
-
-On the maintainer's Mac run `bash scripts/package.sh` with Node and `zip` available. It builds
-`dist/creator-editing-workflow.zip` from an explicit file list in a fresh staging directory.
-Distribute only the resulting archive, never the workspace, its Git history or its sibling library.
+1. `skills/<id>/SKILL.md` for the agent and `skills/<id>/GUIDE.md` for the person. [captions](skills/captions/) is the example.
+2. Customers have Node, FFmpeg, whisper.cpp, yt-dlp and HyperFrames, on Mac and Windows. No Python, no npm packages.
+3. `node maintain/sync-skills.mjs` writes the copies agents read (`.claude/skills`, `.agents/skills`) and [the list](skills/README.md). `node maintain/skills-pdf.mjs` rebuilds the PDF.
+4. Add a row to [AGENTS.md](AGENTS.md), a line to [what is new](docs/whats-new.md), and raise the version in `.claude-plugin/plugin.json`.
+5. `node --test tests/*.test.mjs`. New files ship only from the folders the updater accepts (`allowed` in `scripts/auto-update.mjs`).

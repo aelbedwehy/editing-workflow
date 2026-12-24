@@ -7,7 +7,7 @@
     {
       "name": "creator-editing-workflow",
       "source": "./",
-      "description": "Automatic multi-creator HyperFrames editing workflow."
+      "description": "Arabic-first HyperFrames editing workflow with captions, boards, styles, scripts, sound and AI media skills."
     }
   ],
   "metadata": {

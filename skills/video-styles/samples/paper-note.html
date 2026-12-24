@@ -1,0 +1,82 @@
+<!--sample
+{
+  "title": "ورقة مقطوعة أو ستيكي نوت",
+  "about": "A torn quote card under the chin, or a sticky note, with a marker swipe on the words named in mark (add @said words to time the swipe and its sound). At the bottom spot keep captions off for its seconds.",
+  "style": "polaroid",
+  "kind": "over",
+  "seconds": 3.5,
+  "still": 2.4,
+  "fonts": { "display": "playpen", "body": "playpen" },
+  "colors": { "panel": "#fbf6ea", "ink": "#271f18", "soft": "#6d5f4f", "accent": "#ffc94d", "accent2": "#ffd95e" },
+  "fields": [
+    { "id": "shape", "type": "choice", "label": "الشكل", "options": ["torn", "sticky"], "default": "torn" },
+    { "id": "kicker", "type": "text", "label": "السطر الصغير على اللزق", "default": "قالولي" },
+    { "id": "text", "type": "text", "label": "الكلام", "default": "محدش هيشتري منك أونلاين" },
+    { "id": "mark", "type": "list", "label": "الكلمة اللي تتعلّم بالماركر، وبعد @ امتى", "max": 1, "default": "محدش هيشتري @1.3" },
+    { "id": "spot", "type": "choice", "label": "مكانها", "options": ["bottom", "top-right", "top-left"], "default": "bottom" },
+    { "id": "drop", "type": "number", "label": "نزّلها أو طلّعها (بالبكسل، سالب لفوق)", "default": 0 }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "pop", "why": "الورقة بتتحط" }, { "each": "mark", "kind": "whoosh", "why": "الماركر", "weight": 1 } ]
+}
+-->
+<style>
+  .spot { position: absolute; }
+  .paper { position: absolute; inset: 0; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .42)) drop-shadow(0 4px 6px rgba(0, 0, 0, .28)); }
+  .sheet { position: absolute; inset: 0; }
+  .torn .sheet { background: repeating-linear-gradient(to bottom, transparent 0 63px, rgba(70, 110, 160, .16) 63px 66px) 0 22px, var(--panel); }
+  .sticky .sheet { background: linear-gradient(168deg, color-mix(in srgb, var(--accent2) 88%, #000) 0, var(--accent2) 17%, var(--accent2) 70%, color-mix(in srgb, var(--accent2) 90%, #fff) 100%); clip-path: polygon(0 0, 100% 0, 100% 89%, 88% 100%, 0 100%); }
+  .fold { position: absolute; right: 0; bottom: 0; width: 12%; height: 11%; background: color-mix(in srgb, var(--accent2) 66%, #6b4a00); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .words { position: absolute; left: 50px; right: 50px; top: 56px; bottom: 40px; display: flex; align-items: center; justify-content: center; }
+  .words p { margin: 0; text-align: center; text-wrap: balance; font: 800 94px/1.5 var(--display); color: var(--ink); }
+  .words b { font-weight: inherit; padding: 0 8px; background: linear-gradient(var(--accent), var(--accent)) right 68% / 0% 56% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sticky .words { left: 34px; right: 34px; top: 52px; } .sticky .words p { font-size: 76px; line-height: 1.45; }
+  .sticky .words b { background-image: linear-gradient(color-mix(in srgb, var(--accent) 40%, #ff6a3d), color-mix(in srgb, var(--accent) 40%, #ff6a3d)); }
+  .tape { position: absolute; left: 50%; top: -38px; min-width: 190px; height: 76px; padding: 0 36px; transform: translateX(-50%) rotate(-3deg); display: flex; align-items: center; justify-content: center; white-space: nowrap; font: 700 44px/1.3 var(--display); color: #4a3a22; background: rgba(226, 197, 138, .93); box-shadow: 0 6px 12px rgba(0, 0, 0, .24); }
+</style>
+<div class="spot" id="__ID__-spot">
+  <div class="paper" id="__ID__-paper"><div class="sheet"></div><div class="words"><p id="__ID__-text"></p></div></div>
+  <div class="tape" id="__ID__-tape" data-var-text="kicker"></div>
+</div>
+<script>
+  const sticky = vars.shape === "sticky", top = vars.spot !== "bottom", right = vars.spot === "top-right";
+  const spot = $(".spot"), paper = $(".paper"), tape = $(".tape");
+  spot.classList.add(sticky ? "sticky" : "torn");
+  // In a top corner there is little room beside a head, so the card is narrower and smaller.
+  const width = sticky ? 480 : top ? 580 : 840, height = sticky || top ? 450 : 370;
+  const small = TALL && top ? (sticky ? 0.65 : 0.58) : 1;
+  let x, y;
+  if (TALL) { x = top ? (right ? 1000 - width * small : 76) : (sticky ? 480 : 120); y = top ? 330 : (sticky ? 814 : 850); }
+  else { x = right || vars.spot === "bottom" ? 1920 - 110 - width : 110; y = vars.spot === "bottom" ? 340 : 140; }
+  spot.style.cssText = "left:" + x + "px;top:" + (y + Number(vars.drop || 0)) + "px;width:" + width + "px;height:" + height + "px;transform:scale(" + small + ");transform-origin:0 0";
+  if (!vars.kicker) tape.style.display = "none";
+  if (!sticky) {
+    // A fixed ragged edge: the same tear on every render.
+    const edge = (at, n) => (at + [0, 1.9, .6, 2.6, 1.1, 2.1, .2, 1.5][n % 8] * (at ? -1 : 1)) + "%";
+    const points = [];
+    for (let i = 0; i <= 26; i++) points.push((i / 26 * 100) + "% " + edge(0, i * 3 + 1));
+    for (let i = 26; i >= 0; i--) points.push((i / 26 * 100) + "% " + edge(100, i * 5 + 2));
+    $(".sheet").style.clipPath = "polygon(" + points.join(",") + ")";
+  } else make("div", "fold", paper);
+
+  const text = $(".words p");
+  const wanted = vars.mark[0] ? vars.mark[0].text : "";
+  const at = wanted ? vars.text.indexOf(wanted) : -1;
+  let marked = null;
+  if (at < 0) text.textContent = vars.text;
+  else {
+    text.append(vars.text.slice(0, at));
+    marked = make("b", "", text, wanted);
+    text.append(vars.text.slice(at + wanted.length));
+  }
+  fit(text, { width: (width - (sticky ? 90 : top ? 110 : 130)), lines: sticky || top ? 3 : 2, text: vars.text });
+
+  const lean = right ? 2.6 : -2.2;
+  tl.fromTo(".paper", { scale: 1.2, rotation: lean * 4, opacity: 0 }, { scale: 1, rotation: lean, opacity: 1, duration: 0.3, ease: "steps(4)" }, 0);
+  if (vars.kicker) tl.fromTo(tape, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.14, ease: "steps(2)" }, 0.3);
+  tl.fromTo(text, { clipPath: "inset(-10% -5% 110% -5%)" }, { clipPath: "inset(-10% -5% -10% -5%)", duration: 0.55, ease: "steps(8)" }, 0.34);
+  const swipe = Math.min(Math.max(0.9, vars.mark[0]?.at ?? 1.3), LENGTH - 0.6);
+  if (marked) tl.fromTo(marked, { backgroundSize: "0% 56%" }, { backgroundSize: "100% 56%", duration: 0.34, ease: "power2.inOut" }, swipe);
+  for (let t = 1.6, n = 1; t < LENGTH - 0.3; t += 0.5, n++) tl.set(".paper", { rotation: lean + (n % 2 ? 0.6 : 0) }, t);
+  tl.fromTo(".spot", { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "steps(3)", immediateRender: false }, LENGTH - 0.22);
+  tl.fromTo(".paper", { y: 0 }, { y: 90, duration: 0.2, ease: "steps(3)", immediateRender: false }, LENGTH - 0.22);
+</script>

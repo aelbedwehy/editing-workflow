@@ -1,0 +1,157 @@
+<!--sample
+{
+  "title": "بحث بيتكتب",
+  "about": "A search typed on a phone, then what happens. mode=results: up to 3 answers land and the first is tapped (item «العنوان = سطر صغير»). mode=stuck: a ring climbs and stays at percent. mode=none: nothing found. Keep captions off while it plays.",
+  "style": "clean-os",
+  "kind": "full",
+  "seconds": 6,
+  "still": 5.4,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "bg": "#eef1f8", "panel": "#ffffff", "ink": "#111527", "soft": "#565d74", "accent": "#3d6bff", "accent2": "#ffab85" },
+  "fields": [
+    { "id": "query", "type": "text", "label": "اللي بيتكتب في البحث", "default": "إزاي أخلص الفيديو بسرعة" },
+    { "id": "mode", "type": "choice", "label": "بعد البحث", "options": ["stuck", "results", "none"], "default": "stuck" },
+    { "id": "percent", "type": "number", "label": "stuck: بيقف عند كام في المية", "default": 97 },
+    { "id": "label", "type": "text", "label": "الكلام تحت (stuck و none)", "default": "لسه بيحمّل..." },
+    { "id": "items", "type": "list", "label": "results: النتايج، بينهم |", "max": 3, "default": "قص السكتات الأول = خطوة واحدة بتوفر ساعة | ستايل جاهز = من غير ما تبدأ من الصفر | كابشن تلقائي = وإنت بتشرب الشاي" }
+  ],
+  "sounds": [ { "at": 0.2, "kind": "typing", "why": "البحث بيتكتب" }, { "at": 2.1, "kind": "click", "why": "دوسة بحث" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .glow { position: absolute; inset: 0; background:
+    radial-gradient(760px 700px at 100% 4%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    radial-gradient(900px 800px at 0% 58%, color-mix(in srgb, var(--accent2) 34%, transparent), transparent 70%); }
+  .bar { position: absolute; left: 70px; right: 70px; top: 46px; direction: ltr; display: flex; justify-content: space-between; align-items: center; font-size: 38px; font-weight: 600; }
+  .bar span { display: flex; gap: 18px; align-items: center; }
+  .search { position: absolute; left: 80px; right: 80px; top: 298px; height: 156px; border-radius: 78px; background: var(--panel); box-shadow: 0 30px 60px rgba(30, 40, 100, .17), 0 4px 12px rgba(30, 40, 100, .08); display: flex; align-items: center; gap: 28px; padding: 0 52px; }
+  .search svg { flex: none; }
+  .field { position: relative; flex: 1; height: 100%; overflow: hidden; }
+  .typed { position: absolute; right: 0; top: 0; line-height: 148px; white-space: nowrap; font-size: 58px; font-weight: 600; }
+  .caret { position: absolute; top: 42px; right: 0; width: 6px; height: 72px; border-radius: 3px; background: var(--accent); }
+  .hint { position: absolute; right: 18px; top: 0; line-height: 148px; font-size: 52px; color: var(--soft); }
+  .ring { position: absolute; left: 230px; top: 530px; width: 620px; height: 620px; }
+  .ring svg { display: block; width: 100%; height: 100%; }
+  .ring .disc { position: absolute; inset: 78px; border-radius: 50%; background: var(--panel); box-shadow: 0 34px 70px rgba(30, 40, 100, .18), inset 0 2px 0 rgba(255, 255, 255, .9); display: grid; place-items: center; }
+  .ring b { direction: ltr; font-size: 196px; font-weight: 800; line-height: 1; letter-spacing: -6px; font-variant-numeric: tabular-nums; }
+  .label { position: absolute; left: 120px; right: 120px; top: 1170px; text-align: center; font-size: 72px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+  .results { position: absolute; left: 80px; right: 80px; top: 520px; }
+  .result { position: relative; display: flex; align-items: center; gap: 34px; height: 214px; margin-bottom: 28px; box-sizing: border-box; padding: 0 36px; border-radius: 52px; background: var(--panel); box-shadow: 0 22px 46px rgba(30, 40, 100, .13); }
+  .thumb { flex: none; width: 142px; height: 142px; border-radius: 40px; display: grid; place-items: center; font-size: 72px; font-weight: 800; color: #ffffff; }
+  .result div { flex: 1; min-width: 0; }
+  .result b { display: block; font-size: 54px; font-weight: 800; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .result p { margin: 0; font-size: 42px; line-height: 1.6; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tap { position: absolute; left: 180px; top: 62px; width: 90px; height: 90px; border-radius: 50%; background: var(--ink); opacity: 0; }
+  .none { position: absolute; left: 100px; right: 100px; top: 570px; text-align: center; }
+  .none i { display: grid; place-items: center; width: 420px; height: 420px; margin: 0 auto 60px; border-radius: 50%; background: var(--panel); box-shadow: 0 34px 70px rgba(30, 40, 100, .17); }
+  .none b { display: block; font-size: 96px; font-weight: 800; line-height: 1.45; text-wrap: balance; }
+  .homebar { position: absolute; left: 50%; bottom: 34px; width: 340px; height: 12px; margin-left: -170px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+  .keys { position: absolute; left: 0; right: 0; top: 1290px; bottom: 0; padding: 40px 14px 0; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); border-radius: 52px 52px 0 0; box-shadow: 0 -14px 40px rgba(30, 40, 100, .10); }
+  .keys div { display: flex; justify-content: center; gap: 12px; margin-bottom: 22px; }
+  .keys b { width: 84px; height: 114px; border-radius: 22px; display: grid; place-items: center; font-size: 48px; font-weight: 500; line-height: 1; background: var(--panel); box-shadow: 0 4px 0 rgba(30, 40, 100, .14); }
+  .keys .space { width: 560px; }
+  .wide .search { left: 360px; right: 360px; top: 80px; height: 130px; } .wide .typed, .wide .hint { line-height: 122px; font-size: 48px; } .wide .caret { top: 34px; height: 60px; }
+  .wide .keys { display: none; }
+  .wide .ring { left: 710px; top: 250px; width: 500px; height: 500px; } .wide .ring b { font-size: 148px; } .wide .ring .disc { inset: 66px; }
+  .wide .label { top: 770px; }
+  .wide .results { left: 420px; right: 420px; top: 260px; } .wide .result { height: 186px; margin-bottom: 24px; } .wide .thumb { width: 124px; height: 124px; }
+  .wide .none { top: 280px; } .wide .none i { width: 300px; height: 300px; margin-bottom: 30px; }
+</style>
+<div class="glow"></div>
+<div class="bar"><bdi>9:30</bdi><span><svg width="52" height="34" viewBox="0 0 26 17" fill="currentColor"><rect x="0" y="12" width="4" height="5" rx="1"/><rect x="7" y="8" width="4" height="9" rx="1"/><rect x="14" y="4" width="4" height="13" rx="1"/><rect x="21" y="0" width="4" height="17" rx="1"/></svg><svg width="66" height="32" viewBox="0 0 33 16" fill="none"><rect x="1" y="1" width="27" height="14" rx="4" stroke="currentColor" stroke-width="1.600" opacity=".55"/><rect x="3.500" y="3.500" width="17" height="9" rx="2" fill="currentColor"/><path d="M30.500 5.500v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></span></div>
+<div class="search">
+  <svg width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.800" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5 5"/></svg>
+  <div class="field"><span class="hint" data-layout-ignore>دوّر هنا</span><span class="typed" id="__ID__-typed" data-var-text="query"></span><i class="caret"></i></div>
+</div>
+<div class="out"></div>
+<div class="keys" data-layout-allow-overflow></div>
+<div class="homebar"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const keys = {};
+  ["ج ح خ ه ع غ ف ق ث ص ض", "ط ك م ن ت ا ل ب ي س ش", "د ظ ز و ة ى ر ؤ ء ذ"].forEach(letters => {
+    const line = make("div", "", $(".keys"));
+    letters.split(" ").forEach(letter => { keys[letter] = make("b", "", line, letter); });
+  });
+  keys[" "] = make("b", "space", make("div", "", $(".keys")), "");
+  const typed = $(".typed"), caret = $(".caret"), out = $(".out");
+  typed.innerHTML = bidi(vars.query);
+  const room = TALL ? 710 : 980;
+  fit(typed, { width: room, min: 0.45, text: vars.query });
+  // The line is uncovered from the right, so the letters stay joined while it "types".
+  const full = Math.min(room, widthOf(typed, vars.query));
+  const letters = [...vars.query];
+  const from = 0.2, span = Math.min(1.9, LENGTH * 0.34), done = from + span;
+  tl.set(".hint", { opacity: 0 }, from);
+  tl.fromTo(typed, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: span, ease: "steps(" + Math.max(1, letters.length) + ")" }, from);
+  tl.fromTo(caret, { x: 0 }, { x: -full - 10, duration: span, ease: "steps(" + Math.max(1, letters.length) + ")" }, from);
+  const count = Math.min(letters.length, Math.floor(span / 0.075));
+  for (let n = 0; n < count; n++) {
+    const letter = letters[Math.floor(n * letters.length / count)];
+    const key = keys["أإآ".includes(letter) ? "ا" : letter];
+    if (key) tl.fromTo(key, { scale: 1, backgroundColor: vars.panel, color: vars.ink }, { scale: 1.2, backgroundColor: vars.accent, color: accentText(vars.accent), duration: 0.05, yoyo: true, repeat: 1, immediateRender: false }, from + span * n / count);
+  }
+  tl.fromTo(".search", { scale: 1 }, { scale: 0.965, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, done + 0.1);
+  tl.set(caret, { opacity: 0 }, done + 0.15);
+  tl.fromTo(".keys", { y: 0 }, { y: 660, duration: 0.3, ease: "power2.in" }, done + 0.15);
+  const after = done + 0.3;
+
+  if (vars.mode === "results") {
+    const list = make("div", "results", out), items = vars.items;
+    const hues = [vars.accent, "color-mix(in srgb, var(--accent2) 25%, #d6334c)", "color-mix(in srgb, var(--accent) 35%, #0c8f68)"];
+    const rows = items.map((item, i) => {
+      const row = make("div", "result", list);
+      row.id = "__ID__-result-" + i;
+      const thumb = make("span", "thumb", row, i + 1);
+      thumb.style.background = hues[i];
+      const text = make("div", "", row), title = make("b", "", text), body = make("p", "", text);
+      title.innerHTML = bidi(item.text);
+      const colW = TALL ? 650 : 820;
+      fit(title, { width: colW, min: 0.65, text: item.text });
+      if (item.value) {
+        body.innerHTML = bidi(item.value);
+        fit(body, { width: colW, min: 0.68, text: item.value });
+      } else body.style.display = "none";
+      const at = item.at ?? after + 0.1 + i * 0.28;
+      tl.fromTo(row, { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.36, ease: "back.out(1.4)" }, at);
+      return { row, at };
+    });
+    if (rows.length) {
+      const first = rows[0].row, tap = make("span", "tap", first);
+      const at = Math.min(LENGTH - 0.9, Math.max(...rows.map(item => item.at)) + 0.8);
+      tl.fromTo(tap, { opacity: 0, scale: 2.2 }, { opacity: 0.22, scale: 1, duration: 0.2, immediateRender: false }, at - 0.2);
+      tl.fromTo(tap, { opacity: 0.22, scale: 1 }, { opacity: 0, scale: 2.8, duration: 0.35, immediateRender: false }, at);
+      tl.fromTo(first, { scale: 1, boxShadow: "0 22px 46px rgba(30,40,100,.13), 0 0 0 0px " + vars.accent }, { scale: 1.05, boxShadow: "0 22px 46px rgba(30,40,100,.13), 0 0 0 9px " + vars.accent, duration: 0.3, ease: "back.out(2)", immediateRender: false }, at);
+      rows.slice(1).forEach(({ row }) => tl.fromTo(row, { opacity: 1 }, { opacity: 0.45, duration: 0.3, immediateRender: false }, at));
+    }
+  } else if (vars.mode === "none") {
+    const box = make("div", "none", out), art = make("i", "", box);
+    art.innerHTML = '<svg width="230" height="230" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="7.500" stroke="var(--accent)" stroke-width="2"/><path d="M16.200 16.200 21 21" stroke="var(--accent)" stroke-width="2.600"/><path d="M8 8l5 5M13 8l-5 5" stroke="var(--accent2)" stroke-width="2.200"/></svg>';
+    const words = make("b", "", box);
+    const emptyText = vars.label === "لسه بيحمّل..." ? "مفيش نتايج" : vars.label;
+    words.innerHTML = bidi(emptyText);
+    fit(words, { width: 860, lines: 2, text: emptyText });
+    tl.fromTo(box, { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, after + 0.1);
+    [-22, 18, -12, 8, 0].forEach((x, n, all) => tl.fromTo(art, { x: n ? all[n - 1] : 0 }, { x, duration: 0.07, immediateRender: false }, after + 0.5 + n * 0.07));
+  } else {
+    const stop = Math.max(0, Math.min(100, vars.percent));
+    const visualStop = stop < 100 ? stop * 0.94 : 100;
+    const box = make("div", "ring", out);
+    box.innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" style="stroke: color-mix(in srgb, var(--ink) 10%, var(--panel))" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 50 50)"/><circle class="spin" cx="50" cy="50" r="44" fill="none" stroke="var(--accent2)" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="6 94"/></svg><div class="disc"><b>0%</b></div>';
+    const number = box.querySelector("b"), arc = box.querySelector(".arc");
+    const label = make("div", "label", out);
+    label.innerHTML = bidi(vars.label);
+    fit(label, { width: 820, text: vars.label });
+    const climb = Math.max(0.8, Math.min(2, LENGTH - after - 1.6));
+    const state = { value: 0 };
+    tl.fromTo(box, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)" }, after);
+    tl.fromTo(label, { opacity: 0 }, { opacity: 1, duration: 0.25 }, after + 0.15);
+    // Fast at first, then it crawls, like every bar that is about to get stuck.
+    tl.fromTo(state, { value: 0 }, { value: stop, duration: climb, ease: "expo.out", onUpdate: () => { number.textContent = Math.round(state.value) + "%"; } }, after + 0.1);
+    tl.fromTo(arc, { strokeDashoffset: 100 }, { strokeDashoffset: 100 - visualStop, duration: climb, ease: "expo.out" }, after + 0.1);
+    // A thin bright glint keeps circling: the phone is still trying.
+    tl.fromTo(box.querySelector(".spin"), { rotation: -90, svgOrigin: "50 50" }, { rotation: -90 + 360 * Math.max(1, Math.round((LENGTH - after) / 1.1)), svgOrigin: "50 50", duration: LENGTH - after, ease: "none" }, after);
+    for (let t = after + climb + 0.4; t < LENGTH - 0.3; t += 0.9) tl.fromTo(number, { scale: 1 }, { scale: 1.08, duration: 0.16, yoyo: true, repeat: 1, immediateRender: false }, t);
+  }
+</script>

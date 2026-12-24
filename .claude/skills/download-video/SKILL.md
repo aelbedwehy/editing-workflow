@@ -6,11 +6,11 @@ description: Download a TikTok or Instagram video (reel, post, story link) into 
 # Download a TikTok / Instagram video
 
 1. Take every TikTok / Instagram link from the message.
-2. From the repo root run `bash setup.sh --run download-video <url> [url ...]` on Mac or
-   `.\setup.cmd --run download-video <url> [url ...]` in Windows PowerShell.
+2. `RUN download-video "<url>" ["<url>" ...]`, every link in quotes.
 3. Report the saved path(s) it prints (`~/Downloads/YYYY-MM-DD-<site>-<account>-<id>.<ext>`).
 4. If the platform requires a signed-in session, confirm which browser the user wants to use,
-   then retry with `--cookies <browser>` before the URL.
+   then retry with `--cookies <browser>` before the URL. On Windows use Firefox: Chrome and Edge
+   do not let other programs read their sign-in there.
    Never ask for passwords; cookies are read from the browser locally.
 
 Notes

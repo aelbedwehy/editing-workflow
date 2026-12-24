@@ -327,6 +327,7 @@ export function runUpdate({
   checkOnly = false,
   launcher = DEFAULT_LAUNCHER,
   env = process.env,
+  fetchTimeout = 120_000,
   stdout = line => console.log(line),
   stderr = line => console.error(line),
 } = {}) {
@@ -376,7 +377,8 @@ export function runUpdate({
     return { exitCode: 1, status: 'failed', reason: 'git-missing' }
   }
 
-  // Verify standalone Git worktree (not bare, not nested inside a parent repo, not a submodule).
+  // The folder must be the root of its own Git worktree. Sitting inside another repository's folder is fine;
+  // being its submodule is not.
   const insideWorkTree = runGit(realRoot, ['rev-parse', '--is-inside-work-tree'], { env })
   const bareCheck = runGit(realRoot, ['rev-parse', '--is-bare-repository'], { env })
   if (insideWorkTree.status !== 0 || insideWorkTree.stdout.trim() !== 'true' || bareCheck.stdout.trim() === 'true') {
@@ -396,21 +398,6 @@ export function runUpdate({
   if (superprojectResult.status === 0 && superprojectResult.stdout.trim()) {
     err(`✗ Nested checkout detected: this folder is a Git submodule inside ${superprojectResult.stdout.trim()}.`)
     err('Update it through its parent repository or use a standalone clone.')
-    err('UPDATE BLOCKED — Nested checkouts are not supported.')
-    return { exitCode: 1, status: 'blocked', reason: 'nested-checkout' }
-  }
-
-  let nestedParent = enclosingGitRoot
-  const parentDir = dirname(realRoot)
-  if (!nestedParent && parentDir !== realRoot) {
-    const parentTop = runGit(parentDir, ['rev-parse', '--show-toplevel'], { env })
-    if (parentTop.status === 0 && parentTop.stdout.trim()) {
-      nestedParent = safeRealpath(parentTop.stdout.trim())
-    }
-  }
-  if (nestedParent) {
-    err(`✗ Nested checkout detected: ${realRoot} is nested inside parent Git repository ${nestedParent}.`)
-    err('Move the workflow checkout outside the parent repository before running automatic updates.')
     err('UPDATE BLOCKED — Nested checkouts are not supported.')
     return { exitCode: 1, status: 'blocked', reason: 'nested-checkout' }
   }
@@ -523,7 +510,7 @@ export function runUpdate({
     log(`✓ Upstream '${upstreamName}' is a local branch (no remote fetch required)`)
   } else {
     log(`Fetching '${remoteName}'…`)
-    const fetchResult = runGit(realRoot, ['fetch', '--', remoteName], { timeout: 120_000, env })
+    const fetchResult = runGit(realRoot, ['fetch', '--', remoteName], { timeout: fetchTimeout, env })
     if (fetchResult.status !== 0) {
       err(`✗ Failed to fetch from '${remoteName}': ${gitErrorText(fetchResult)}`)
       err('Check your network connection, remote URL, or credentials and retry.')

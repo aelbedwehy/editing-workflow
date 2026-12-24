@@ -1,0 +1,112 @@
+<!--sample
+{
+  "title": "صفحة بوستر سويسري",
+  "about": "One claim set huge on a strict grid: 1 to 3 lines of 1 or 2 words each, end a line with @said words. The red shape is the only colour and the only thing that keeps drifting. Captions may stay on.",
+  "style": "swiss-poster",
+  "kind": "full",
+  "seconds": 4.5,
+  "still": 3.6,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "bg": "#ebe9e3", "ink": "#121212", "accent": "#e32213" },
+  "fields": [
+    { "id": "lines", "type": "list", "label": "الجملة سطر سطر، بينهم |", "max": 3, "default": "خطوة | صغيرة | كل يوم" },
+    { "id": "section", "type": "text", "label": "الكلمة فوق على اليمين", "default": "القاعدة" },
+    { "id": "index", "type": "text", "label": "الرقم فوق على الشمال", "default": "01" },
+    { "id": "side", "type": "text", "label": "السطر الواقف على الجنب", "default": "دليل العادات الصغيرة" },
+    { "id": "shape", "type": "choice", "label": "الشكل الأحمر", "options": ["circle", "block", "bar"], "default": "circle" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "transition", "why": "الصفحة بتدخل" }, { "each": "lines", "kind": "click", "why": "سطر بيطلع" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .col { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .09; transform-origin: 50% 0; }
+  .rule { position: absolute; left: 120px; right: 120px; top: 292px; height: 14px; background: var(--ink); transform-origin: 100% 50%; }
+  .head { position: absolute; left: 120px; right: 120px; top: 322px; display: flex; justify-content: space-between; align-items: baseline; font-size: 44px; font-weight: 700; line-height: 1.5; }
+  .head bdi { font-weight: 900; font-size: 64px; }
+  .shape { position: absolute; background: var(--accent); }
+  .circle .shape { left: -250px; top: 850px; width: 1040px; height: 1040px; border-radius: 50%; }
+  .block .shape { left: 0; top: 1056px; width: 606px; height: 864px; }
+  .bar .shape { left: 120px; top: 286px; width: 154px; height: 1634px; }
+  .title { position: absolute; right: 120px; left: 120px; top: 420px; height: 590px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; z-index: 2; }
+  .bar .title { left: 320px; }
+  .line { overflow: hidden; white-space: nowrap; font-weight: 900; line-height: 1.16; padding: .22em 4px .34em; margin: -.22em -4px -.34em; }
+  .line span { display: block; }
+  .side { position: absolute; right: 48px; top: 1330px; writing-mode: vertical-rl; font-size: 42px; font-weight: 500; white-space: nowrap; }
+  .foot { position: absolute; right: 120px; top: 1680px; display: flex; gap: 24px; }
+  .foot i { width: 56px; height: 56px; border: 6px solid var(--ink); box-sizing: border-box; }
+  .foot i.on { background: var(--ink); }
+  .wide .col { display: none; }
+  .wide .rule { left: 140px; right: 140px; top: 96px; }
+  .wide .head { left: 140px; right: 140px; top: 126px; }
+  .wide .title { left: 640px; right: 140px; top: 230px; height: 580px; }
+  .wide.circle .shape { left: -200px; top: 330px; width: 940px; height: 940px; }
+  .wide.block .shape { left: 0; top: 560px; width: 620px; height: 520px; }
+  .wide.bar .shape { left: 140px; top: 90px; height: 990px; }
+  .wide.bar .title { left: 400px; }
+  .wide .side { top: 260px; right: 56px; }
+  .wide .foot { top: 900px; right: 140px; }
+</style>
+<div class="grid"></div>
+<div class="shape"></div>
+<div class="rule"></div>
+<div class="head"><span data-var-text="section"></span><bdi data-var-text="index"></bdi></div>
+<div class="title"></div>
+<div class="side" data-var-text="side"></div>
+<div class="foot"></div>
+<script>
+  root.querySelector(".stage").classList.add(vars.shape);
+  const W = TALL ? 1080 : 1920;
+  for (let i = 0; i <= 6; i++) make("i", "col", $(".grid")).style.left = 120 + i * 140 + "px";
+  tl.fromTo(".col", { scaleY: 0 }, { scaleY: 1, duration: 0.5, stagger: 0.03, ease: "power4.inOut" }, 0);
+  tl.fromTo(".rule", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power4.inOut" }, 0);
+  tl.fromTo(".head", { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.34, ease: "power4.inOut" }, 0.14);
+
+  const shape = $(".shape");
+  if (vars.shape === "circle") tl.fromTo(shape, { scale: 0 }, { scale: 1, duration: 0.55, ease: "power4.inOut" }, 0.05);
+  else tl.fromTo(shape, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.55, ease: "power4.inOut" }, 0.05);
+  // The one thing that never snaps to the grid.
+  if (vars.shape === "circle") tl.fromTo(shape, { x: 0, y: 0 }, { x: 46, y: -34, duration: LENGTH - 0.6, ease: "none", immediateRender: false }, 0.6);
+  else tl.fromTo(shape, { x: 0 }, { x: vars.shape === "bar" ? 0 : 34, duration: LENGTH - 0.6, ease: "none", immediateRender: false }, 0.6);
+
+  const lines = vars.lines;
+  const room = TALL ? (vars.shape === "bar" ? 630 : 840) : (vars.shape === "bar" ? 1360 : 1120);
+  const spans = lines.map(() => []);
+  const rows = [];
+  const probe = make("div", "line", $(".title"));
+  probe.style.fontSize = "120px";
+  // A line too long for large type breaks into two even halves.
+  lines.forEach((item, i) => {
+    const words = item.text.split(/\s+/);
+    let parts = [item.text];
+    if (words.length > 1 && widthOf(probe, item.text) > room) {
+      const cuts = words.slice(1).map((_, k) => [words.slice(0, k + 1).join(" "), words.slice(k + 1).join(" ")]);
+      const widest = cut => Math.max(...cut.map(part => widthOf(probe, part)));
+      parts = cuts.reduce((best, cut) => widest(cut) < widest(best) ? cut : best);
+    }
+    parts.forEach(part => rows.push({ part, i }));
+  });
+  probe.remove();
+  // One size for every line: the longest decides it.
+  let size = Math.min(300, (TALL ? 590 : 580) / (Math.max(1, rows.length) * 1.16));
+  const boxes = rows.map(row => {
+    const box = make("div", "line", $(".title")), span = make("span", "", box, row.part);
+    box.style.fontSize = size + "px";
+    spans[row.i].push(span);
+    return box;
+  });
+  boxes.forEach(box => { size = Math.min(size, size * room / Math.max(1, widthOf(box, box.textContent))); });
+  boxes.forEach(box => { box.style.fontSize = size + "px"; });
+  lines.forEach((item, i) => {
+    const at = when(item, i, lines, { from: 0.25, to: Math.min(1.5, LENGTH * 0.5) });
+    tl.set(spans[i], { opacity: 0 }, 0);
+    tl.set(spans[i], { opacity: 1 }, at);
+    tl.fromTo(spans[i], { yPercent: 170 }, { yPercent: 0, duration: 0.36, ease: "power4.out", stagger: 0.08, immediateRender: false }, at);
+  });
+
+  if (!vars.side) $(".side").style.display = "none";
+  tl.fromTo(".side", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.6);
+  const now = parseInt(vars.index, 10) || 1;
+  for (let i = 0; i < 3; i++) make("i", i < now ? "on" : "", $(".foot"));
+  tl.fromTo($$(".foot i"), { scale: 0 }, { scale: 1, duration: 0.2, stagger: 0.08, ease: "power4.out" }, 0.5);
+</script>

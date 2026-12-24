@@ -1,0 +1,156 @@
+<!--sample
+{
+  "title": "رقم سويسري كبير",
+  "about": "One giant numeral and one short line on the Swiss grid: for a chapter number, a key stat or a verdict. Captions may stay on (y 1000-1248 stays clear). Keep line to 2-5 words.",
+  "style": "swiss-poster",
+  "kind": "full",
+  "seconds": 4,
+  "still": 3.2,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "bg": "#ebe9e3", "ink": "#121212", "accent": "#e32213" },
+  "fields": [
+    { "id": "number", "type": "text", "label": "الرقم الكبير", "default": "21" },
+    { "id": "line", "type": "text", "label": "السطر تحت الرقم", "default": "يوم عشان العادة تثبت" },
+    { "id": "section", "type": "text", "label": "الكلمة فوق على اليمين", "default": "النتيجة" },
+    { "id": "index", "type": "text", "label": "الرقم فوق على الشمال", "default": "02" },
+    { "id": "side", "type": "text", "label": "السطر الواقف على الجنب", "default": "دليل العادات الصغيرة" },
+    { "id": "tone", "type": "choice", "label": "لون الرقم", "options": ["accent", "ink"], "default": "accent" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "transition", "why": "الصفحة بتدخل" }, { "at": 0.16, "kind": "hit", "why": "الرقم الكبير بيظهر" }, { "at": 0.52, "kind": "click", "why": "السطر بينزل" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .col { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .09; transform-origin: 50% 0; }
+  .rule { position: absolute; left: 120px; right: 120px; top: 292px; height: 14px; background: var(--ink); transform-origin: 100% 50%; }
+  .head { position: absolute; left: 120px; right: 120px; top: 322px; display: flex; justify-content: space-between; align-items: baseline; font-size: 44px; font-weight: 700; line-height: 1.5; }
+  .head bdi { font-weight: 900; font-size: 64px; }
+  .hero { position: absolute; left: 120px; right: 120px; top: 394px; height: 396px; display: flex; align-items: flex-end; justify-content: flex-start; overflow: hidden; }
+  .num-wrap { position: relative; display: inline-block; overflow: hidden; padding: 0 4px 10px; }
+  .num { display: block; font-weight: 900; line-height: .88; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--accent); }
+  .ink-num .num { color: var(--ink); }
+  .step { position: absolute; inset: 0; font-weight: 900; line-height: .88; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--accent); opacity: 0; }
+  .ink-num .step { color: var(--ink); }
+  .mid-rule { position: absolute; left: 120px; right: 120px; top: 804px; height: 10px; background: var(--ink); transform-origin: 100% 50%; }
+  .ink-num .mid-rule { background: var(--accent); }
+  .claim { position: absolute; left: 120px; right: 120px; top: 816px; height: 184px; padding: 18px 0 8px; box-sizing: border-box; overflow: hidden; display: flex; align-items: flex-start; justify-content: flex-start; }
+  .claim span { display: block; font-size: 82px; font-weight: 800; line-height: 1.28; color: var(--ink); white-space: normal; }
+  .matrix { position: absolute; left: 120px; top: 1320px; width: 840px; height: 420px; display: grid; grid-template-columns: repeat(6, 140px); grid-template-rows: repeat(3, 140px); box-sizing: border-box; border-right: 3px solid color-mix(in srgb, var(--ink) 22%, transparent); border-bottom: 3px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+  .cell { box-sizing: border-box; border-top: 3px solid var(--ink); border-left: 3px solid var(--ink); opacity: .22; }
+  .cell.solid { background: var(--ink); opacity: 1; }
+  .rogue { position: absolute; left: 400px; top: 1460px; width: 140px; height: 140px; background: var(--accent); }
+  .meta { position: absolute; left: 120px; top: 1764px; right: 120px; display: flex; justify-content: space-between; align-items: center; font-size: 40px; font-weight: 700; color: var(--ink); }
+  .meta .status { position: relative; height: 56px; min-width: 260px; }
+  .meta .status span { position: absolute; right: 0; top: 0; white-space: nowrap; }
+  .meta .on { opacity: .62; }
+  .meta .off { color: var(--accent); opacity: 0; }
+  .meta .code { opacity: .55; direction: ltr; unicode-bidi: isolate; }
+  .side { position: absolute; right: 48px; top: 1320px; writing-mode: vertical-rl; font-size: 42px; font-weight: 500; white-space: nowrap; }
+
+  .wide .col { display: none; }
+  .wide .rule { left: 140px; right: 140px; top: 96px; }
+  .wide .head { left: 140px; right: 140px; top: 126px; }
+  .wide .hero { left: 740px; right: 140px; top: 210px; height: 390px; }
+  .wide .mid-rule { left: 740px; right: 140px; top: 620px; }
+  .wide .claim { left: 740px; right: 140px; top: 644px; height: 172px; }
+  .wide .claim span { font-size: 76px; }
+  .wide .matrix { left: 140px; top: 240px; width: 420px; height: 560px; grid-template-columns: repeat(3, 140px); grid-template-rows: repeat(4, 140px); }
+  .wide .rogue { left: 280px; top: 520px; }
+  .wide .meta { left: 140px; top: 826px; right: auto; width: 420px; }
+  .wide .side { top: 240px; right: 56px; }
+</style>
+<div class="grid"></div>
+<div class="rule"></div>
+<div class="head"><span data-var-text="section"></span><bdi data-var-text="index"></bdi></div>
+<div class="hero"><div class="num-wrap"><bdi class="num" data-var-text="number"></bdi></div></div>
+<div class="mid-rule"></div>
+<div class="claim"><span data-var-text="line"></span></div>
+<div class="matrix"></div>
+<div class="rogue"></div>
+<div class="meta"><div class="status"><span class="on">على الشبكة</span><span class="off">خارج الشبكة</span></div><bdi class="code"></bdi></div>
+<div class="side" data-var-text="side"></div>
+<script>
+  const stage = root.querySelector(".stage");
+  if (vars.tone === "ink") stage.classList.add("ink-num");
+  for (let i = 0; i <= 6; i++) make("i", "col", $(".grid")).style.left = 120 + i * 140 + "px";
+  tl.fromTo(".col", { scaleY: 0 }, { scaleY: 1, duration: 0.48, stagger: 0.03, ease: "power4.inOut" }, 0);
+  tl.fromTo(".rule", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power4.inOut" }, 0);
+  tl.fromTo(".head", { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power4.inOut" }, 0.12);
+
+  // Size the giant numeral so 1-2 digits tower at ~420px while longer figures (1000, 85%) never clip.
+  const numEl = $(".num");
+  const raw = vars.number.trim() || "01";
+  const numRoom = TALL ? 820 : 1020;
+  let numSize = TALL ? 420 : 390;
+  numEl.style.fontSize = numSize + "px";
+  const measured = widthOf(numEl, raw, numSize);
+  if (measured > numRoom) numSize = Math.max(120, Math.floor(numSize * numRoom / measured));
+  numEl.style.fontSize = numSize + "px";
+
+  // Numeric values climb in 4 discrete Swiss steps; non-numeric labels snap up cleanly.
+  const parsed = /^([^\d]*)(\d+)(.*)$/.exec(raw);
+  const target = parsed ? parseInt(parsed[2], 10) : NaN;
+  if (parsed && target >= 3) {
+    const pad = parsed[2].length;
+    const fmt = v => parsed[1] + String(v).padStart(pad, "0") + parsed[3];
+    const frames = [0, Math.round(target * 0.33), Math.round(target * 0.67)].map(fmt);
+    const wrap = $(".num-wrap");
+    const steps = frames.map(txt => {
+      const s = make("bdi", "step", wrap, txt);
+      s.setAttribute("data-layout-ignore", "");
+      s.style.fontSize = numSize + "px";
+      return s;
+    });
+    tl.set(numEl, { opacity: 0 }, 0);
+    const times = [0.12, 0.22, 0.32, 0.42];
+    steps.forEach((s, i) => {
+      tl.set(s, { opacity: 1 }, times[i]);
+      tl.set(s, { opacity: 0 }, times[i + 1]);
+    });
+    tl.set(numEl, { opacity: 1 }, times[3]);
+    tl.fromTo(wrap, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: "power4.out" }, 0.12);
+  } else {
+    tl.fromTo(numEl, { yPercent: 115 }, { yPercent: 0, duration: 0.38, ease: "power4.out" }, 0.14);
+  }
+
+  tl.fromTo(".mid-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power4.inOut" }, 0.38);
+
+  const claimEl = $(".claim span");
+  const claimRoom = TALL ? 820 : 1020;
+  const lineText = vars.line.trim();
+  if (!lineText) {
+    $(".claim").style.display = "none";
+  } else {
+    // Prefer one crisp line down to ~58px; fall back to two balanced lines capped at 60px so nothing clips.
+    const oneSize = fit(claimEl, { width: claimRoom, lines: 1, min: 0.72, text: lineText });
+    if (widthOf(claimEl, lineText, oneSize) > claimRoom) {
+      claimEl.style.fontSize = "60px";
+      fit(claimEl, { width: claimRoom, lines: 2, min: 0.68, text: lineText });
+    }
+  }
+  tl.set(claimEl, { opacity: 0, y: 180 }, 0);
+  tl.set(claimEl, { opacity: 1 }, 0.5);
+  tl.fromTo(claimEl, { y: 180 }, { y: 0, duration: 0.34, ease: "power4.out", immediateRender: false }, 0.5);
+
+  // Modular Swiss grid in the lower band + one red module that drifts linearly off-grid.
+  const cols = TALL ? 6 : 3, rowsCount = TALL ? 3 : 4;
+  const solidSet = TALL ? new Set([0, 4, 6, 11, 14, 17]) : new Set([0, 2, 3, 8, 9, 11]);
+  const cells = [];
+  for (let i = 0; i < cols * rowsCount; i++) {
+    cells.push(make("i", "cell" + (solidSet.has(i) ? " solid" : ""), $(".matrix")));
+  }
+  tl.fromTo(cells, { scale: 0, transformOrigin: "0 0" }, { scale: 1, duration: 0.24, stagger: 0.02, ease: "power4.out" }, 0.44);
+
+  const rogue = $(".rogue");
+  tl.fromTo(rogue, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.36, ease: "power4.inOut" }, 0.58);
+  tl.fromTo(rogue, { x: 0, y: 0 }, { x: TALL ? -64 : 38, y: TALL ? -36 : -26, duration: Math.max(0.5, LENGTH - 1.0), ease: "none", immediateRender: false }, 0.96);
+
+  $(".meta .code").textContent = TALL ? "06 × 03" : "03 × 04";
+  tl.fromTo(".meta", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 0.72);
+  const flipAt = Math.min(1.75, LENGTH * 0.52);
+  tl.set(".meta .on", { opacity: 0 }, flipAt);
+  tl.set(".meta .off", { opacity: 1 }, flipAt);
+
+  if (!vars.side) $(".side").style.display = "none";
+  tl.fromTo(".side", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 0.65);
+</script>

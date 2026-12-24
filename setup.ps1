@@ -10,7 +10,7 @@ $archLabel = if ($architecture -eq 'ARM64') { 'arm64' } else { 'x64' }
 
 $firstArg = if ($args.Count -gt 0) { [string]$args[0] } else { '' }
 $checkOnly = $firstArg -eq '--check'
-$toolMode = $firstArg -in @('--run', '--paths')
+$toolMode = $firstArg -in @('--run', '--paths', '--session')
 $bootstrapLogged = $false
 
 function Get-EpochSec {
@@ -53,6 +53,11 @@ if ($systemNode) {
 }
 
 if (-not (Test-Path -LiteralPath $node -PathType Leaf)) {
+    if ($firstArg -eq '--session') {
+        Write-Output 'Editing Flow is not set up on this computer yet. Suggest that the user types: setup'
+        exit 0
+    }
+
     if ($checkOnly) {
         Write-Output "Editing Workflow -- check (win32 / $archLabel) -- read-only, 10 steps"
         [Console]::Error.WriteLine('[FAIL] [1/10] Node.js runtime -- failed (missing; --check is read-only) (9 steps remaining | elapsed 0s)')
@@ -84,8 +89,9 @@ if (-not (Test-Path -LiteralPath $node -PathType Leaf)) {
             $headerFile = Join-Path $stage 'headers.txt'
             $curlErr = Join-Path $stage 'curl.err'
             $dlStartSec = Get-EpochSec
-            $curlArgLine = "--fail --location --silent --show-error --retry 2 --proto =https --proto-redir =https --connect-timeout 20 --max-time 240 --dump-header `"$headerFile`" --output `"$archive`" `"$url`""
-            $proc = Start-Process -FilePath $curlExe -ArgumentList $curlArgLine -NoNewWindow -PassThru -RedirectStandardError $curlErr
+            $curlArgLine = "--fail --location --silent --show-error --retry 2 --proto =https --proto-redir =https --connect-timeout 20 --speed-limit 1024 --speed-time 60 --dump-header headers.txt --output $archiveName `"$url`""
+            # Relative names: curl on Windows cannot open a path under an Arabic user name.
+            $proc = Start-Process -FilePath $curlExe -ArgumentList $curlArgLine -WorkingDirectory $stage -NoNewWindow -PassThru -RedirectStandardError $curlErr
             $null = $proc.Handle
             try {
                 while (-not $proc.HasExited) {
@@ -138,7 +144,7 @@ if (-not (Test-Path -LiteralPath $node -PathType Leaf)) {
             $oldProgress = $ProgressPreference
             $ProgressPreference = 'SilentlyContinue'
             try {
-                Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 240 -OutFile $archive
+                Invoke-WebRequest $url -UseBasicParsing -OutFile $archive
             } finally {
                 $ProgressPreference = $oldProgress
             }
@@ -174,6 +180,14 @@ if (-not (Test-Path -LiteralPath $node -PathType Leaf)) {
     }
 }
 
+# Before PowerShell 7.3, empty arguments and quotes inside an argument are lost on the way to a program.
+$passed = @($args | ForEach-Object { [string]$_ })
+if ($PSVersionTable.PSVersion -lt [version]'7.3') {
+    $passed = @($passed | ForEach-Object {
+        if ($_ -eq '') { '""' } else { ($_ -replace '(\\*)"', '$1$1\"') -replace '(\s.*?)(\\+)$', '$1$2$2' }
+    })
+}
+
 $prevStart = $env:EDITING_WORKFLOW_SETUP_START
 $prevLogged = $env:EDITING_WORKFLOW_BOOTSTRAP_LOGGED
 try {
@@ -181,7 +195,7 @@ try {
         $env:EDITING_WORKFLOW_SETUP_START = [string]$setupStartSec
         $env:EDITING_WORKFLOW_BOOTSTRAP_LOGGED = '1'
     }
-    & $node (Join-Path $root 'scripts/setup.mjs') @args
+    & $node (Join-Path $root 'scripts/setup.mjs') @passed
     $exitCode = $LASTEXITCODE
 } finally {
     if ($null -eq $prevStart) { Remove-Item Env:EDITING_WORKFLOW_SETUP_START -ErrorAction SilentlyContinue }

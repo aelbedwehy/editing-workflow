@@ -1,0 +1,190 @@
+<!--sample
+{
+  "title": "كارت رقم الخطوة",
+  "about": "Full-screen chapter card for a numbered list: a giant editorial numeral shrinks from blur into place, then the step title and one clarifying line land across it. Rotate tone between dark, light and accent across steps. Keep captions off while it plays.",
+  "style": "step-deck",
+  "kind": "full",
+  "seconds": 3.4,
+  "still": 2.4,
+  "fonts": { "display": "alexandria", "body": "alexandria", "extra": ["amiri"] },
+  "colors": { "bg": "#0b1829", "panel": "#f1f0ec", "ink": "#fcfeff", "soft": "#9aa4b4", "accent": "#2534e9", "accent2": "#f2d694" },
+  "fields": [
+    { "id": "number", "type": "text", "label": "رقم الخطوة", "default": "1" },
+    { "id": "total", "type": "number", "label": "عدد الخطوات كلها (0 لإخفاء الشريط)", "default": 5 },
+    { "id": "title", "type": "text", "label": "عنوان الخطوة (2 لـ5 كلمات)", "default": "ابدأ بأقوى لقطة" },
+    { "id": "line", "type": "text", "label": "سطر واحد تحته (ممكن يفضى)", "default": "أول ثانيتين هما اللي بيحكموا" },
+    { "id": "tone", "type": "choice", "label": "لون الكارت", "options": ["dark", "light", "accent"], "default": "dark" }
+  ],
+  "sounds": [
+    { "at": 0, "kind": "whoosh", "why": "دخول رقم الخطوة", "weight": 2 },
+    { "at": 0.42, "kind": "hit", "why": "نزول عنوان الخطوة", "weight": 2 }
+  ]
+}
+-->
+<style>
+  .stage { font-family: var(--display); }
+  .bg, .glow, .grain, .frame, .cam { position: absolute; inset: 0; }
+  .grain { opacity: .24; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .frame { pointer-events: none; }
+  .frame i { position: absolute; width: 46px; height: 46px; opacity: .28; border-style: solid; border-width: 0; }
+  .tall .frame i.tl { left: 68px; top: 230px; border-top-width: 3px; border-left-width: 3px; }
+  .tall .frame i.tr { right: 68px; top: 230px; border-top-width: 3px; border-right-width: 3px; }
+  .tall .frame i.bl { left: 68px; bottom: 260px; border-bottom-width: 3px; border-left-width: 3px; }
+  .tall .frame i.br { right: 68px; bottom: 260px; border-bottom-width: 3px; border-right-width: 3px; }
+  .wide .frame i.tl { left: 64px; top: 54px; border-top-width: 3px; border-left-width: 3px; }
+  .wide .frame i.tr { right: 64px; top: 54px; border-top-width: 3px; border-right-width: 3px; }
+  .wide .frame i.bl { left: 64px; bottom: 54px; border-bottom-width: 3px; border-left-width: 3px; }
+  .wide .frame i.br { right: 64px; bottom: 54px; border-bottom-width: 3px; border-right-width: 3px; }
+
+  .top-rail { position: absolute; left: 120px; right: 120px; top: 300px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+  .kicker { font-size: 42px; font-weight: 700; line-height: 1.4; white-space: nowrap; opacity: .88; }
+  .bars { display: flex; gap: 12px; align-items: center; direction: rtl; }
+  .bars b { display: block; width: 54px; height: 10px; border-radius: 5px; opacity: .26; }
+  .bars b.done { opacity: .62; }
+  .bars b.now { width: 96px; opacity: 1; }
+
+  .num-wrap { position: absolute; left: 0; right: 0; top: 290px; height: 1020px; display: grid; place-items: center; pointer-events: none; }
+  .num-svg { width: 1020px; height: 1020px; overflow: visible; }
+  .num-halo { position: absolute; width: 640px; height: 640px; border-radius: 50%; filter: blur(110px); opacity: 0; }
+
+  .copy { position: absolute; left: 110px; right: 110px; top: 580px; height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; }
+  .title { margin: 0; font-size: 132px; font-weight: 900; line-height: 1.24; text-wrap: balance; }
+  .rule { width: 150px; height: 8px; border-radius: 4px; transform-origin: 50% 50%; }
+  .sub { margin: 0; font-size: 54px; font-weight: 500; line-height: 1.48; text-wrap: balance; opacity: .9; }
+
+  .wide .top-rail { left: 120px; right: 120px; top: 84px; }
+  .wide .num-wrap { left: 0; right: 0; top: 40px; height: 1000px; }
+  .wide .num-svg { width: 1040px; height: 960px; }
+  .wide .copy { left: 180px; right: 180px; top: 270px; height: 540px; }
+  .wide .title { font-size: 138px; }
+  .wide .sub { font-size: 52px; }
+</style>
+<div class="bg"></div>
+<div class="glow"></div>
+<div class="frame" data-layout-ignore><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+<div class="cam">
+  <div class="num-wrap" data-layout-ignore data-layout-allow-overflow>
+    <div class="num-halo"></div>
+    <svg class="num-svg" viewBox="0 0 900 900" data-layout-ignore>
+      <defs>
+        <linearGradient id="__ID__-ng" x1="0" y1="0" x2="0" y2="1">
+          <stop class="g0" offset="0%" />
+          <stop class="g1" offset="100%" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(450 510) skewX(-11)">
+        <text class="num-glyph" data-layout-ignore x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Amiri" font-weight="700" font-size="1040" fill="url(#__ID__-ng)"></text>
+      </g>
+    </svg>
+  </div>
+  <div class="top-rail">
+    <span class="kicker"></span>
+    <div class="bars"></div>
+  </div>
+  <div class="copy">
+    <h1 class="title"></h1>
+    <div class="rule"></div>
+    <p class="sub"></p>
+  </div>
+</div>
+<div class="grain"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const pick = (on, list, need) => list.find(c => ratio(c, on) >= need) || accentText(on);
+
+  const tone = vars.tone;
+  const base = tone === "light" ? vars.panel : tone === "accent" ? vars.accent : vars.bg;
+  const darkBase = lum(base) < 0.32;
+  const textCol = pick(base, darkBase ? [vars.ink, vars.panel] : [vars.bg, vars.ink], 4.5);
+  const subCol = darkBase
+    ? "color-mix(in srgb, " + (ratio(vars.accent2, base) >= 4.5 ? vars.accent2 : textCol) + " 88%, " + textCol + ")"
+    : "color-mix(in srgb, " + textCol + " 74%, " + base + ")";
+  const barCol = tone === "accent"
+    ? pick(base, [vars.accent2, vars.ink, vars.panel], 3.2)
+    : pick(base, [vars.accent, vars.accent2, textCol], 2.8);
+
+  const bgCenter = tone === "dark"
+    ? "color-mix(in srgb, " + base + " 86%, " + vars.accent + ")"
+    : darkBase
+      ? "color-mix(in srgb, " + base + " 86%, #ffffff)"
+      : "color-mix(in srgb, " + base + " 82%, #ffffff)";
+  const bgEdge = darkBase
+    ? "color-mix(in srgb, " + base + " 82%, #000000)"
+    : "color-mix(in srgb, " + base + " 94%, #000000)";
+  $(".bg").style.background = "radial-gradient(88% 64% at 50% 42%, " + bgCenter + ", " + base + " 58%, " + bgEdge + " 100%)";
+  $(".glow").style.background = tone === "light"
+    ? "radial-gradient(60% 38% at 50% 44%, color-mix(in srgb, " + vars.accent + " 7%, transparent), transparent 72%)"
+    : "radial-gradient(62% 40% at 50% 44%, color-mix(in srgb, " + vars.accent + " 24%, transparent), transparent 72%)";
+
+  const g0 = $(".g0"), g1 = $(".g1");
+  if (tone === "light") {
+    g0.setAttribute("stop-color", "color-mix(in srgb, " + textCol + " 17%, " + base + ")");
+    g1.setAttribute("stop-color", "color-mix(in srgb, " + textCol + " 28%, " + base + ")");
+  } else if (tone === "accent") {
+    g0.setAttribute("stop-color", "color-mix(in srgb, #ffffff 48%, " + base + ")");
+    g1.setAttribute("stop-color", "color-mix(in srgb, #ffffff 24%, " + base + ")");
+  } else {
+    g0.setAttribute("stop-color", "color-mix(in srgb, " + vars.soft + " 78%, " + base + ")");
+    g1.setAttribute("stop-color", "color-mix(in srgb, " + vars.soft + " 38%, " + base + ")");
+  }
+
+  $$(".frame i").forEach(el => { el.style.borderColor = textCol; });
+  $(".num-halo").style.background = tone === "accent" ? "#ffffff" : vars.accent;
+
+  const numStr = String(vars.number || "1").trim();
+  const numEl = $(".num-glyph");
+  numEl.textContent = numStr;
+  if (numStr.length >= 2) numEl.setAttribute("font-size", numStr.length >= 3 ? "580" : "780");
+
+  const idx = parseInt(numStr.replace(/[^\d]/g, ""), 10) || 1;
+  const total = Math.max(0, Math.min(8, Math.round(Number(vars.total) || 0)));
+  const rail = $(".top-rail");
+  const kicker = $(".kicker");
+  kicker.style.color = textCol;
+  if (total > 0) {
+    const shownIdx = Math.min(idx, total);
+    kicker.innerHTML = bidi("الخطوة " + numStr + " من " + total);
+    const bars = $(".bars");
+    for (let n = 1; n <= total; n++) {
+      const b = make("b", n < shownIdx ? "done" : n === shownIdx ? "now" : "", bars);
+      b.style.background = n === shownIdx ? barCol : textCol;
+    }
+  } else {
+    kicker.innerHTML = bidi("الخطوة " + numStr);
+    $(".bars").style.display = "none";
+  }
+
+  const titleEl = $(".title"), subEl = $(".sub"), ruleEl = $(".rule");
+  titleEl.innerHTML = bidi(vars.title);
+  titleEl.style.color = textCol;
+  if (darkBase) titleEl.style.textShadow = "0 14px 44px rgba(0, 0, 0, .52)";
+  else titleEl.style.textShadow = "0 6px 24px rgba(255, 255, 255, .75)";
+  fit(titleEl, { width: TALL ? 820 : 1440, lines: 2, min: 0.48, text: vars.title });
+
+  ruleEl.style.background = barCol;
+  if (vars.line && vars.line.trim()) {
+    subEl.innerHTML = bidi(vars.line);
+    subEl.style.color = subCol;
+    if (darkBase) subEl.style.textShadow = "0 8px 28px rgba(0, 0, 0, .48)";
+    fit(subEl, { width: TALL ? 800 : 1360, lines: 2, min: 0.62, text: vars.line });
+  } else {
+    subEl.style.display = "none";
+  }
+
+  // Giant numeral drops from blur & scale into architectural lock, then drifts gently.
+  const numWrap = $(".num-wrap"), halo = $(".num-halo");
+  tl.fromTo(numWrap, { scale: 1.54, opacity: 0, filter: "blur(20px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.72, ease: "circ.out" }, 0);
+  tl.fromTo(numWrap, { scale: 1 }, { scale: 1.09, duration: Math.max(0.4, LENGTH - 0.72), ease: "none", immediateRender: false }, 0.72);
+  // Signature stepped glow pulse on entry (steps down hard like the reference).
+  tl.fromTo(halo, { opacity: tone === "light" ? 0.14 : 0.34, scale: 1.2 }, { opacity: tone === "light" ? 0.05 : 0.12, scale: 1, duration: 0.34, ease: "steps(4)" }, 0);
+
+  tl.fromTo(rail, { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.18);
+  tl.fromTo(titleEl, { opacity: 0, scale: 1.22, y: 24, filter: "blur(10px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "circ.out" }, 0.38);
+  tl.fromTo(ruleEl, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.32, ease: "power3.out" }, 0.54);
+  if (vars.line && vars.line.trim()) {
+    tl.fromTo(subEl, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.62);
+  }
+  tl.fromTo(".copy", { scale: 1 }, { scale: 1.045, duration: Math.max(0.4, LENGTH - 0.8), ease: "none", immediateRender: false }, 0.8);
+</script>

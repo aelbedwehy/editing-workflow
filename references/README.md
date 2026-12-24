@@ -34,6 +34,21 @@ The SVGs are from Lucide 1.88.0 and ship with the [license](icons/LICENSE).
 Copy the selected SVGs and the license into the project's assets. For inline SVG, preserve the
 viewBox and use the creator theme's stroke color.
 
+## Local fonts
+
+Arabic and Latin, all under the SIL Open Font License, with each licence next to its file in `fonts/`.
+The caption, board and collage tools copy what they need into the project.
+
+| Font | Feels like | Used by |
+| --- | --- | --- |
+| Rubik | Heavy, friendly, loud | Word-by-word captions, covers |
+| Readex Pro | Clean and modern | Line captions, labels, English names |
+| Lalezar | Printed poster | The Vox look, headlines |
+| Playpen Sans Arabic | Neat handwriting | The explain board |
+| Amiri Bold | Classic book | Cinema captions |
+
+To use one by hand: copy the `.woff2` into the project's `assets/fonts/` and add an `@font-face`.
+
 ## Style references
 
 - [Art of the Title](https://www.artofthetitle.com/) for title sequences, typography and pacing.

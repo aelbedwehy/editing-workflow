@@ -1,0 +1,173 @@
+<!--sample
+{
+  "title": "غلاف ملف قضية",
+  "about": "Retro risograph case-file cover: deep navy halftone ground, case number HUD, heavy misregistered Arabic headline, a shipped cut-out printed as a halftone exhibit in a cream frame, and a red rubber stamp that slams with a page shake. Captions may stay on (y 1000-1248 stays clear).",
+  "style": "case-file",
+  "kind": "full",
+  "seconds": 4.5,
+  "still": 3.5,
+  "fonts": { "display": "rubik", "body": "readex" },
+  "colors": { "bg": "#18203f", "panel": "#f4ecdd", "ink": "#18203f", "soft": "#2e55d6", "accent": "#e8384f", "accent2": "#ffc628" },
+  "fields": [
+    { "id": "title", "type": "text", "label": "عنوان القضية (كلمتين لتلاتة)", "default": "الموبايل قبل النوم" },
+    { "id": "charge", "type": "text", "label": "التهمة أو السطر التحتي", "default": "بيسرق ساعتين كل ليلة" },
+    { "id": "number", "type": "text", "label": "رقم الملف", "default": "042" },
+    { "id": "picture", "type": "picture", "label": "صورة الدليل (اسم قصاصة أو ملف)", "default": "phone" },
+    { "id": "stamp", "type": "text", "label": "كلمة الختم الأحمر", "default": "ثبتت التهمة" },
+    { "id": "tag", "type": "text", "label": "حالة الملف فوق", "default": "ملف سري" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "transition", "why": "غلاف الملف بيدخل" }, { "at": 0.45, "kind": "pop", "why": "صورة الدليل بتظهر" }, { "at": 1.4, "kind": "hit", "why": "الختم الأحمر بيخبط", "weight": 2 } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .folder { position: absolute; inset: 0; }
+  .dots-a { position: absolute; inset: 0; opacity: .55; background-image: radial-gradient(circle, var(--soft) 4.4px, transparent 4.8px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 95% 60% at 15% 88%, #000 18%, transparent 78%); mask-image: radial-gradient(ellipse 95% 60% at 15% 88%, #000 18%, transparent 78%); }
+  .dots-b { position: absolute; inset: 0; opacity: .34; background-image: radial-gradient(circle, var(--accent2) 3px, transparent 3.4px); background-size: 18px 18px; -webkit-mask-image: radial-gradient(ellipse 75% 42% at 92% 16%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 75% 42% at 92% 16%, #000 10%, transparent 72%); }
+  .grain { position: absolute; inset: 0; opacity: .24; mix-blend-mode: soft-light; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  .tab { position: absolute; top: 0; right: 120px; width: 320px; height: 74px; background: var(--panel); border-radius: 0 0 26px 26px; display: flex; align-items: center; justify-content: center; color: var(--ink); font-family: var(--body); font-size: 34px; font-weight: 700; box-shadow: 0 10px 0 var(--soft); }
+  .wide .tab { display: none; }
+
+  .hud { position: absolute; left: 120px; right: 120px; top: 288px; display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 5px solid var(--panel); }
+  .case-chip { display: inline-flex; align-items: center; gap: 14px; background: var(--accent2); color: var(--on-accent2); padding: 10px 26px 12px; border-radius: 10px; font-size: 40px; font-weight: 800; box-shadow: 6px 6px 0 rgba(0, 0, 0, .42); white-space: nowrap; }
+  .case-chip bdi { font-weight: 900; direction: ltr; unicode-bidi: isolate; }
+  .rec-chip { display: inline-flex; align-items: center; gap: 14px; background: var(--panel); color: var(--ink); padding: 10px 26px 12px; border-radius: 10px; font-family: var(--body); font-size: 38px; font-weight: 700; box-shadow: 6px 6px 0 var(--soft); white-space: nowrap; }
+  .rec-chip i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+  .headline-box { position: absolute; left: 120px; right: 120px; top: 388px; height: 172px; display: flex; align-items: center; justify-content: flex-start; }
+  .headline { margin: 0; font-size: 106px; font-weight: 900; line-height: 1.22; color: var(--panel); text-shadow: 7px 7px 0 var(--accent); white-space: normal; }
+
+  .exhibit { position: absolute; left: 120px; right: 120px; top: 574px; height: 418px; background: var(--panel); border: 6px solid var(--ink); border-radius: 18px; box-shadow: 16px 16px 0 rgba(0, 0, 0, .48), 16px 16px 0 3px var(--soft); box-sizing: border-box; overflow: hidden; }
+  .exhibit-dots { position: absolute; inset: 0; opacity: .28; background-image: radial-gradient(circle, var(--soft) 3.4px, transparent 3.8px); background-size: 14px 14px; }
+  .ruler { position: absolute; top: 24px; bottom: 88px; left: 0; right: 0; pointer-events: none; }
+  .ruler i { position: absolute; left: 0; right: 0; height: 2px; background: var(--ink); opacity: .2; }
+  .ruler bdi { position: absolute; left: 20px; font-family: var(--body); font-size: 26px; font-weight: 700; color: var(--ink); opacity: .45; transform: translateY(-50%); direction: ltr; }
+  .ex-tag { position: absolute; top: 20px; right: 24px; background: var(--ink); color: var(--panel); padding: 8px 22px 10px; border-radius: 8px; font-family: var(--body); font-size: 32px; font-weight: 700; z-index: 3; }
+  .photo-stage { position: absolute; left: 110px; right: 110px; top: 22px; bottom: 84px; display: grid; place-items: center; z-index: 2; }
+  .halo { position: absolute; width: 290px; height: 290px; border-radius: 50%; background-image: radial-gradient(circle, var(--soft) 4px, transparent 4.4px); background-size: 12px 12px; opacity: .52; }
+  .photo-wrap { position: relative; width: 268px; height: 268px; display: grid; place-items: center; }
+  .photo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1) contrast(1.5) brightness(1.04); mix-blend-mode: multiply; }
+  .dot-over { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, var(--panel) 1.5px, transparent 1.9px); background-size: 7px 7px; opacity: .44; mix-blend-mode: screen; }
+  .plate { position: absolute; left: 0; right: 0; bottom: 0; height: 82px; background: var(--ink); color: var(--panel); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; box-sizing: border-box; z-index: 3; }
+  .plate span { font-family: var(--body); font-size: 42px; font-weight: 700; white-space: nowrap; }
+  .plate bdi { font-size: 34px; font-weight: 800; color: var(--accent2); direction: ltr; unicode-bidi: isolate; }
+
+  .stamp { position: absolute; left: 108px; top: 766px; z-index: 6; border: 10px solid var(--accent); border-radius: 18px; padding: 14px 34px 18px; background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--accent); font-size: 58px; font-weight: 900; line-height: 1.25; white-space: nowrap; box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 7px var(--accent), 0 12px 24px rgba(0, 0, 0, .35); transform-origin: 50% 50%; }
+
+  .ledger { position: absolute; left: 120px; right: 120px; top: 1296px; display: flex; flex-direction: column; gap: 22px; }
+  .ledger-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .box { background: color-mix(in srgb, var(--panel) 10%, var(--bg)); border: 3px solid color-mix(in srgb, var(--panel) 32%, transparent); border-radius: 14px; padding: 20px 26px; box-sizing: border-box; }
+  .box small { display: block; font-family: var(--body); font-size: 32px; font-weight: 600; color: var(--accent2); margin-bottom: 6px; }
+  .box b { display: block; font-size: 42px; font-weight: 800; color: var(--panel); white-space: nowrap; }
+  .barcode { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--panel); color: var(--ink); border-radius: 14px; padding: 18px 28px; box-shadow: 10px 10px 0 var(--soft); }
+  .bars { display: flex; align-items: stretch; gap: 6px; height: 64px; direction: ltr; }
+  .bars i { background: var(--ink); display: block; }
+  .barcode span { font-family: var(--body); font-size: 36px; font-weight: 700; white-space: nowrap; }
+
+  .wide .hud { left: 120px; right: 120px; top: 58px; }
+  .wide .headline-box { left: 940px; right: 120px; top: 176px; height: 220px; }
+  .wide .headline { font-size: 104px; }
+  .wide .exhibit { left: 120px; right: auto; width: 760px; top: 176px; height: 616px; }
+  .wide .halo { width: 410px; height: 410px; }
+  .wide .photo-wrap { width: 390px; height: 390px; }
+  .wide .stamp { left: 100px; top: 530px; }
+  .wide .ledger { left: 940px; right: 120px; top: 432px; }
+  .wide .barcode { padding: 16px 24px; }
+</style>
+<div class="folder">
+  <div class="dots-a"></div>
+  <div class="dots-b"></div>
+  <div class="grain"></div>
+  <div class="tab">أرشيف القضايا</div>
+  <div class="hud">
+    <div class="case-chip"><span>ملف رقم</span><bdi data-var-text="number"></bdi></div>
+    <div class="rec-chip"><i></i><span data-var-text="tag"></span></div>
+  </div>
+  <div class="headline-box"><h1 class="headline" data-var-text="title"></h1></div>
+  <div class="exhibit">
+    <div class="exhibit-dots"></div>
+    <div class="ruler" data-layout-ignore></div>
+    <div class="ex-tag">دليل 01</div>
+    <div class="photo-stage">
+      <div class="halo"></div>
+      <div class="photo-wrap"><img class="pic" alt="" /><div class="dot-over"></div></div>
+    </div>
+    <div class="plate"><span data-var-text="charge"></span><bdi class="plate-id"></bdi></div>
+  </div>
+  <div class="stamp" data-var-text="stamp"></div>
+  <div class="ledger">
+    <div class="ledger-row">
+      <div class="box"><small>التصنيف</small><b>دليل مصوّر</b></div>
+      <div class="box"><small>الحالة</small><b>قيد المراجعة</b></div>
+    </div>
+    <div class="barcode"><span>نسخة مطبوعة للعرض</span><div class="bars"></div></div>
+  </div>
+</div>
+<script>
+  const ruler = $(".ruler");
+  const marks = TALL ? [15, 38, 62, 85] : [14, 34, 54, 74, 92];
+  marks.forEach((pct, i) => {
+    const line = make("i", "", ruler);
+    line.style.top = pct + "%";
+    const num = make("bdi", "", ruler, String((marks.length - i) * 10));
+    num.style.top = pct + "%";
+  });
+
+  const barWidths = [8, 4, 12, 4, 6, 14, 4, 8, 4, 10, 6, 4, 12, 4, 8, 6, 10, 4];
+  barWidths.forEach(w => { make("i", "", $(".bars")).style.width = w + "px"; });
+
+  const pic = $(".pic");
+  if (vars.picture) {
+    pic.src = vars.picture;
+  } else {
+    pic.style.display = "none";
+    const fallback = make("div", "", $(".photo-wrap"));
+    fallback.innerHTML = '<svg width="200" height="200" viewBox="0 0 120 120" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="52" cy="52" r="32" fill="var(--accent2)"/><path d="M76 76l28 28"/></svg>';
+  }
+
+  $(".plate-id").textContent = "EX-" + (vars.number.trim() || "01");
+  const titleEl = $(".headline");
+  const titleRoom = TALL ? 820 : 840;
+  const oneSize = fit(titleEl, { width: titleRoom, lines: 1, min: 0.72, text: vars.title });
+  if (widthOf(titleEl, vars.title, oneSize) > titleRoom) {
+    titleEl.style.fontSize = TALL ? "68px" : "76px";
+    fit(titleEl, { width: titleRoom, lines: 2, min: 0.7, text: vars.title });
+  }
+  fit($(".plate span"), { width: TALL ? 620 : 540, text: vars.charge, min: 0.7 });
+  if (!vars.tag.trim()) $(".rec-chip").style.visibility = "hidden";
+  else fit($(".rec-chip span"), { width: 260, text: vars.tag, min: 0.72 });
+
+  const stampEl = $(".stamp");
+  if (!vars.stamp.trim()) stampEl.style.display = "none";
+  else fit(stampEl, { width: TALL ? 520 : 460, text: vars.stamp, min: 0.7 });
+
+  // Overshoot dossier entrances (no fades): HUD snaps, headline pops, exhibit rises, then stamp slams + shakes page.
+  tl.fromTo(".tab", { y: -80 }, { y: 0, duration: 0.3, ease: "back.out(1.6)" }, 0);
+  tl.fromTo(".hud", { y: -32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.5)" }, 0.04);
+  tl.fromTo(".headline", { y: 40, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: "back.out(1.9)" }, 0.16);
+  tl.fromTo(".exhibit", { y: 90, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.6)" }, 0.32);
+  tl.fromTo(".photo-wrap", { scale: 0.7, rotation: -6, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.38, ease: "back.out(2)" }, 0.46);
+  tl.fromTo(".ledger", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 0.58);
+
+  // Subtle slow dossier push-in on the halftone subject.
+  tl.fromTo(".photo-stage", { scale: 1 }, { scale: 1.06, duration: Math.max(0.6, LENGTH - 0.85), ease: "none", immediateRender: false }, 0.85);
+
+  // Blinking REC dot at 1 Hz.
+  for (let t = 0.5; t < LENGTH; t += 1.0) {
+    tl.set(".rec-chip i", { opacity: 0.18 }, t);
+    if (t + 0.5 < LENGTH) tl.set(".rec-chip i", { opacity: 1 }, t + 0.5);
+  }
+
+  // Physical rubber stamp slam + damped folder shake.
+  const slamAt = Math.min(1.4, LENGTH * 0.45);
+  if (vars.stamp.trim()) {
+    tl.set(stampEl, { opacity: 0, scale: 2.5, rotation: -14 }, 0);
+    tl.fromTo(stampEl, { opacity: 0.35, scale: 2.5, rotation: -14 }, { opacity: 0.95, scale: 1, rotation: -9, duration: 0.11, ease: "power3.in", immediateRender: false }, slamAt - 0.11);
+    tl.fromTo(stampEl, { scale: 1 }, { scale: 1.07, duration: 0.06, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, slamAt);
+    const shakes = [[14, -10], [-11, 8], [8, -5], [-4, 3], [0, 0]];
+    shakes.forEach(([sx, sy], i) => {
+      const prev = i ? shakes[i - 1] : [0, 0];
+      tl.fromTo(".folder", { x: prev[0], y: prev[1] }, { x: sx, y: sy, duration: 0.05, ease: "none", immediateRender: false }, slamAt + i * 0.05);
+    });
+  }
+</script>

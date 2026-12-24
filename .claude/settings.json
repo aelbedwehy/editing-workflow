@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [{ "type": "command", "command": ". ./scripts/session-start", "timeout": 240 }]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "mcp__elevenlabs__agents_outbound_call",
+      "mcp__elevenlabs__agents_submit_batch_call",
+      "mcp__elevenlabs__agents_retry_batch_call"
+    ]
+  }
+}

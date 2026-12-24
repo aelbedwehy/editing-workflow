@@ -1,3 +1,3 @@
-# Editing Workflow
+# Editing Flow
 
 @AGENTS.md

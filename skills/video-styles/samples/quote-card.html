@@ -1,0 +1,160 @@
+<!--sample
+{
+  "title": "كارت اقتباس بودكاست",
+  "about": "The strongest sentence from a podcast episode as a full-screen studio quote card with the speaker's name, optional portrait, and live audio wave. Wrap key words in *stars* to light them up. Set speaker=1 (accent) or 2 (accent2) to match duo-split. Keep captions off while it plays.",
+  "style": "podcast-reel",
+  "kind": "full",
+  "seconds": 4.5,
+  "still": 3.4,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#0e0b11", "panel": "#221d2b", "ink": "#fff8ee", "soft": "#cbc2d4", "accent": "#ffb43a", "accent2": "#52d6c2" },
+  "fields": [
+    { "id": "quote", "type": "text", "label": "الجملة (حط *نجوم* حوالين الكلمة المهمة)", "default": "الفكرة مش إنك *تبدأ بسرعة*، الفكرة إنك متقفش في النص" },
+    { "id": "name", "type": "text", "label": "اسم اللي بيقولها", "default": "د. سلمى" },
+    { "id": "role", "type": "text", "label": "تحت الاسم (ممكن يفضى)", "default": "الضيفة" },
+    { "id": "show", "type": "text", "label": "اسم البودكاست فوق (ممكن يفضى)", "default": "بودكاست فكرة • حلقة 14" },
+    { "id": "photo", "type": "picture", "label": "صورة المتكلم (سيبه فاضي لحرف الاسم)", "default": "" },
+    { "id": "speaker", "type": "choice", "label": "لون المتكلم", "options": ["1", "2"], "default": "1" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "transition", "why": "كارت الاقتباس بيدخل" }, { "at": 0.55, "kind": "hit", "why": "الجملة بتظهر" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); --tone: var(--accent); --other: var(--accent2); }
+  .stage.sp2 { --tone: var(--accent2); --other: var(--accent); }
+  .glow { position: absolute; inset: 0; background:
+    radial-gradient(880px 760px at 88% 18%, color-mix(in srgb, var(--tone) 26%, transparent), transparent 68%),
+    radial-gradient(760px 700px at 10% 84%, color-mix(in srgb, var(--other) 16%, transparent), transparent 66%); }
+  .grain { position: absolute; inset: 0; opacity: .28; mix-blend-mode: soft-light; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  .card { position: absolute; left: 86px; right: 86px; top: 288px; height: 1050px; border-radius: 54px; background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 94%, #ffffff 6%), color-mix(in srgb, var(--panel) 84%, #000000 16%)); border: 2px solid rgba(255, 255, 255, .12); box-shadow: 0 36px 90px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .14); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 62px 64px 58px; box-sizing: border-box; }
+  .bar-top { position: absolute; top: 0; left: 0; right: 0; height: 12px; background: linear-gradient(90deg, var(--other), var(--tone)); transform-origin: 100% 50%; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 14px 30px 16px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 56%, transparent); border: 2px solid rgba(255, 255, 255, .1); color: var(--soft); font-family: var(--body); font-size: 38px; font-weight: 600; max-width: 680px; white-space: nowrap; overflow: hidden; }
+  .pill i { width: 16px; height: 16px; border-radius: 50%; background: var(--tone); flex: none; box-shadow: 0 0 18px var(--tone); }
+  .mic { width: 88px; height: 88px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 16%, var(--bg)); border: 3px solid var(--tone); display: grid; place-items: center; flex: none; }
+
+  .mid { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 0 24px; }
+  .qmark { align-self: flex-start; width: 96px; height: 76px; margin-bottom: 22px; opacity: .38; flex: none; }
+  .quote { position: relative; display: flex; flex-wrap: wrap; column-gap: .28em; row-gap: .06em; align-items: baseline; font-size: 86px; font-weight: 800; line-height: 1.38; color: var(--ink); margin: 0; }
+  .quote .w { display: inline-block; white-space: nowrap; }
+  .quote .hi { color: var(--tone); }
+  .quote .p { color: var(--ink); }
+  .accent-line { width: 160px; height: 8px; border-radius: 8px; background: var(--tone); margin-top: 38px; transform-origin: 100% 50%; }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 34px; border-top: 2px solid rgba(255, 255, 255, .1); }
+  .author { display: flex; align-items: center; gap: 26px; min-width: 0; flex: 1; }
+  .ring { width: 126px; height: 126px; border-radius: 50%; padding: 6px; box-sizing: border-box; background: linear-gradient(135deg, var(--tone), var(--other)); flex: none; }
+  .avatar { width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--panel); box-sizing: border-box; background: var(--bg); color: var(--ink); font-size: 56px; font-weight: 800; display: grid; place-items: center; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+  .who { min-width: 0; flex: 1; }
+  .who b { display: block; font-size: 52px; font-weight: 800; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+  .who span { display: block; font-family: var(--body); font-size: 38px; font-weight: 500; line-height: 1.35; color: var(--soft); white-space: nowrap; }
+
+  .wave { display: flex; align-items: center; justify-content: center; gap: 10px; height: 84px; direction: ltr; flex: none; }
+  .wave i { width: 10px; height: 76px; border-radius: 8px; background: var(--tone); transform: scaleY(.18); }
+
+  .wide .card { left: 160px; right: 160px; top: 96px; height: 888px; padding: 54px 80px 52px; }
+  .wide .quote { font-size: 82px; line-height: 1.36; }
+  .wide .qmark { width: 136px; height: 108px; }
+  .wide .ring { width: 112px; height: 112px; }
+  .wide .who b { font-size: 48px; }
+  .wide .who span { font-size: 34px; }
+</style>
+<div class="glow"></div>
+<div class="grain"></div>
+<div class="card">
+  <div class="bar-top"></div>
+  <div class="head">
+    <div class="pill"><i></i><span data-var-text="show"></span></div>
+    <div class="mic"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--tone)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--tone)"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></div>
+  </div>
+  <div class="mid">
+    <svg class="qmark" viewBox="0 0 120 96" fill="var(--tone)" aria-hidden="true"><path d="M48 16H14C6 16 0 22 0 30v26c0 8 6 14 14 14h16c-2 10-8 16-20 18v8c24-2 38-18 38-44V16zm72 0H86c-8 0-14 6-14 14v26c0 8 6 14 14 14h16c-2 10-8 16-20 18v8c24-2 38-18 38-44V16z"/></svg>
+    <p class="quote"></p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="foot">
+    <div class="author">
+      <div class="ring"><div class="avatar"></div></div>
+      <div class="who"><b data-var-text="name"></b><span data-var-text="role"></span></div>
+    </div>
+    <div class="wave"></div>
+  </div>
+</div>
+<script>
+  const stage = root.querySelector(".stage");
+  if (vars.speaker === "2") stage.classList.add("sp2");
+  if (!vars.show.trim()) $(".pill").style.visibility = "hidden";
+  else fit($(".pill span"), { width: TALL ? 540 : 900, text: vars.show, min: 0.72 });
+
+  const avatar = $(".avatar");
+  if (vars.photo) {
+    const img = make("img", "", avatar);
+    img.src = vars.photo;
+    img.alt = "";
+  } else {
+    avatar.textContent = (vars.name.trim().replace(/^د\.?\s*/, "") || "م").charAt(0);
+  }
+
+  const nameRoom = TALL ? 420 : 780;
+  fit($(".who b"), { width: nameRoom, text: vars.name, min: 0.65 });
+  if (!vars.role.trim()) $(".who span").style.display = "none";
+  else fit($(".who span"), { width: nameRoom, text: vars.role, min: 0.72 });
+
+  // Parse *starred* highlight spans into whole-word elements so Arabic joining stays intact.
+  const quoteEl = $(".quote");
+  const raw = vars.quote.trim();
+  const plain = raw.replace(/\*/g, "");
+  const quoteWidth = TALL ? 760 : 1420;
+  const maxLines = TALL ? 5 : 3;
+  quoteEl.textContent = plain;
+  const fittedSize = fit(quoteEl, { width: quoteWidth, lines: maxLines, min: 0.56, text: plain });
+  quoteEl.textContent = "";
+
+  const wordEls = [];
+  raw.split(/(\*[^*]+\*)/).forEach(part => {
+    if (!part) return;
+    const hi = part.startsWith("*") && part.endsWith("*") && part.length > 2;
+    const text = hi ? part.slice(1, -1) : part;
+    text.trim().split(/\s+/).filter(Boolean).forEach(token => {
+      if (/^[،,.!؟؛:]+$/.test(token) && wordEls.length) {
+        make("span", "p", wordEls[wordEls.length - 1], token);
+      } else if (/^[،,.!؟؛:]/.test(token) && wordEls.length) {
+        const [, lead, rest] = /^([،,.!؟؛:]+)(.*)$/.exec(token);
+        make("span", "p", wordEls[wordEls.length - 1], lead);
+        if (rest) wordEls.push(make("span", hi ? "w hi" : "w", quoteEl, rest));
+      } else {
+        wordEls.push(make("span", hi ? "w hi" : "w", quoteEl, token));
+      }
+    });
+  });
+  quoteEl.style.fontSize = fittedSize + "px";
+
+  const barCount = TALL ? 11 : 18;
+  const bars = Array.from({ length: barCount }, () => make("i", "", $(".wave")));
+
+  // Entrance choreography: crisp card rise, top studio bar sweep, words cascade, then speaker + live wave.
+  tl.fromTo(".card", { y: 54, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.42, ease: "power3.out" }, 0);
+  tl.fromTo(".bar-top", { scaleX: 0 }, { scaleX: 1, duration: 0.48, ease: "power3.out" }, 0.14);
+  tl.fromTo(".head", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.18);
+  tl.fromTo(".qmark", { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 0.38, duration: 0.34, ease: "power2.out" }, 0.26);
+
+  const spread = Math.min(1.35, Math.max(0.45, LENGTH * 0.34));
+  wordEls.forEach((w, i) => {
+    const at = 0.32 + (wordEls.length > 1 ? spread * i / (wordEls.length - 1) : 0);
+    tl.fromTo(w, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, at);
+  });
+
+  tl.fromTo(".accent-line", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.62);
+  tl.fromTo(".foot", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power2.out" }, 0.56);
+
+  // Deterministic live studio waveform across the whole scene.
+  const level = (i, n) => 0.18 + 0.82 * Math.abs(Math.sin(i * 1.45 + n * 2.1) * Math.cos(i * 0.65 - n * 1.15));
+  const STEP = 0.14;
+  for (let n = 0; n * STEP < LENGTH; n++) {
+    const t = n * STEP;
+    bars.forEach((bar, i) => {
+      tl.fromTo(bar, { scaleY: n ? level(i, n - 1) : 0.18 }, { scaleY: level(i, n), duration: STEP, ease: "none", immediateRender: false }, t);
+    });
+  }
+</script>

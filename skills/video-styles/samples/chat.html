@@ -1,0 +1,197 @@
+<!--sample
+{
+  "title": "حكاية في شات",
+  "about": "A chat that tells the story: your own messages are typed on the keyboard, the other side shows typing dots. Item: «أنا: كلام» (your side) or «هو: كلام». Text «صوت 0:14» is a voice note, «صورة» shows the photo field. After =, «كبير» makes the punchline huge; «قلب», «ضحك», «صدمة» or «نار» sticks a reaction on it. Keep captions off while it plays.",
+  "style": "chat-story",
+  "kind": "full",
+  "seconds": 8,
+  "still": 7.6,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "bg": "#1c1450", "panel": "#ffffff", "ink": "#181336", "soft": "#7a7599", "accent": "#ee3a58", "accent2": "#ffc23d" },
+  "fields": [
+    { "id": "name", "type": "text", "label": "اسم الطرف التاني", "default": "كريم المونتير" },
+    { "id": "status", "type": "text", "label": "تحت الاسم", "default": "متصل دلوقتي" },
+    { "id": "day", "type": "text", "label": "الوقت فوق المحادثة (سيبه فاضي لو مش عايزه)", "default": "" },
+    { "id": "messages", "type": "list", "label": "الرسايل، بينهم |", "max": 8, "default": "أنا: الفيديو خلص؟ | هو: صوت 0:14 | أنا: قوله «شيل السكتات» وخلاص | هو: خلص في دقيقتين! = كبير صدمة" },
+    { "id": "photo", "type": "picture", "label": "الصورة اللي في رسالة «صورة»", "default": "clock" }
+  ],
+  "sounds": [ { "each": "messages", "kind": "pop", "why": "رسالة بتوصل" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--display); }
+  .wall { position: absolute; inset: 0; background:
+    radial-gradient(900px 760px at 92% 62%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 70%),
+    radial-gradient(820px 700px at 0% 26%, color-mix(in srgb, var(--accent2) 24%, transparent), transparent 70%); }
+  .doodles { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--on-bg); opacity: .09; }
+  .bar { position: absolute; left: 70px; right: 70px; top: 46px; z-index: 4; direction: ltr; display: flex; justify-content: space-between; align-items: center; color: var(--on-bg); font-size: 38px; font-weight: 600; }
+  .bar span { display: flex; align-items: center; gap: 18px; } .wide .bar { display: none; }
+  .top { position: absolute; inset: 0 0 auto; height: 420px; box-sizing: border-box; padding: 0 56px 30px; display: flex; align-items: flex-end; gap: 28px; color: var(--on-bg); background: color-mix(in srgb, var(--bg) 82%, var(--on-bg) 7%); border-radius: 0 0 56px 56px; box-shadow: 0 24px 60px rgba(0, 0, 0, .32); z-index: 3; }
+  .back, .call { flex: none; align-self: center; margin-top: auto; margin-bottom: 30px; opacity: .8; }
+  .ring { flex: none; width: 138px; height: 138px; border-radius: 50%; padding: 7px; box-sizing: border-box; background: linear-gradient(140deg, var(--accent2), var(--accent)); }
+  .face { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--bg); box-sizing: border-box; background: var(--panel); color: var(--ink); font-size: 60px; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+  .who { flex: 1; min-width: 0; }
+  .who b { display: block; font-size: 56px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+  .state { position: relative; height: 58px; font-size: 40px; font-weight: 400; }
+  .state span { position: absolute; right: 0; top: 0; white-space: nowrap; line-height: 58px; }
+  .state .on { opacity: .72; } .state .on i { width: 18px; height: 18px; border-radius: 50%; background: #2fd184; display: inline-block; margin-left: 14px; }
+  .state .busy { opacity: 0; color: var(--accent2); font-weight: 600; }
+  .thread { position: absolute; left: 52px; right: 52px; top: 420px; height: 848px; display: flex; flex-direction: column; justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 60px); mask-image: linear-gradient(transparent, #000 60px); overflow: hidden; }
+  .day { align-self: center; flex: none; margin-bottom: 16px; padding: 8px 34px 12px; border-radius: 40px; background: color-mix(in srgb, var(--on-bg) 14%, transparent); color: var(--on-bg); font-size: 40px; font-weight: 500; }
+  .row { display: grid; grid-template-rows: 0fr; flex: none; } .row > div { min-height: 0; overflow: hidden; display: flex; padding: 0 8px; }
+  .row.me > div { justify-content: flex-start; } .row.them > div { justify-content: flex-end; }
+  .bubble { position: relative; max-width: 890px; margin: 8px 0 10px; padding: 20px 42px 26px; font-size: 56px; font-weight: 600; line-height: 1.45; border-radius: 52px; box-shadow: 0 14px 30px rgba(6, 2, 30, .34); }
+  .me .bubble { background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 86%, var(--accent2))); color: var(--on-accent); border-bottom-right-radius: 12px; transform-origin: 100% 100%; }
+  .them .bubble { background: var(--panel); color: var(--ink); border-bottom-left-radius: 12px; transform-origin: 0 100%; }
+  .bubble .tick { display: inline-block; vertical-align: -3px; margin-right: 16px; opacity: .55; }
+  .bubble.big { font-size: 88px; font-weight: 900; line-height: 1.3; padding: 24px 52px 34px; border-radius: 66px; max-width: 850px; border-bottom-left-radius: 16px; text-wrap: balance; text-align: center; }
+  .me .bubble.big { border-bottom-left-radius: 66px; border-bottom-right-radius: 16px; }
+  .bubble.reacted { margin-bottom: 58px; }
+  .react { position: absolute; bottom: -50px; width: 112px; height: 112px; border-radius: 50%; background: var(--panel); box-shadow: 0 10px 24px rgba(6, 2, 30, .35); display: grid; place-items: center; }
+  .them .react { right: 34px; } .me .react { left: 34px; }
+  .voice { display: flex; align-items: center; gap: 26px; padding: 24px 34px 24px 40px; direction: ltr; }
+  .voice .play { width: 92px; height: 92px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: none; }
+  .voice .wave { display: flex; align-items: center; gap: 7px; height: 88px; } .voice .wave i { width: 10px; border-radius: 5px; background: currentColor; opacity: .26; }
+  .voice time { font-size: 40px; font-weight: 600; opacity: .65; }
+  .photo { padding: 16px; } .photo img { display: block; width: 440px; height: 330px; object-fit: contain; border-radius: 38px; background: color-mix(in srgb, var(--accent2) 30%, var(--panel)); }
+  .typing { display: flex; gap: 14px; padding: 38px 44px; } .typing i { width: 22px; height: 22px; border-radius: 50%; background: var(--soft); }
+  .write { position: absolute; left: 40px; right: 40px; top: 1290px; height: 124px; border-radius: 62px; background: var(--panel); display: flex; align-items: center; gap: 20px; padding: 0 46px 0 18px; box-shadow: 0 16px 36px rgba(6, 2, 30, .34); }
+  .field { flex: 1; position: relative; height: 100%; overflow: hidden; }
+  .field > span { position: absolute; right: 0; top: 0; line-height: 118px; white-space: nowrap; font-size: 44px; font-weight: 500; color: var(--ink); }
+  .field .hint { color: var(--soft); }
+  .field .draft { display: none; } .field .draft em { display: none; font-style: normal; }
+  .field .draft u { display: inline-block; width: 5px; height: 54px; margin-right: 8px; vertical-align: -10px; background: var(--accent); }
+  .send { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .keys { position: absolute; left: 0; right: 0; top: 1448px; bottom: 0; padding: 26px 14px 0; background: color-mix(in srgb, var(--bg) 70%, #000000); border-radius: 46px 46px 0 0; }
+  .keys div { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .keys b { width: 84px; height: 102px; border-radius: 20px; display: grid; place-items: center; font-size: 44px; font-weight: 500; line-height: 1; color: var(--on-bg); background: color-mix(in srgb, var(--on-bg) 13%, transparent); }
+  .keys .space { width: 520px; }
+  .wide .top { height: 196px; padding: 0 420px 26px; border-radius: 0 0 40px 40px; } .wide .ring { width: 116px; height: 116px; } .wide .who b { font-size: 46px; } .wide .state { font-size: 32px; height: 46px; } .wide .state span { line-height: 46px; }
+  .wide .back, .wide .call { margin-bottom: 20px; }
+  .wide .thread { left: 420px; right: 420px; top: 196px; height: 722px; } .wide .bubble { font-size: 46px; } .wide .bubble.big { font-size: 68px; }
+  .wide .write { left: 420px; right: 420px; top: 940px; height: 108px; } .wide .field > span { line-height: 104px; font-size: 38px; } .wide .send { width: 80px; height: 80px; } .wide .keys { display: none; }
+  .wide .photo img { width: 360px; height: 270px; }
+</style>
+<div class="wall"></div>
+<svg class="doodles" aria-hidden="true"><defs><pattern id="__ID__-doodle" width="240" height="240" patternUnits="userSpaceOnUse">
+  <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 40h54a14 14 0 0 1 14 14v20a14 14 0 0 1-14 14H52l-20 16V88h-4a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z"/>
+    <path d="M172 28l8 19 21 2-16 14 5 21-18-11-18 11 5-21-16-14 21-2z"/>
+    <circle cx="190" cy="152" r="22"/><path d="M180 158q10 9 20 0"/>
+    <path d="M40 176q14-22 28 0t28 0"/><path d="M128 196v34M111 213h34"/><path d="M122 108a13 13 0 0 1 24 7c0 13-24 27-24 27s-24-14-24-27a13 13 0 0 1 24-7z"/>
+  </g></pattern></defs><rect width="100%" height="100%" fill="url(#__ID__-doodle)"/></svg>
+<div class="top">
+  <svg class="back" width="44" height="60" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l12 12L6 28"/></svg>
+  <div class="ring"><div class="face"></div></div>
+  <div class="who"><b data-var-text="name"></b><div class="state"><span class="on"><i></i><bdi data-var-text="status"></bdi></span><span class="busy">بيكتب...</span></div></div>
+  <svg class="call" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+</div>
+<div class="bar"><bdi>2:47</bdi><span><svg width="52" height="34" viewBox="0 0 26 17" fill="currentColor"><rect x="0" y="12" width="4" height="5" rx="1"/><rect x="7" y="8" width="4" height="9" rx="1"/><rect x="14" y="4" width="4" height="13" rx="1"/><rect x="21" y="0" width="4" height="17" rx="1"/></svg><svg width="66" height="32" viewBox="0 0 33 16" fill="none"><rect x="1" y="1" width="27" height="14" rx="4" stroke="currentColor" stroke-width="1.600" opacity=".55"/><rect x="3.500" y="3.500" width="9" height="9" rx="2" fill="#ff5a5a"/><path d="M30.500 5.500v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></span></div>
+<div class="thread"><div class="day" data-var-text="day"></div></div>
+<div class="write">
+  <div class="field"><span class="hint">اكتب رسالة</span></div>
+  <div class="send"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.500l7 3.500 3.500 7z M21 3 10 14"/></svg></div>
+</div>
+<div class="keys"></div>
+<script>
+  root.querySelector(".stage").style.setProperty("--on-bg", accentText(vars.bg));
+  $(".face").textContent = vars.name.trim().charAt(0);
+  if (!vars.day) $(".day").style.display = "none";
+  fit($(".who b"), { width: TALL ? 560 : 700, text: vars.name });
+  const keys = {};
+  ["ج ح خ ه ع غ ف ق ث ص ض", "ط ك م ن ت ا ل ب ي س ش", "د ظ ز و ة ى ر ؤ ء ذ"].forEach(letters => {
+    const line = make("div", "", $(".keys"));
+    letters.split(" ").forEach(letter => { keys[letter] = make("b", "", line, letter); });
+  });
+  keys[" "] = make("b", "space", make("div", "", $(".keys")), "");
+
+  const REACT = {
+    "قلب": '<path d="M32 55S8 40 8 23a12.500 12.500 0 0 1 24-6 12.500 12.500 0 0 1 24 6c0 17-24 32-24 32z" fill="#ff3d5e"/>',
+    "ضحك": '<circle cx="32" cy="32" r="28" fill="#ffc933"/><path d="M16 34h32c-1 12-9 17-16 17s-15-5-16-17z" fill="#4a2500"/><path d="M17 25l8-6 8 6M33 25l8-6 8 6" fill="none" stroke="#4a2500" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    "صدمة": '<circle cx="32" cy="32" r="28" fill="#ffc933"/><circle cx="22" cy="25" r="5" fill="#4a2500"/><circle cx="42" cy="25" r="5" fill="#4a2500"/><ellipse cx="32" cy="45" rx="9" ry="11" fill="#4a2500"/>',
+    "نار": '<path d="M33 4c3 12 19 18 19 36a20 20 0 0 1-40 0c0-9 5-14 8-18 1 5 3 8 7 9-3-10 1-20 6-27z" fill="#ff6a2b"/><path d="M32 33c2 7 10 9 10 17a10 10 0 0 1-20 0c0-7 7-9 10-17z" fill="#ffd23f"/>',
+  };
+  const thread = $(".thread"), list = vars.messages, field = $(".field"), hint = $(".hint");
+  const times = list.map((item, i) => when(item, i, list, { from: 0.3, to: LENGTH - 1.6 }));
+  const row = (side, className) => {
+    const line = make("div", "row " + side, thread), inner = make("div", "", line);
+    return [line, make("div", className, inner), inner];
+  };
+  const open = (line, at, duration = 0.22) => tl.fromTo(line, { gridTemplateRows: "0fr" }, { gridTemplateRows: "1fr", duration, ease: "power2.out", immediateRender: false }, at);
+  const press = (key, at) => tl.fromTo(key, { scale: 1, backgroundColor: "rgba(255, 255, 255, .13)" }, { scale: 1.2, backgroundColor: vars.accent, duration: 0.05, yoyo: true, repeat: 1, immediateRender: false }, at);
+  const ticks = [];
+  list.forEach((item, i) => {
+    const [, who = "", words = item.text] = /^([^:]{1,14}):\s*([\s\S]+)$/.exec(item.text) || [];
+    const mine = who.trim() === "أنا", side = mine ? "me" : "them", at = times[i];
+    const before = times[i - 1] === undefined ? 0 : times[i - 1] + 0.3;
+    const voice = /^صوت(?:\s+(\d{1,2}:\d\d))?$/.exec(words.trim()), photo = words.trim() === "صورة";
+    const flags = item.value || "";
+    // The reply is the sign that everything before it was read.
+    if (!mine) ticks.splice(0).forEach(tick => tl.fromTo(tick, { opacity: 0.55, color: "currentColor" }, { opacity: 1, color: vars.accent2, duration: 0.15, immediateRender: false }, Math.max(before, at - 0.8)));
+    if (mine && !voice && !photo && at - before > 0.3) {
+      // Your own message is typed before it flies up: whole words in the box, letters on the keys.
+      const from = Math.max(before, at - 1.1), span = at - from - 0.14;
+      const draft = make("span", "draft", field), parts = words.split(/\s+/);
+      const shown = parts.map((word, n) => make("em", "", draft, (n ? " " : "") + word));
+      make("u", "", draft);
+      tl.set(draft, { display: "inline-block" }, from);
+      tl.set(hint, { opacity: 0 }, from);
+      shown.forEach((word, n) => tl.set(word, { display: "inline" }, from + span * n / parts.length));
+      const letters = [...words].map(c => c === "أ" || c === "إ" || c === "آ" ? "ا" : c).filter(c => keys[c]);
+      const count = Math.min(letters.length, Math.floor(span / 0.075));
+      for (let n = 0; n < count; n++) press(keys[letters[Math.floor(n * letters.length / count)]], from + span * n / count);
+      tl.set(draft, { display: "none" }, at);
+      tl.set(hint, { opacity: 1 }, at);
+      tl.fromTo(".send", { scale: 1 }, { scale: 0.78, duration: 0.07, yoyo: true, repeat: 1, immediateRender: false }, at - 0.07);
+    }
+    const typed = !mine && at - before > 0.35;
+    if (typed) {
+      const from = Math.max(before, at - 1);
+      const [line, bubble] = row(side, "bubble typing");
+      const dots = [0, 1, 2].map(() => make("i", "", bubble));
+      open(line, from);
+      tl.set(".state .on", { opacity: 0 }, from);
+      tl.set(".state .busy", { opacity: 1 }, from);
+      for (let t = from, n = 0; t < at - 0.14; t += 0.16, n++) tl.fromTo(dots[n % 3], { y: 0 }, { y: -14, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, t);
+      tl.set(line, { gridTemplateRows: "0fr" }, at);
+      tl.set(".state .on", { opacity: 0.72 }, at);
+      tl.set(".state .busy", { opacity: 0 }, at);
+    }
+    const big = flags.includes("كبير");
+    const [line, bubble, inner] = row(side, "bubble" + (big ? " big" : "") + (voice ? " voice" : "") + (photo ? " photo" : ""));
+    if (voice) {
+      const play = make("span", "play", bubble);
+      play.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="var(--on-accent)"><path d="M7 4l13 8-13 8z"/></svg>';
+      const wave = make("span", "wave", bubble);
+      const bars = Array.from({ length: 24 }, (_, n) => {
+        const bar = make("i", "", wave);
+        bar.style.height = 16 + Math.round(68 * Math.abs(Math.sin(n * 1.7) * Math.cos(n * 0.55))) + "px";
+        return bar;
+      });
+      const rest = Math.max(0.5, Math.min(2.4, LENGTH - at - 0.4));
+      bars.forEach((bar, n) => tl.fromTo(bar, { opacity: 0.26 }, { opacity: 1, duration: 0.08, immediateRender: false }, at + 0.25 + rest * n / bars.length));
+      make("time", "", bubble, voice[1] || "0:09");
+    } else if (photo) {
+      if (vars.photo) make("img", "", bubble).src = vars.photo;
+    } else {
+      make("bdi", "", bubble, words);
+      if (mine) {
+        const tick = make("span", "tick", bubble);
+        tick.innerHTML = '<svg width="42" height="26" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l5 6L18 3M13 13l2 2L27 3"/></svg>';
+        ticks.push(tick);
+      }
+    }
+    open(line, at, typed ? 0.001 : 0.22);
+    tl.fromTo(bubble, { scale: big ? 0.3 : 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: big ? 0.42 : 0.26, ease: big ? "back.out(2.4)" : "back.out(1.7)" }, at);
+    // Once the row is open its shadow and sticker may leave it.
+    tl.set(inner, { overflow: "visible" }, at + 0.23);
+    if (big) [14, -12, 9, -6, 0].forEach((x, n, all) => tl.fromTo(thread, { x: n ? all[n - 1] : 0 }, { x, duration: 0.05, immediateRender: false }, at + 0.2 + n * 0.05));
+    const face = Object.keys(REACT).find(name => flags.includes(name));
+    if (face) {
+      bubble.classList.add("reacted");
+      const sticker = make("span", "react", bubble);
+      sticker.innerHTML = '<svg width="78" height="78" viewBox="0 0 64 64">' + REACT[face] + "</svg>";
+      tl.fromTo(sticker, { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.34, ease: "back.out(2.8)" }, Math.min(at + 0.5, LENGTH - 0.4));
+    }
+  });
+</script>

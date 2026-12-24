@@ -1,0 +1,161 @@
+<!--sample
+{
+  "title": "الشاشة فوق وإنت تحت",
+  "about": "Their screenshot in a device frame on top, their footage below. The camera zooms to each spot as it is said and clicks it. spots: 'step name = x,y @spoken words', x and y in percent of the screenshot (from its top left); a third number is the zoom.",
+  "style": "screen-demo",
+  "kind": "full",
+  "seconds": 8,
+  "still": 3.7,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#2b3bd6", "panel": "#ffffff", "ink": "#12142b", "soft": "#646a8c", "accent": "#d6ff3f" },
+  "fields": [
+    { "id": "title", "type": "text", "label": "العنوان فوق (فاضي = من غير)", "default": "إزاي تضيف مهمة" },
+    { "id": "screen", "type": "picture", "label": "صورة الشاشة (سكرين شوت)", "default": "" },
+    { "id": "frame", "type": "choice", "label": "شكل الإطار", "options": ["phone", "window"], "default": "phone" },
+    { "id": "spots", "type": "list", "label": "الأماكن: اسم الخطوة = x,y @الكلام", "max": 5, "default": "شوف وصلت لفين = 50,26 | من هنا تضيف مهمة = 50,81 | ومن هنا الإعدادات = 17,95" },
+    { "id": "first", "type": "number", "label": "رقم أول خطوة في المشهد ده", "default": 1 },
+    { "id": "face", "type": "number", "label": "وشك فين في تصويرك: من فوق بالمية", "default": 30 },
+    { "id": "facex", "type": "number", "label": "في العرضي: وشك فين من الشمال بالمية", "default": 50 }
+  ],
+  "sounds": [ { "each": "spots", "kind": "click", "why": "ضغطة على الشاشة" } ]
+}
+-->
+<style>
+  .ground { position: absolute; inset: 0; background: radial-gradient(1100px 900px at 50% 30%, rgba(255,255,255,.22), transparent 70%), linear-gradient(rgba(255,255,255,.075) 2px, transparent 2px) 0 0 / 72px 72px, linear-gradient(90deg, rgba(255,255,255,.075) 2px, transparent 2px) 36px 0 / 72px 72px, var(--bg); }
+  .zone { position: absolute; left: 0; top: 0; overflow: hidden; }
+  .cam { position: absolute; width: 0; height: 0; direction: ltr; transform-origin: 0 0; }
+  .pan { position: absolute; left: 0; top: 0; width: max-content; }
+  .device { position: relative; direction: rtl; isolation: isolate; }
+  .screen { position: relative; overflow: hidden; background: #f3f4fa; }
+  .phone .screen { border-radius: 52px; box-shadow: 0 0 0 18px #0b0d16, 0 0 0 21px #454a60, 0 50px 90px 18px rgba(4, 6, 40, .55); }
+  .window .screen { border-radius: 0 0 22px 22px; box-shadow: 0 50px 90px rgba(4, 6, 40, .55); }
+  .bar { position: absolute; left: 0; right: 0; bottom: 100%; height: 58px; padding: 0 24px; border-radius: 22px 22px 0 0; background: #e4e6ef; display: none; align-items: center; gap: 14px; direction: ltr; } .window .bar { display: flex; } .bar i { width: 18px; height: 18px; border-radius: 50%; background: #ff6a5f; } .bar i + i { background: #ffc130; } .bar i + i + i { background: #2ac940; }
+  .shot { display: block; zoom: 4; }
+  .phone .shot { max-width: 140px; max-height: 295px; } .window .shot { max-width: 240px; max-height: 160px; }
+  .mock { width: 560px; height: 1180px; box-sizing: border-box; position: relative; background: #f3f4fa; color: #171a33; font-family: var(--body); }
+  .mk-status { display: flex; justify-content: space-between; align-items: center; direction: ltr; padding: 20px 40px 0; font-size: 24px; font-weight: 700; } .mk-status i { width: 74px; height: 20px; border-radius: 6px; background: #171a33; }
+  .mk-head { display: flex; justify-content: space-between; align-items: center; padding: 36px 34px 26px; } .mk-head small { display: block; font-size: 24px; color: #737896; } .mk-head b { font: 700 46px/1.4 var(--display); } .mk-head em { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(140deg, #ffc38a, #f0768b); }
+  .mk-card { margin: 0 28px 20px; height: 176px; border-radius: 34px; background: var(--bg); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; } .mk-card b { display: block; font-size: 38px; } .mk-card small { font-size: 23px; opacity: .85; }
+  .mk-card u { width: 108px; height: 108px; border-radius: 50%; background: conic-gradient(var(--accent) 0 60%, rgba(255,255,255,.22) 0); -webkit-mask: radial-gradient(circle, transparent 37px, #000 38px); }
+  .mk-row { margin: 0 28px 14px; height: 92px; border-radius: 26px; background: #fff; display: flex; align-items: center; gap: 22px; padding: 0 28px; font-size: 29px; font-weight: 500; } .mk-row i { width: 40px; height: 40px; border-radius: 13px; border: 4px solid #c3c7de; box-sizing: border-box; }
+  .mk-row.done { color: #9499b4; } .mk-row.done span { text-decoration: line-through; } .mk-row.done i { border: 0; background: var(--bg) linear-gradient(#fff, #fff) center / 18px 6px no-repeat; }
+  .mk-add { position: absolute; left: 212px; bottom: 158px; width: 136px; height: 136px; border-radius: 50%; background: #171a33; box-shadow: 0 14px 30px rgba(23, 26, 51, .35); } .mk-add::before, .mk-add::after { content: ""; position: absolute; left: 40px; top: 63px; width: 56px; height: 10px; border-radius: 5px; background: var(--accent); } .mk-add::after { transform: rotate(90deg); }
+  .mk-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 126px; background: #fff; display: flex; justify-content: space-around; align-items: center; font-size: 22px; color: #9499b4; } .mk-tabs span { display: grid; justify-items: center; gap: 8px; } .mk-tabs i { width: 36px; height: 36px; border-radius: 11px; background: currentColor; } .mk-tabs .on { color: var(--bg); font-weight: 700; }
+  .window .mock { width: 960px; height: 700px; display: grid; grid-template-columns: 1fr 1fr; align-content: start; } .window .mk-status, .window .mk-tabs { display: none; }
+  .window .mk-head, .window .mk-card, .window .mk-add { grid-column: 1 / -1; } .window .mk-head { padding: 18px 34px; } .window .mk-card { height: 150px; }
+  .window .mk-add { position: relative; left: 0; bottom: 0; grid-column: 1 / -1; justify-self: center; margin: 4px; width: 112px; height: 112px; } .window .mk-add::before, .window .mk-add::after { left: 28px; top: 51px; }
+  .dim { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), transparent 180px, rgba(6, 8, 34, .56) 460px); }
+  .mark { position: absolute; width: 0; height: 0; }
+  .ring { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
+  .ring path { fill: none; stroke: var(--accent); stroke-width: 13; stroke-linecap: round; stroke-dasharray: 100 100; }
+  .wave { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; border: 10px solid var(--accent); box-sizing: border-box; }
+  .hand { position: absolute; left: -14px; top: -8px; width: 128px; height: 140px; transform-origin: 14px 8px; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .4)); }
+  .veil { position: absolute; left: 0; right: 0; top: 0; height: 505px; background: linear-gradient(var(--bg) 0, var(--bg) 415px, color-mix(in srgb, var(--bg) 0%, transparent)); }
+  .wide .veil { height: 270px; background: linear-gradient(var(--bg) 0, var(--bg) 160px, color-mix(in srgb, var(--bg) 0%, transparent)); }
+  .title { position: absolute; text-align: center; font: 800 92px/1.36 var(--display); text-wrap: balance; }
+  .title em { font-style: normal; color: #fff; padding: 0 14px; background: linear-gradient(var(--accent), var(--accent)) 50% 99% / 100% .12em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .steps { position: absolute; }
+  .step { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 30px; padding: 20px 30px 20px 40px; border-radius: 40px; background: var(--panel); color: var(--ink); box-shadow: 0 30px 60px rgba(4, 6, 40, .42); }
+  .step i { flex: none; width: 104px; height: 104px; border-radius: 30px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 800 62px/1 var(--display); font-style: normal; transform: rotate(4deg); }
+  .step b { font: 700 62px/1.35 var(--display); text-wrap: balance; }
+  .me { position: absolute; background: #10122a; box-shadow: 0 -18px 50px rgba(4, 6, 40, .4); }
+  .me::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border-top: 8px solid var(--accent); }
+  .tall .zone { width: 1080px; height: 1110px; --cx: 540px; --cy: 660px; }
+  .tall .cam, .tall .mark { left: 540px; top: 660px; }
+  .tall .me { left: 0; top: 1060px; width: 1080px; height: 860px; border-radius: 56px 56px 0 0; }
+  .tall .title { left: 120px; right: 120px; top: 288px; }
+  .tall .steps { left: 140px; right: 140px; top: 996px; height: 0; }
+  .wide .zone { width: 1300px; height: 1080px; --cx: 640px; --cy: 450px; }
+  .wide .cam, .wide .mark { left: 640px; top: 450px; }
+  .wide .me { left: 1270px; top: 0; width: 650px; height: 1080px; border-radius: 0 56px 56px 0; box-shadow: -18px 0 50px rgba(4, 6, 40, .4); } .wide .me::after { border-top: 0; border-left: 8px solid var(--accent); }
+  .wide .title { left: 100px; width: 1080px; top: 46px; }
+  .wide .steps { left: 270px; width: 740px; top: 800px; height: 0; }
+</style>
+<div class="ground"></div>
+<div class="zone">
+  <div class="cam"><div class="pan"><div class="device"><div class="bar"><i></i><i></i><i></i></div><div class="screen"><img class="shot" alt="" /><div class="mock" data-layout-ignore>
+<div class="mk-status"><span>9:41</span><i></i></div>
+<div class="mk-head"><div><small>صباح الفل</small><b>مهامي النهارده</b></div><em></em></div>
+<div class="mk-card"><div><b>3 من 5 خلصوا</b><small>فاضل خطوتين على يومك</small></div><u></u></div>
+<div class="mk-row done"><i></i><span>أصوّر فيديو النهارده</span></div>
+<div class="mk-row done"><i></i><span>أرد على الرسايل</span></div>
+<div class="mk-row done"><i></i><span>أراجع السكريبت</span></div>
+<div class="mk-row"><i></i><span>أنزّل الريل</span></div>
+<div class="mk-row"><i></i><span>أجهّز أفكار بكرة</span></div>
+<div class="mk-add"></div>
+<div class="mk-tabs"><span class="on"><i></i>المهام</span><span><i></i>التقويم</span><span><i></i>الإعدادات</span></div>
+</div></div></div></div></div>
+  <div class="dim" id="__ID__-dim" data-layout-ignore></div>
+  <div class="mark" data-layout-ignore>
+    <div class="wave"></div>
+    <svg class="ring" viewBox="-150 -150 300 300"><path pathLength="100" d="M28 -108C98 -96 124 -40 108 30C92 100 14 126 -54 106C-116 82 -130 10 -104 -52C-78 -108 6 -130 72 -96"/></svg>
+    <svg class="hand" viewBox="0 0 64 70"><path d="M7 4 L7 54 L20 43 L29 64 L42 58 L33 38 L51 37 Z" fill="#fff" stroke="#10122a" stroke-width="4" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+<div class="me" data-footage></div>
+<div class="veil" data-layout-ignore></div>
+<div class="title" data-layout-allow-overlap><em data-var-text="title"></em></div>
+<div class="steps"></div>
+<script>
+  const REST_PHONE = TALL ? 0.76 : 0.6, REST_Y = TALL ? 23 : 40, REST_WINDOW = 0.94;
+  if (TALL) {
+    // The footage is cropped to the lower part: keep the face, not the middle of the frame.
+    const at = (Math.min(100, Math.max(0, vars.face)) / 100 * 1920 - 0.66 * 860) / (1920 - 860);
+    $(".me").style.objectPosition = "50% " + Math.round(Math.min(1, Math.max(0, at)) * 100) + "%";
+  } else {
+    const across = (Math.min(100, Math.max(0, vars.facex)) / 100 * 1920 - 325) / (1920 - 650);
+    $(".me").style.objectPosition = Math.round(Math.min(1, Math.max(0, across)) * 100) + "% 50%";
+  }
+  if (!vars.title) { $(".title").style.display = "none"; $(".veil").style.display = "none"; }
+  else fit($(".title"), { width: TALL ? 735 : 1000, lines: widthOf($(".title"), vars.title) < 900 ? 1 : 2, text: vars.title });
+  
+  const phone = vars.frame === "phone", cam = $(".cam"), pan = $(".pan"), list = vars.spots;
+  const device = $(".device");
+  device.classList.add(phone ? "phone" : "window");
+  const shot = $(".shot"), app = $(".mock");
+  if (vars.screen) { shot.src = vars.screen; app.remove(); }
+  else shot.remove();
+  const parse = item => {
+    const [x, y, z] = String(item.value ?? "").split(/[,،\s]+/).filter(Boolean).map(Number);
+    return { x: Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50, y: Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : 50, z: z > 0 ? z : phone ? 1.6 : 2 };
+  };
+  const rest = { x: 50, y: phone ? REST_Y : TALL ? 18 : 40, z: phone ? REST_PHONE : REST_WINDOW };
+  const times = list.map((item, i) => when(item, i, list));
+  const place = (from, to, at, duration) => {
+    tl.fromTo(pan, { xPercent: -from.x, yPercent: -from.y }, { xPercent: -to.x, yPercent: -to.y, duration, ease: "power3.inOut", immediateRender: false }, at);
+    tl.fromTo(cam, { scale: from.z }, { scale: to.z, duration, ease: "power3.inOut", immediateRender: false }, at);
+  };
+  tl.set(pan, { xPercent: -rest.x, yPercent: -rest.y }, 0);
+  tl.fromTo(cam, { scale: rest.z * 0.93 }, { scale: rest.z, duration: 0.5, ease: "power3.out" }, 0);
+  tl.set([".dim", ".ring", ".wave", ".hand"], { opacity: 0 }, 0);
+  const steps = $(".steps");
+  let last = rest, free = 0;
+  list.forEach((item, i) => {
+    const spot = parse(item), at = times[i], next = times[i + 1];
+    // The tap is at land + 0.2, so a spot given with spoken words is clicked as they are said.
+    const goal = item.at === undefined ? Math.max(0.7, at) : Math.max(0.3, at - 0.2);
+    const start = Math.max(free, goal - 0.65), travel = Math.max(0.25, goal - start);
+    place(last, spot, start, travel);
+    const land = start + travel;
+    const out = next === undefined ? LENGTH : Math.max(land + 0.4, next - 0.6);
+    tl.fromTo(".dim", { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, land - 0.1);
+    tl.fromTo(".hand", { opacity: 0, x: 190, y: 230, scale: 1 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.32, ease: "power2.out", immediateRender: false }, land - 0.12);
+    tl.fromTo(".hand", { scale: 1 }, { scale: 0.78, duration: 0.1, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, land + 0.2);
+    tl.fromTo(".wave", { opacity: 1, scale: 0.15 }, { opacity: 0, scale: 1.7, duration: 0.55, ease: "power2.out", immediateRender: false }, land + 0.3);
+    tl.set(".ring", { opacity: 1 }, land + 0.28);
+    tl.fromTo(".ring path", { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, land + 0.28);
+    // Slow creep while the words are being said, so the frame is never dead.
+    const hold = out - (land + 0.05);
+    if (hold > 0.3) tl.fromTo(cam, { scale: spot.z }, { scale: spot.z * 1.05, duration: hold, ease: "none", immediateRender: false }, land + 0.05);
+    last = { ...spot, z: hold > 0.3 ? spot.z * 1.05 : spot.z };
+    if (next !== undefined) tl.to([".dim", ".ring", ".hand", ".wave"], { opacity: 0, duration: 0.18 }, out - 0.05);
+    free = out;
+    const card = make("div", "step", steps);
+    make("i", "", card, String(Math.round(vars.first) + i));
+    const words = make("b", "", card, item.text);
+    fit(words, { width: (TALL ? 600 : 520) - 20, lines: widthOf(words, item.text) < (TALL ? 600 : 520) * 1.15 ? 1 : 2, text: item.text });
+    tl.set(card, { opacity: 0 }, 0);
+    tl.fromTo(card, { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)", immediateRender: false }, Math.max(0, at - 0.25));
+    if (next !== undefined) tl.to(card, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in" }, Math.max(at + 0.3, next - 0.45));
+  });
+</script>

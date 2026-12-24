@@ -1,0 +1,5 @@
+# Agent hooks run ". ./scripts/session-start". Bash and Git Bash source this file; PowerShell starts session-start.cmd.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) cmd.exe //d //c '.\setup.cmd --session' ;;
+  *) bash ./setup.sh --session ;;
+esac

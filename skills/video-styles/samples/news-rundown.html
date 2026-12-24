@@ -1,0 +1,135 @@
+<!--sample
+{
+  "title": "قايمة نقط الخبر مع التعلّيم",
+  "about": "Full-frame independent news rundown with 2 to 5 points. In mode=tick (default), all points appear at the start and each row lights up and gets ticked off on its spoken word. In mode=list, each point flips in as it is spoken. Automatically compacts above captions when captions are mounted.",
+  "style": "news",
+  "kind": "full",
+  "seconds": 6,
+  "still": 5.2,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#13161b", "panel": "#f5f1e6", "ink": "#111318", "soft": "#646872", "accent": "#f4c828", "accent2": "#d9483b" },
+  "fields": [
+    { "id": "kicker", "type": "text", "label": "العلامة فوق", "default": "ملخص النقط" },
+    { "id": "title", "type": "text", "label": "عنوان القايمة", "default": "إيه اللي اتغيّر النهارده؟" },
+    { "id": "items", "type": "list", "label": "النقط، بينهم | وبعد @ إمتى", "max": 5, "default": "التحديث وصل لكل المستخدمين | المونتاج بقى أسرع مرتين | الشرح شغال من غير اشتراك" },
+    { "id": "mode", "type": "choice", "label": "الطريقة (tick = تعلّيم صح، list = تظهر نقطة نقطة)", "options": ["tick", "list"], "default": "tick" }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "transition", "why": "قايمة النقط بتدخل" }, { "each": "items", "kind": "tick", "why": "تعلّيم نقطة" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); font-family: var(--body); }
+  .desk { position: absolute; inset: 0; background:
+    radial-gradient(960px 760px at 88% 16%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%),
+    radial-gradient(760px 640px at 14% 86%, color-mix(in srgb, var(--accent2) 11%, transparent), transparent 68%),
+    radial-gradient(circle, rgba(255, 255, 255, .075) 1.5px, transparent 1.8px) 0 0 / 44px 44px,
+    var(--bg); }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .24; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+  .board { position: absolute; transform-origin: 50% 45%; }
+  .tall .board { left: 120px; right: 120px; top: 294px; }
+  .wide .board { left: 180px; right: 180px; top: 68px; }
+  .top { display: flex; align-items: stretch; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+  .kicker { display: inline-flex; align-items: center; background: var(--accent); color: var(--on-accent); font: 800 40px/1.3 var(--display); padding: 6px 26px 10px 40px; border-right: 10px solid var(--accent2); clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%); white-space: nowrap; }
+  .count { display: inline-flex; align-items: center; gap: 12px; background: color-mix(in srgb, var(--bg) 78%, #ffffff 10%); color: var(--on-bg); font: 700 40px/1.3 var(--display); padding: 6px 24px 10px; border: 2px solid rgba(255, 255, 255, .14); white-space: nowrap; }
+  .title { margin: 0 0 18px; font: 900 76px/1.32 var(--display); color: var(--on-bg); text-align: right; text-wrap: balance; }
+  .tall.capped .title { font-size: 60px; margin-bottom: 10px; }
+  .wide .title { font-size: 68px; margin-bottom: 16px; }
+  .rule { position: relative; height: 5px; background: rgba(255, 255, 255, .14); margin-bottom: 28px; overflow: hidden; }
+  .tall.capped .rule { margin-bottom: 16px; }
+  .rule i { position: absolute; right: 0; top: 0; bottom: 0; width: 220px; background: var(--accent); transform-origin: 100% 50%; }
+  .rows { display: flex; flex-direction: column; gap: 22px; }
+  .tall.capped .rows { gap: 12px; }
+  .wide .rows { gap: 18px; }
+  .row { position: relative; display: flex; align-items: center; gap: 24px; background: color-mix(in srgb, var(--bg) 82%, #ffffff 7%); border: 2px solid rgba(255, 255, 255, .1); border-right: 12px solid rgba(255, 255, 255, .16); padding: 24px 26px 26px 28px; overflow: hidden; transform-origin: 50% 0; }
+  .tall.capped .row { padding: 12px 20px 14px 22px; gap: 18px; }
+  .wide .row { padding: 18px 28px 20px; }
+  .row .glow { position: absolute; inset: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 68%); opacity: 0; pointer-events: none; }
+  .num { position: relative; z-index: 1; flex: none; width: 88px; height: 88px; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 68%, #ffffff 10%); color: var(--accent); font: 900 46px/1 var(--display); font-variant-numeric: tabular-nums; unicode-bidi: isolate; border: 2px solid rgba(255, 255, 255, .08); }
+  .tall.capped .num { width: 68px; height: 68px; font-size: 40px; }
+  .wide .num { width: 78px; height: 78px; font-size: 42px; }
+  .txt { position: relative; z-index: 1; flex: 1; min-width: 0; margin: 0; font: 700 50px/1.38 var(--display); color: var(--on-bg); text-align: right; text-wrap: balance; }
+  .tall.capped .txt { font-size: 42px; line-height: 1.3; }
+  .wide .txt { font-size: 46px; line-height: 1.34; }
+  .chk { position: relative; z-index: 1; flex: none; width: 72px; height: 72px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .28); box-sizing: border-box; display: grid; place-items: center; }
+  .tall.capped .chk { width: 56px; height: 56px; }
+  .chk .disc { position: absolute; inset: -4px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; transform: scale(0); }
+  .chk svg { width: 38px; height: 38px; }
+  .tall.capped .chk svg { width: 28px; height: 28px; }
+  .prog { position: relative; margin-top: 26px; height: 10px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .tall.capped .prog { display: none; }
+  .prog i { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(270deg, var(--accent), var(--accent2)); transform-origin: 100% 50%; transform: scaleX(0); }
+</style>
+<div class="desk"></div>
+<div class="board" id="__ID__-board">
+  <div class="top">
+    <div class="kicker" id="__ID__-kicker" data-var-text="kicker"></div>
+    <div class="count" id="__ID__-count"></div>
+  </div>
+  <h1 class="title" id="__ID__-title" data-var-text="title"></h1>
+  <div class="rule"><i id="__ID__-rule"></i></div>
+  <div class="rows" id="__ID__-rows"></div>
+  <div class="prog"><i id="__ID__-prog"></i></div>
+</div>
+<div class="grain"></div>
+<script>
+  const stage = root.querySelector(".stage");
+  stage.style.setProperty("--on-bg", accentText(vars.bg));
+  const CAPPED = !!root.ownerDocument.querySelector('[data-composition-id="captions"]');
+  if (CAPPED) stage.classList.add("capped");
+
+  const items = vars.items, tickMode = vars.mode !== "list";
+  const rowsWrap = $(".rows"), title = $(".title"), kicker = $(".kicker"), count = $(".count"), prog = $(".prog i");
+  if (!vars.kicker.trim()) kicker.style.display = "none";
+  const numSpan = make("bdi", "", count, String(items.length).padStart(2, "0"));
+  make("span", "", count, "نقط");
+  if (!vars.title.trim()) title.style.display = "none";
+  else fit(title, { width: TALL ? 820 : 1540, lines: 1, min: 0.65, text: vars.title });
+
+  const many = items.length >= 4;
+  if (TALL && many && CAPPED) rowsWrap.style.gap = "8px";
+
+  const built = items.map((item, i) => {
+    const row = make("div", "row", rowsWrap);
+    row.id = "__ID__-row-" + i;
+    if (TALL && many && CAPPED) row.style.padding = "9px 18px 11px 20px";
+    const glow = make("span", "glow", row);
+    const num = make("div", "num", row, String(i + 1).padStart(2, "0"));
+    const txt = make("p", "txt", row, item.text);
+    const chk = make("div", "chk", row);
+    const disc = make("span", "disc", chk);
+    disc.innerHTML = '<svg viewBox="0 0 32 32" fill="none"><path d="M7 16.5 L13.5 23 L25.5 9.5" stroke="' + accentText(vars.accent) + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (!tickMode) chk.style.display = "none";
+    const textWidth = TALL ? (tickMode ? 550 : 640) : (tickMode ? 1240 : 1340);
+    fit(txt, { width: textWidth, lines: (CAPPED && many) ? 1 : 2, min: 0.72, text: item.text });
+    return { row, glow, num, disc };
+  });
+
+  tl.fromTo(".top", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.04);
+  if (vars.title.trim()) tl.fromTo(title, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.08);
+  tl.fromTo(".rule i", { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: "power3.out" }, 0.14);
+  tl.fromTo(".board", { scale: 0.99 }, { scale: 1.018, duration: LENGTH, ease: "none" }, 0);
+
+  const times = items.map((item, i) => when(item, i, items, { from: tickMode ? 0.95 : 0.45, to: Math.max(1.2, LENGTH - 1.1) }));
+
+  if (tickMode) {
+    built.forEach(({ row, glow, num, disc }, i) => {
+      const enterAt = 0.16 + i * 0.11;
+      tl.fromTo(row, { opacity: 0, scaleY: 0.12 }, { opacity: 1, scaleY: 1, duration: 0.26, ease: "back.out(1.6)" }, enterAt);
+      const at = Math.max(enterAt + 0.32, times[i]);
+      tl.fromTo(row, { borderRightColor: "rgba(255, 255, 255, .16)" }, { borderRightColor: vars.accent, duration: 0.2, immediateRender: false }, at);
+      tl.fromTo(num, { borderColor: "rgba(255, 255, 255, .08)" }, { borderColor: vars.accent, duration: 0.2, immediateRender: false }, at);
+      tl.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.22, immediateRender: false }, at);
+      tl.fromTo(disc, { scale: 0, rotation: -24 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.4)", immediateRender: false }, at);
+      tl.fromTo(prog, { scaleX: i / items.length }, { scaleX: (i + 1) / items.length, duration: 0.28, ease: "power2.out", immediateRender: false }, at);
+    });
+  } else {
+    built.forEach(({ row, glow }, i) => {
+      const at = times[i];
+      tl.set(row, { opacity: 0 }, 0);
+      tl.fromTo(row, { opacity: 0, scaleY: 0.12, borderRightColor: "rgba(255, 255, 255, .16)" }, { opacity: 1, scaleY: 1, borderRightColor: vars.accent, duration: 0.28, ease: "back.out(1.6)", immediateRender: false }, at);
+      tl.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.24, immediateRender: false }, at);
+      if (i > 0) tl.fromTo(built[i - 1].glow, { opacity: 1 }, { opacity: 0.25, duration: 0.2, immediateRender: false }, at);
+      tl.fromTo(prog, { scaleX: i / items.length }, { scaleX: (i + 1) / items.length, duration: 0.28, ease: "power2.out", immediateRender: false }, at);
+    });
+  }
+</script>

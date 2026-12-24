@@ -1,0 +1,140 @@
+<!--sample
+{
+  "title": "اللحظة بتتجمّد وتبقى صورة",
+  "about": "Full-frame freeze moment: the live shot flashes, freezes, and pulls back into a tilted instant photo print with a handwritten Arabic caption, time/place stamp, and top sticker over the darkened blurred frame. Keep captions off while this scene is up.",
+  "style": "pov-day",
+  "kind": "full",
+  "seconds": 3.4,
+  "still": 2.2,
+  "fonts": { "display": "playpen", "body": "alexandria" },
+  "colors": { "bg": "#0d1114", "panel": "#faf8f2", "ink": "#14181b", "soft": "#5c666d", "accent": "#b6ff2e", "accent2": "#ff473e" },
+  "fields": [
+    { "id": "caption", "type": "text", "label": "الكلام تحت الصورة (من 2 لـ6 كلمات)", "default": "أحلى لحظة في اليوم" },
+    { "id": "sticker", "type": "text", "label": "كلمة الشارة فوق (ممكن تفضى)", "default": "ثبّت اللحظة" },
+    { "id": "stamp", "type": "text", "label": "الوقت والمكان على الصورة (ممكن يفضى)", "default": "08:45 ص · وسط البلد" }
+  ],
+  "sounds": [ { "at": 0.02, "kind": "click", "why": "صوت كاميرا وتجميد اللقطة", "weight": 2 }, { "at": 0.42, "kind": "pop", "why": "الشارة والكلام بينزلوا" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); }
+  .bg-freeze { position: absolute; inset: -40px; filter: blur(22px) brightness(.44) saturate(.75); transform: scale(1.08); }
+  .bg-vignette { position: absolute; inset: 0; background:
+    radial-gradient(85% 65% at 50% 48%, transparent 32%, rgba(0, 0, 0, .68) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, .42), transparent 22%, transparent 78%, rgba(0, 0, 0, .52)); }
+  .grain { position: absolute; inset: 0; opacity: .18; mix-blend-mode: overlay; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .vf { position: absolute; inset: 0; pointer-events: none; }
+  .corner { position: absolute; width: 64px; height: 64px; border: 0 solid rgba(255, 255, 255, .48); }
+  .tall .corner.a { left: 54px; top: 158px; border-width: 5px 0 0 5px; }
+  .tall .corner.b { right: 54px; top: 158px; border-width: 5px 5px 0 0; }
+  .tall .corner.c { left: 54px; bottom: 210px; border-width: 0 0 5px 5px; }
+  .tall .corner.d { right: 54px; bottom: 210px; border-width: 0 5px 5px 0; }
+  .wide .corner.a { left: 54px; top: 48px; border-width: 5px 0 0 5px; }
+  .wide .corner.b { right: 54px; top: 48px; border-width: 5px 5px 0 0; }
+  .wide .corner.c { left: 54px; bottom: 48px; border-width: 0 0 5px 5px; }
+  .wide .corner.d { right: 54px; bottom: 48px; border-width: 0 5px 5px 0; }
+  .sticker-row { position: absolute; z-index: 6; display: flex; }
+  .tall .sticker-row { left: 0; right: 0; top: 244px; justify-content: center; }
+  .wide .sticker-row { right: 120px; top: 148px; justify-content: flex-start; }
+  .sticker { display: inline-flex; align-items: center; gap: 16px; padding: 14px 34px 16px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font: 900 58px/1.25 var(--body); white-space: nowrap; box-shadow: -10px 12px 0 rgba(0, 0, 0, .55), 0 22px 44px rgba(0, 0, 0, .48); }
+  .sticker i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent2); flex: none; }
+  .print-wrap { position: absolute; z-index: 4; transform-origin: 50% 50%; }
+  .tall .print-wrap { left: 108px; top: 438px; width: 864px; height: 1126px; }
+  .wide .print-wrap { left: 146px; top: 114px; width: 920px; height: 852px; }
+  .stack-back { position: absolute; inset: 0; border-radius: 14px; background: color-mix(in srgb, var(--panel) 84%, #9aa0a4); transform: rotate(4.2deg) translate(16px, 14px); box-shadow: 0 36px 76px rgba(0, 0, 0, .58); }
+  .print { position: absolute; inset: 0; padding: 32px 32px 0; box-sizing: border-box; border-radius: 14px; background: var(--panel); box-shadow: 0 42px 86px rgba(0, 0, 0, .64), 0 8px 18px rgba(0, 0, 0, .35), inset 0 0 60px rgba(120, 110, 90, .12); display: flex; flex-direction: column; }
+  .tape { position: absolute; width: 176px; height: 52px; top: -22px; left: 64px; transform: rotate(-8deg); background: rgba(236, 224, 196, .84); box-shadow: 0 6px 14px rgba(0, 0, 0, .28); clip-path: polygon(3% 0, 97% 4%, 100% 34%, 95% 62%, 99% 100%, 4% 96%, 0 66%, 5% 32%); z-index: 7; }
+  .photo-win { position: relative; flex: none; height: 820px; border-radius: 6px; overflow: hidden; background: linear-gradient(145deg, #27343c, #161d22); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .16); }
+  .wide .photo-win { height: 610px; }
+  .photo-win > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+  .wide .photo-win > img { object-position: 62% 20%; }
+  .photo-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(132deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 34%, transparent 50%), radial-gradient(115% 100% at 50% 50%, transparent 56%, rgba(0, 0, 0, .34) 100%); }
+  .stamp { position: absolute; left: 22px; bottom: 20px; z-index: 3; display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px 12px; border-radius: 12px; background: rgba(14, 18, 20, .82); border: 2px solid rgba(255, 255, 255, .18); font: 700 40px/1.25 var(--body); color: var(--accent); white-space: nowrap; box-shadow: 0 10px 22px rgba(0, 0, 0, .45); }
+  .stamp i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent2); flex: none; }
+  .apron { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 18px 18px; position: relative; }
+  .cap { font: 800 92px/1.34 var(--display); color: var(--ink); text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  .wide .cap { font-size: 74px; }
+  .cap .w { display: inline-block; white-space: nowrap; }
+  .cap-line { margin-top: 2px; overflow: visible; }
+  .wide-side { position: absolute; right: 120px; top: 300px; width: 690px; display: none; flex-direction: column; align-items: flex-start; gap: 24px; z-index: 5; }
+  .wide .wide-side { display: flex; }
+  .wide-cap { font: 800 94px/1.36 var(--display); color: #ffffff; text-align: right; filter: drop-shadow(0 10px 28px rgba(0, 0, 0, .75)); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .wide-cap .w { display: inline-block; white-space: nowrap; }
+  .flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 12; }
+</style>
+<div class="bg-freeze" data-footage="freeze" data-layout-allow-overflow></div>
+<div class="bg-vignette" data-layout-ignore></div>
+<div class="grain" data-layout-ignore></div>
+<div class="vf" data-layout-ignore>
+  <i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
+</div>
+<div class="sticker-row"><div class="sticker"><i></i><span data-var-text="sticker"></span></div></div>
+<div class="print-wrap">
+  <div class="stack-back" data-layout-ignore></div>
+  <div class="tape" data-layout-ignore></div>
+  <div class="print">
+    <div class="photo-win">
+      <div class="photo-sheen" data-layout-ignore></div>
+      <div class="stamp"><i></i><span data-var-text="stamp"></span></div>
+    </div>
+    <div class="apron">
+      <div class="cap" id="__ID__-cap"></div>
+      <svg class="cap-line" width="380" height="24" viewBox="0 0 380 24" fill="none" data-layout-ignore>
+        <path class="cl" pathLength="100" d="M366 12 C280 5, 160 19, 14 11" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="101"/>
+      </svg>
+    </div>
+  </div>
+</div>
+<div class="wide-side">
+  <div class="wide-cap" id="__ID__-wcap"></div>
+  <svg class="w-line" width="460" height="28" viewBox="0 0 460 28" fill="none" data-layout-ignore>
+    <path class="wl" pathLength="100" d="M446 14 C330 6, 190 22, 14 12" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="101"/>
+  </svg>
+</div>
+<div class="flash" data-layout-ignore></div>
+<script>
+  const frozenImg = $(".bg-freeze > *");
+  if (frozenImg) $(".photo-win").prepend(frozenImg.cloneNode());
+
+  const sticker = $(".sticker");
+  if (!vars.sticker.trim()) sticker.style.display = "none";
+  else fit($(".sticker span"), { width: TALL ? 640 : 540, lines: 1, min: 0.7, text: vars.sticker });
+
+  const stamp = $(".stamp");
+  if (!vars.stamp.trim()) stamp.style.display = "none";
+  else fit($(".stamp span"), { width: TALL ? 640 : 660, lines: 1, min: 0.72, text: vars.stamp });
+
+  const rawCap = vars.caption.trim() || "اللحظة دي";
+  const capWords = rawCap.split(/\s+/);
+  const targetCap = TALL ? $(".cap") : $(".wide-cap");
+  if (!TALL) { $(".apron").style.display = "none"; $(".photo-win").style.height = "784px"; }
+  const probe = make("span", "w", targetCap, rawCap);
+  const maxCapW = TALL ? 730 : 660;
+  const capSize = fit(probe, { width: maxCapW, lines: 2, min: 0.56, text: rawCap });
+  probe.remove();
+  targetCap.style.fontSize = capSize + "px";
+  const spans = capWords.map(w => make("span", "w", targetCap, w));
+
+  // Shutter flash + instant photo pulls back out of the frozen full frame
+  tl.fromTo(".flash", { opacity: 0.94 }, { opacity: 0, duration: 0.3, ease: "power2.out" }, 0);
+  tl.fromTo(".bg-freeze", { scale: 1.02, filter: "blur(0px) brightness(1) saturate(1)" }, { scale: 1.1, filter: "blur(22px) brightness(0.44) saturate(0.75)", duration: 0.44, ease: "power3.out" }, 0.04);
+  tl.fromTo(".print-wrap", { scale: 1.28, rotation: 0, y: -30 }, { scale: 1, rotation: TALL ? -2.4 : -2.8, y: 0, duration: 0.46, ease: "power3.out" }, 0.04);
+  tl.fromTo(".print-wrap", { scale: 1, rotation: TALL ? -2.4 : -2.8 }, { scale: 1.036, rotation: TALL ? -1.4 : -1.8, duration: Math.max(0.2, LENGTH - 0.5), ease: "none", immediateRender: false }, 0.5);
+  tl.fromTo(".stack-back", { opacity: 0, rotation: 0 }, { opacity: 1, rotation: 4.2, duration: 0.36, ease: "power2.out" }, 0.16);
+  tl.fromTo(".tape", { opacity: 0, scale: 1.45, y: -22 }, { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: "back.out(1.8)" }, 0.34);
+
+  if (vars.sticker.trim()) {
+    tl.fromTo(sticker, { opacity: 0, scale: 0.72, y: 26, rotation: TALL ? 6 : 0 }, { opacity: 1, scale: 1, y: 0, rotation: TALL ? 2.2 : 0, duration: 0.3, ease: "back.out(1.8)" }, 0.36);
+  }
+  if (vars.stamp.trim()) {
+    tl.fromTo(stamp, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.26, ease: "power3.out" }, 0.38);
+  }
+
+  // Handwritten caption writes itself on whole words right-to-left
+  const step = spans.length > 1 ? Math.min(0.24, 0.78 / spans.length) : 0.28;
+  spans.forEach((sp, i) => {
+    tl.fromTo(sp, { clipPath: "inset(-25% 0% -35% 100%)", y: 10, opacity: 0.2 }, { clipPath: "inset(-25% 0% -35% 0%)", y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.48 + i * step);
+  });
+  const lineAt = 0.54 + (spans.length - 1) * step;
+  tl.fromTo(TALL ? ".cl" : ".wl", { strokeDashoffset: 101 }, { strokeDashoffset: 0, duration: 0.38, ease: "power2.inOut" }, lineAt);
+</script>

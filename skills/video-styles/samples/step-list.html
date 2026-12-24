@@ -1,0 +1,190 @@
+<!--sample
+{
+  "title": "قايمة الخطوات",
+  "about": "Full-screen checklist deck: shows every step in the list, ticks the completed steps, and lights up the current one. Pass items separated by | (optional '= short detail' and '@spoken words' on the current step). Rotate tone between dark, light and accent. Keep captions off while it plays.",
+  "style": "step-deck",
+  "kind": "full",
+  "seconds": 4.4,
+  "still": 3.4,
+  "fonts": { "display": "alexandria", "body": "alexandria", "extra": ["amiri"] },
+  "colors": { "bg": "#0b1829", "panel": "#f1f0ec", "ink": "#fcfeff", "soft": "#9aa4b4", "accent": "#2534e9", "accent2": "#f2d694" },
+  "fields": [
+    { "id": "title", "type": "text", "label": "عنوان القايمة", "default": "5 خطوات لريل سريع" },
+    { "id": "items", "type": "list", "label": "الخطوات، بينهم |", "max": 6, "default": "اختار فكرة واحدة | اكتب أول جملة | قص السكتات = بتوفر نص الوقت | ركّب الكابشن | راجع الصوت والصورة" },
+    { "id": "current", "type": "number", "label": "رقم الخطوة اللي عليها الدور", "default": 3 },
+    { "id": "tone", "type": "choice", "label": "لون الكارت", "options": ["dark", "light", "accent"], "default": "dark" }
+  ],
+  "sounds": [
+    { "at": 0.08, "kind": "whoosh", "why": "دخول قايمة الخطوات" },
+    { "at": 0.85, "kind": "pop", "why": "الخطوة الحالية بتنور", "weight": 2 }
+  ]
+}
+-->
+<style>
+  .stage { font-family: var(--display); }
+  .bg, .glow, .grain, .cam { position: absolute; inset: 0; }
+  .grain { opacity: .22; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .watermark { position: absolute; left: -60px; top: 360px; font: 700 840px/1 "Amiri"; opacity: .065; transform: skewX(-11deg); pointer-events: none; user-select: none; }
+
+  .head { position: absolute; left: 100px; right: 100px; top: 292px; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .head h1 { margin: 0; font-size: 66px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+  .counter { flex: none; font-size: 42px; font-weight: 700; line-height: 1.3; padding: 8px 24px; border-radius: 99px; white-space: nowrap; }
+
+  .rows { position: absolute; left: 100px; right: 100px; top: 416px; display: flex; flex-direction: column; gap: 20px; }
+  .row { position: relative; display: flex; align-items: center; gap: 28px; box-sizing: border-box; padding: 0 32px; border-radius: 32px; border: 2px solid transparent; transform-origin: 50% 50%; }
+  .badge { flex: none; width: 78px; height: 78px; border-radius: 24px; display: grid; place-items: center; font: 700 44px/1 "Amiri"; }
+  .badge span { display: block; transform: skewX(-8deg); }
+  .badge svg { width: 42px; height: 42px; display: block; }
+  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .body b { display: block; font-size: 48px; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .body p { margin: 2px 0 0; font-size: 40px; font-weight: 500; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { flex: none; font-size: 40px; font-weight: 800; padding: 8px 22px; border-radius: 18px; white-space: nowrap; }
+  .row.done .body b { text-decoration: line-through; text-decoration-thickness: 3px; }
+  .row.now { box-shadow: 0 24px 56px rgba(0, 0, 0, .34); }
+
+  .wide .watermark { left: 1220px; top: 240px; font-size: 740px; }
+  .wide .head { left: 1220px; right: 100px; top: 210px; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .wide .head h1 { font-size: 86px; white-space: normal; text-wrap: balance; line-height: 1.24; }
+  .wide .rows { left: 110px; right: 780px; top: 106px; }
+</style>
+<div class="bg"></div>
+<div class="glow"></div>
+<div class="cam" data-layout-allow-overflow>
+  <div class="watermark" data-layout-ignore></div>
+  <div class="head">
+    <h1></h1>
+    <span class="counter"></span>
+  </div>
+  <div class="rows"></div>
+</div>
+<div class="grain"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const pick = (on, list, need) => list.find(c => ratio(c, on) >= need) || accentText(on);
+
+  const tone = vars.tone;
+  const base = tone === "light" ? vars.panel : tone === "accent" ? vars.accent : vars.bg;
+  const darkBase = lum(base) < 0.32;
+  const textCol = pick(base, darkBase ? [vars.ink, vars.panel] : [vars.bg, vars.ink], 4.5);
+  const activeBg = tone === "accent"
+    ? pick(base, [vars.panel, vars.ink, vars.accent2], 4.5)
+    : pick(base, [vars.accent, vars.accent2, textCol], 2.8);
+  const activeInk = accentText(activeBg);
+  const activeSub = "color-mix(in srgb, " + activeInk + " 82%, " + activeBg + ")";
+  const pillAccent = tone === "accent"
+    ? pick(activeBg, [vars.accent, vars.bg], 3.5)
+    : pick(activeBg, [vars.accent2, activeInk], 3.2);
+
+  const bgCenter = tone === "dark"
+    ? "color-mix(in srgb, " + base + " 86%, " + vars.accent + ")"
+    : darkBase
+      ? "color-mix(in srgb, " + base + " 86%, #ffffff)"
+      : "color-mix(in srgb, " + base + " 86%, #ffffff)";
+  const bgEdge = darkBase
+    ? "color-mix(in srgb, " + base + " 82%, #000000)"
+    : "color-mix(in srgb, " + base + " 94%, #000000)";
+  $(".bg").style.background = "radial-gradient(90% 68% at 50% 36%, " + bgCenter + ", " + base + " 58%, " + bgEdge + " 100%)";
+  $(".glow").style.background = "radial-gradient(65% 42% at 50% 42%, color-mix(in srgb, " + activeBg + " 16%, transparent), transparent 72%)";
+
+  const items = vars.items.length ? vars.items : [{ text: "الخطوة الأولى" }];
+  const current = Math.max(1, Math.min(items.length, Math.round(Number(vars.current) || 1)));
+  const watermark = $(".watermark");
+  watermark.textContent = String(current);
+  watermark.style.color = textCol;
+
+  const headH1 = $(".head h1"), counter = $(".counter");
+  headH1.innerHTML = bidi(vars.title);
+  headH1.style.color = textCol;
+  fit(headH1, { width: TALL ? 620 : 600, lines: TALL ? 1 : 2, min: 0.56, text: vars.title });
+  counter.innerHTML = bidi(current + " من " + items.length);
+  counter.style.background = "color-mix(in srgb, " + textCol + " 12%, transparent)";
+  counter.style.color = textCol;
+
+  const rowsHost = $(".rows");
+  const count = items.length;
+  const rowH = TALL ? (count <= 4 ? 166 : count === 5 ? 142 : 122) : (count <= 4 ? 174 : count === 5 ? 148 : 126);
+  const gap = count >= 6 ? 14 : 20;
+  rowsHost.style.gap = gap + "px";
+
+  const idleBg = darkBase ? "color-mix(in srgb, " + textCol + " 8%, " + base + ")" : "color-mix(in srgb, " + base + " 50%, #ffffff)";
+  const idleBorder = "color-mix(in srgb, " + textCol + " 16%, transparent)";
+  const doneBg = darkBase ? "color-mix(in srgb, " + textCol + " 5%, " + base + ")" : "color-mix(in srgb, " + base + " 72%, #ffffff)";
+
+  const rowEls = items.map((item, i) => {
+    const stepNum = i + 1;
+    const isDone = stepNum < current;
+    const isNow = stepNum === current;
+    const row = make("div", "row" + (isDone ? " done" : isNow ? " now" : " next"), rowsHost);
+    row.id = "__ID__-step-" + stepNum;
+    row.style.height = (isNow && item.value ? Math.max(rowH, 154) : rowH) + "px";
+    row.style.background = isDone ? doneBg : idleBg;
+    row.style.borderColor = idleBorder;
+    row.style.color = textCol;
+
+    const badge = make("div", "badge", row);
+    if (isDone) {
+      badge.style.background = "color-mix(in srgb, " + textCol + " 14%, transparent)";
+      badge.style.color = textCol;
+      badge.innerHTML = '<svg viewBox="0 0 36 36" fill="none"><path class="tick" d="M8 19l7 7 13-15" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100"/></svg>';
+    } else {
+      badge.style.background = "color-mix(in srgb, " + textCol + " 12%, transparent)";
+      badge.style.color = textCol;
+      make("span", "", badge, String(stepNum));
+    }
+
+    const body = make("div", "body", row);
+    const label = make("b", "", body);
+    label.innerHTML = bidi(item.text);
+    const textWidth = (TALL ? 680 : 810) - (isNow ? 200 : 0);
+    fit(label, { width: textWidth, min: 0.56, text: item.text });
+    let sub = null;
+    if (item.value && isNow) {
+      sub = make("p", "", body);
+      sub.innerHTML = bidi(item.value);
+      sub.style.color = activeSub;
+      fit(sub, { width: textWidth, min: 0.56, text: item.value });
+    }
+
+    let tag = null;
+    if (isNow) {
+      tag = make("span", "tag", row, "دلوقتي");
+      tag.style.background = "color-mix(in srgb, " + activeInk + " 16%, transparent)";
+      tag.style.color = activeInk;
+    }
+
+    return { row, badge, label, sub, tag, isDone, isNow, at: item.at };
+  });
+
+  // Entrance choreography
+  tl.fromTo(".head", { opacity: 0, y: -26 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+  tl.fromTo(watermark, { opacity: 0, scale: 1.18 }, { opacity: darkBase ? 0.07 : 0.06, scale: 1, duration: 0.65, ease: "circ.out" }, 0);
+
+  let focusAt = 0.2 + count * 0.09 + 0.16;
+  rowEls.forEach((entry, i) => {
+    const enter = 0.12 + i * 0.09;
+    const settleOpacity = entry.isDone ? 0.58 : entry.isNow ? 1 : 0.48;
+    tl.fromTo(entry.row, { opacity: 0, y: 42 }, { opacity: settleOpacity, y: 0, duration: 0.34, ease: "power3.out" }, enter);
+    if (entry.isDone) {
+      const tick = entry.badge.querySelector(".tick");
+      if (tick) tl.fromTo(tick, { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, enter + 0.22);
+    }
+    if (entry.isNow) {
+      if (entry.at !== undefined) focusAt = Math.max(enter + 0.2, entry.at);
+      if (entry.tag) tl.set(entry.tag, { opacity: 0, scale: 0.78 }, 0);
+      if (entry.sub) tl.set(entry.sub, { opacity: 0 }, 0);
+      tl.fromTo(entry.row,
+        { scale: 1, backgroundColor: idleBg, color: textCol, borderColor: idleBorder },
+        { scale: 1.035, backgroundColor: activeBg, color: activeInk, borderColor: activeBg, duration: 0.36, ease: "back.out(1.7)", immediateRender: false },
+        focusAt);
+      tl.fromTo(entry.badge,
+        { backgroundColor: "color-mix(in srgb, " + textCol + " 12%, transparent)", color: textCol },
+        { backgroundColor: pillAccent, color: accentText(pillAccent), duration: 0.3, immediateRender: false },
+        focusAt);
+      if (entry.tag) tl.fromTo(entry.tag, { opacity: 0, scale: 0.78 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2)", immediateRender: false }, focusAt + 0.08);
+      if (entry.sub) tl.fromTo(entry.sub, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out", immediateRender: false }, focusAt + 0.1);
+    }
+  });
+  tl.fromTo(".cam", { scale: 1 }, { scale: 1.022, duration: LENGTH, ease: "none" }, 0);
+</script>

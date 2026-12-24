@@ -1,0 +1,82 @@
+<!--sample
+{
+  "title": "سطر بكلمة كبيرة",
+  "about": "The turn of the story on its own grey film page: a small line, one huge word, a red stroke under it. Each part lands in one frame; Put @said words after the big word to land it (and its hit) on them; after_at times the lower line. Keep captions off for its seconds.",
+  "style": "cinema-story",
+  "kind": "full",
+  "seconds": 3,
+  "still": 2.2,
+  "fonts": { "display": "ruqaa", "body": "amiri" },
+  "colors": { "bg": "#14110e", "panel": "#d9d3c6", "soft": "#4f483d", "accent": "#c92f22" },
+  "fields": [
+    { "id": "line", "type": "text", "label": "السطر اللي فوق", "default": "وبعدين" },
+    { "id": "word", "type": "list", "label": "الكلمة الكبيرة، وبعد @ الكلمة اللي تنزل عليها", "max": 1, "default": "كل شيء وقف" },
+    { "id": "after", "type": "text", "label": "السطر اللي تحت (ممكن يفضل فاضي)", "default": "في ليلة واحدة" },
+    { "id": "after_at", "type": "moment", "label": "السطر اللي تحت امتى", "default": 1.4 }
+  ],
+  "sounds": [ { "each": "word", "kind": "impact", "why": "الكلمة الكبيرة", "weight": 2 } ]
+}
+-->
+<style>
+  .stage { background: radial-gradient(90% 62% at 50% 42%, color-mix(in srgb, var(--panel) 100%, #fff 18%), var(--panel) 52%, color-mix(in srgb, var(--panel) 52%, var(--bg)) 100%); color: var(--bg); }
+  .leader { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .sweep { position: absolute; left: 90px; top: 390px; width: 900px; height: 900px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, rgba(30, 22, 12, .17) 359deg, transparent 360deg); }
+  .line { position: absolute; left: 100px; right: 100px; top: 506px; text-align: center; font: 700 92px/1.6 var(--body); white-space: nowrap; }
+  .word { position: absolute; left: 70px; right: 70px; top: 648px; height: 370px; display: flex; align-items: center; justify-content: center; }
+  .word span { display: inline-block; max-width: 940px; font: 700 300px/1.22 var(--display); text-align: center; text-wrap: balance; }
+  .stroke { position: absolute; left: 160px; top: 1022px; width: 760px; height: 80px; }
+  .after { position: absolute; left: 100px; right: 100px; top: 1120px; text-align: center; font: 700 80px/1.6 var(--body); color: var(--soft); white-space: nowrap; }
+  .strip { position: absolute; left: 0; right: 0; height: 170px; background: color-mix(in srgb, var(--bg) 60%, #000); overflow: hidden; }
+  .strip.top { top: 0; box-shadow: 0 20px 44px rgba(0, 0, 0, .35); } .strip.bottom { bottom: 0; box-shadow: 0 -20px 44px rgba(0, 0, 0, .35); }
+  .holes { position: absolute; left: -400px; right: -400px; top: 58px; height: 56px; background: repeating-linear-gradient(90deg, transparent 0 24px, color-mix(in srgb, var(--panel) 88%, var(--bg)) 24px 66px, transparent 66px 96px); -webkit-mask-image: linear-gradient(#000, #000); }
+  .grain { position: absolute; inset: -240px; opacity: .5; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .scratch { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(20, 16, 10, .4); }
+  .wide .leader { left: 420px; top: -300px; } .wide .sweep { left: 510px; top: 90px; }
+  .wide .line { top: 170px; } .wide .word { left: 160px; right: 160px; top: 300px; height: 340px; } .wide .word span { max-width: 1560px; }
+  .wide .stroke { left: 580px; top: 650px; } .wide .after { top: 740px; }
+  .wide .strip { height: 110px; } .wide .holes { top: 36px; height: 38px; }
+</style>
+<div class="sweep"></div>
+<svg class="leader" viewBox="0 0 1080 1920" fill="none" stroke="#2a2118" stroke-opacity=".3" stroke-width="4">
+  <circle cx="540" cy="840" r="450"/><circle cx="540" cy="840" r="412"/>
+  <path d="M540 270V1410M0 840H1080" stroke-opacity=".22" stroke-width="3"/>
+</svg>
+<div class="line" data-var-text="line"></div>
+<div class="word"><span id="__ID__-word"></span></div>
+<svg class="stroke" viewBox="0 0 760 80" fill="none" stroke="var(--accent)" stroke-linecap="round">
+  <path id="__ID__-s1" pathLength="100" stroke-width="22" d="M740 34C560 20 300 52 24 40"/>
+  <path id="__ID__-s2" pathLength="100" stroke-width="9" d="M700 56C500 46 330 68 120 62"/>
+</svg>
+<div class="after" data-var-text="after"></div>
+<div class="scratch"></div>
+<div class="grain"></div>
+<div class="strip top"><div class="holes"></div></div>
+<div class="strip bottom"><div class="holes"></div></div>
+<script>
+  const word = $(".word span"), width = TALL ? 900 : 1500;
+  const big = vars.word[0] || { text: "" };
+  word.textContent = big.text;
+  const size = parseFloat(getComputedStyle(word).fontSize);
+  fit($(".line"), { width: TALL ? 860 : 1500, text: vars.line });
+  fit($(".after"), { width: TALL ? 860 : 1500, text: vars.after });
+  if (widthOf(word, big.text) * 0.52 < width) fit(word, { width, text: big.text, min: 0.4 });
+  else { word.style.fontSize = size * 0.5 + "px"; word.style.lineHeight = "1.2"; fit(word, { width, lines: 2, text: big.text }); }
+  const clamp = (value, low) => Math.min(Math.max(low, Number(value) || low), LENGTH - 0.3);
+  const hit = clamp(big.at ?? 0.4, 0.15), then = clamp(vars.after_at, hit + 0.2);
+
+  // Words arrive in one frame each: nothing fades or slides in.
+  tl.fromTo(".line", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.08);
+  tl.fromTo(word, { opacity: 0 }, { opacity: 1, duration: 0.001 }, hit);
+  tl.fromTo(word, { scale: 1.14 }, { scale: 1, duration: 0.12, ease: "power2.out" }, hit);
+  for (const [i, path] of $$(".stroke path").entries()) {
+    tl.fromTo(path, { strokeDasharray: "100 200", strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.28, ease: "power2.inOut" }, hit + 0.18 + i * 0.12);
+    tl.fromTo(path, { opacity: 0 }, { opacity: 1, duration: 0.001 }, hit + 0.18 + i * 0.12);
+  }
+  tl.fromTo(".after", { opacity: 0 }, { opacity: 1, duration: 0.001 }, then);
+  tl.fromTo(".sweep", { rotation: 0 }, { rotation: 360 * Math.max(1, Math.round(LENGTH / 1.5)), duration: LENGTH, ease: "none" }, 0);
+  tl.fromTo(".holes", { x: 0 }, { x: 96 * Math.round(LENGTH * 2), duration: LENGTH, ease: "none" }, 0);
+  for (let n = 0; n / 12 < LENGTH; n++) {
+    tl.set(".grain", { x: (n * 97) % 220 - 110, y: (n * 61) % 220 - 110 }, n / 12);
+    tl.set(".scratch", { left: ((n * 389) % 1000) / 10 + "%", opacity: n % 4 ? 0 : 1 }, n / 12);
+  }
+</script>

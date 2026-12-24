@@ -1,0 +1,101 @@
+<!--sample
+{
+  "title": "شريط خبر فوق التصوير",
+  "about": "An independent news strap over the speaker's footage: a category tab, a bold headline whose key phrase gets an accent colour block, and an optional source or sub-line. Shifts above captions automatically when captions are mounted; use drop to nudge up or down around the chin.",
+  "style": "news",
+  "kind": "over",
+  "seconds": 4.5,
+  "still": 2.4,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "bg": "#13161b", "panel": "#f5f1e6", "ink": "#111318", "soft": "#646872", "accent": "#f4c828", "accent2": "#d9483b" },
+  "fields": [
+    { "id": "tab", "type": "text", "label": "التصنيف فوق الشريط", "default": "01 · تكنولوجيا" },
+    { "id": "headline", "type": "text", "label": "عنوان الخبر", "default": "أداة مجانية وفّرت نص وقت المونتاج" },
+    { "id": "mark", "type": "list", "label": "الكلمة المهمة اللي تاخد خلفية لون، وبعد @ إمتى", "max": 1, "default": "نص وقت المونتاج @0.8" },
+    { "id": "sub", "type": "text", "label": "سطر المصدر أو التوضيح تحت (فاضي = من غير)", "default": "ملخص مستقل · بدون إعلانات" },
+    { "id": "tag", "type": "text", "label": "شارة البرنامج فوق (فاضي = من غير)", "default": "ملخص اليوم" },
+    { "id": "drop", "type": "number", "label": "نزّل الشريط أو طلّعه (بكسل، سالب لفوق)", "default": 0 }
+  ],
+  "sounds": [ { "at": 0.05, "kind": "whoosh", "why": "شريط الخبر بيدخل" }, { "each": "mark", "kind": "pop", "why": "بلوك الكلمة المهمة" } ]
+}
+-->
+<style>
+  .stage { font-family: var(--body); }
+  .bug { position: absolute; display: flex; align-items: stretch; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .42)); }
+  .tall .bug { left: 120px; top: 296px; }
+  .wide .bug { left: 110px; top: 68px; }
+  .bug i { width: 12px; background: var(--accent); flex: none; }
+  .bug span { background: color-mix(in srgb, var(--bg) 92%, transparent); color: var(--on-bg); font: 800 40px/1.35 var(--display); padding: 8px 24px 12px; border: 2px solid rgba(255, 255, 255, .14); border-right: 0; white-space: nowrap; }
+  .strap { position: absolute; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, .54)); }
+  .tall .strap { left: 120px; right: 120px; bottom: 690px; }
+  .tall .strap.capped { bottom: 884px; }
+  .tall .strap.capped .box { padding: 16px 30px 18px 34px; }
+  .tall .strap.capped .head { font-size: 56px; line-height: 1.42; }
+  .tall .strap.capped .tab { font-size: 38px; padding: 4px 22px 8px 38px; }
+  .tall .strap.capped .sub { font-size: 36px; padding: 8px 24px 10px; }
+  .wide .strap { right: 120px; min-width: 760px; max-width: 1100px; bottom: 88px; }
+  .wide .strap.capped { bottom: 266px; }
+  .tabs { display: flex; align-items: stretch; margin-bottom: -2px; }
+  .tab { display: inline-flex; align-items: center; gap: 12px; background: var(--accent); color: var(--on-accent); font: 800 42px/1.3 var(--display); padding: 6px 26px 10px 44px; border-right: 10px solid var(--accent2); clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%); white-space: nowrap; }
+  .tab bdi { unicode-bidi: isolate; }
+  .box { position: relative; background: color-mix(in srgb, var(--bg) 95%, transparent); color: var(--on-bg); border-right: 16px solid var(--accent); border-top: 3px solid rgba(255, 255, 255, .14); padding: 24px 34px 28px 38px; overflow: hidden; }
+  .head { margin: 0; font: 900 66px/1.48 var(--display); color: var(--on-bg); text-align: right; text-wrap: balance; }
+  .wide .head { font-size: 62px; }
+  .kw { position: relative; display: inline; padding: 2px 18px 8px; margin: 0 2px; background: linear-gradient(var(--accent), var(--accent)) right 52% / 0% 94% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sub { display: flex; align-items: center; gap: 16px; background: var(--panel); color: var(--ink); border-right: 16px solid var(--accent2); padding: 10px 28px 14px; font: 600 40px/1.35 var(--body); white-space: nowrap; overflow: hidden; }
+  .sub i { width: 14px; height: 14px; background: var(--accent2); flex: none; }
+</style>
+<div class="bug" id="__ID__-bug"><i></i><span data-var-text="tag"></span></div>
+<div class="strap" id="__ID__-strap">
+  <div class="tabs"><div class="tab" id="__ID__-tab"><bdi data-var-text="tab"></bdi></div></div>
+  <div class="box" id="__ID__-box">
+    <p class="head" id="__ID__-head"></p>
+  </div>
+  <div class="sub" id="__ID__-sub"><i></i><span data-var-text="sub"></span></div>
+</div>
+<script>
+  const stage = root.querySelector(".stage");
+  stage.style.setProperty("--on-bg", accentText(vars.bg));
+  const CAPPED = !!root.ownerDocument.querySelector('[data-composition-id="captions"]');
+  const strap = $(".strap"), bug = $(".bug"), tab = $(".tab"), box = $(".box"), head = $(".head"), sub = $(".sub");
+  if (CAPPED) strap.classList.add("capped");
+  if (Number(vars.drop)) {
+    const base = TALL ? (CAPPED ? 884 : 690) : (CAPPED ? 266 : 88);
+    strap.style.bottom = (base - Number(vars.drop)) + "px";
+  }
+  if (!vars.tag.trim()) bug.style.display = "none";
+  if (!vars.tab.trim()) $(".tabs").style.display = "none";
+  if (!vars.sub.trim()) sub.style.display = "none";
+  else fit($(".sub span"), { width: TALL ? 710 : 960, lines: 1, min: 0.72, text: vars.sub });
+
+  const wanted = vars.mark[0] ? vars.mark[0].text.trim() : "";
+  const hit = wanted ? vars.headline.indexOf(wanted) : -1;
+  let kw = null;
+  if (hit < 0) {
+    head.textContent = vars.headline;
+  } else {
+    head.append(vars.headline.slice(0, hit));
+    kw = make("span", "kw", head, wanted);
+    head.append(vars.headline.slice(hit + wanted.length));
+  }
+  fit(head, { width: TALL ? 730 : 980, lines: 2, min: 0.64, text: vars.headline });
+
+  const out = Math.max(0.6, LENGTH - 0.28);
+  if (vars.tag.trim()) {
+    tl.fromTo(bug, { opacity: 0, x: -44 }, { opacity: 1, x: 0, duration: 0.26, ease: "power3.out" }, 0.04);
+    tl.fromTo(bug, { opacity: 1, x: 0 }, { opacity: 0, x: -32, duration: 0.22, ease: "power2.in", immediateRender: false }, out);
+  }
+  tl.fromTo(box, { clipPath: "inset(0% 0% 0% 100%)", opacity: 0 }, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+  if (vars.tab.trim()) {
+    tl.fromTo(tab, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.14);
+  }
+  tl.fromTo(head, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 0.18);
+  if (vars.sub.trim()) {
+    tl.fromTo(sub, { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.3);
+  }
+  if (kw) {
+    const swipeAt = Math.min(Math.max(0.42, vars.mark[0]?.at ?? 0.8), Math.max(0.46, out - 0.45));
+    tl.fromTo(kw, { backgroundSize: "0% 94%", color: accentText(vars.bg) }, { backgroundSize: "100% 94%", color: accentText(vars.accent), duration: 0.26, ease: "power3.out" }, swipeAt);
+  }
+  tl.fromTo(strap, { opacity: 1, y: 0 }, { opacity: 0, y: 36, duration: 0.24, ease: "power2.in", immediateRender: false }, out);
+</script>

@@ -1,0 +1,79 @@
+<!--sample
+{
+  "title": "كلمة هادية على الفيديو",
+  "about": "One to three calm words at a time, resolving from blur on the chest; they replace captions for this stretch. Items in the order they are said, each with @words. «كلمة = مهم» selects it like text on a phone, «كلمة = شطب» selects it then crosses it out.",
+  "style": "clean-os",
+  "kind": "over",
+  "seconds": 5,
+  "still": 3.6,
+  "fonts": { "display": "alexandria", "body": "alexandria" },
+  "colors": { "ink": "#ffffff", "accent": "#3d6bff" },
+  "fields": [
+    { "id": "words", "type": "list", "label": "الكلمات، بينهم |", "max": 12, "default": "مش محتاج @0.15 | وقت أكتر = شطب @1.1 | محتاج @2.2 | تركيز = مهم @2.8" }
+  ],
+  "sounds": [ { "each": "words", "kind": "pop", "why": "كلمة بتظهر" } ]
+}
+-->
+<style>
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 1240px; background: linear-gradient(transparent, rgba(6, 9, 20, .62) 46%, rgba(6, 9, 20, .5)); }
+  .card { position: absolute; left: 120px; right: 120px; top: 880px; height: 340px; display: flex; align-items: center; justify-content: center; }
+  .word { position: relative; display: inline-block; padding: 0 30px; text-align: center; color: var(--ink); font-size: 138px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+  .word span { position: relative; display: block; text-shadow: 0 6px 36px rgba(0, 0, 0, .45); }
+  .word.key { font-size: 196px; font-weight: 900; padding: 0 38px; }
+  .select { position: absolute; left: 0; right: 0; top: 14%; bottom: 4%; background: var(--accent); transform-origin: 100% 50%; border-radius: 8px; }
+  .handle { position: absolute; top: 14%; bottom: 4%; width: 8px; margin-left: -4px; background: var(--accent); filter: brightness(1.35); }
+  .handle::after { content: ""; position: absolute; left: -16px; width: 40px; height: 40px; border-radius: 50%; background: inherit; }
+  .handle.start { right: -4px; } .handle.start::after { top: -34px; }
+  .handle.end { left: 0; } .handle.end::after { bottom: -34px; }
+  .strike { position: absolute; left: 24px; right: 24px; top: 54%; height: 14px; border-radius: 7px; background: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); transform-origin: 100% 50%; }
+  .wide .shade { height: 520px; }
+  .wide .card { left: 260px; right: 260px; top: 750px; height: 290px; }
+  .wide .word { font-size: 116px; } .wide .word.key { font-size: 156px; }
+</style>
+<div class="shade"></div>
+<div class="cards"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const items = vars.words, host = $(".cards");
+  const lastAt = Math.min(LENGTH * 0.72, Math.max(0.25, LENGTH - 1.4));
+  const times = items.map((item, i) => when(item, i, items, { from: 0.15, to: lastAt }));
+  tl.fromTo(".shade", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+  items.forEach((item, i) => {
+    const flag = item.value || "", key = flag.includes("مهم"), cross = flag.includes("شطب");
+    const card = make("div", "card", host);
+    card.id = "__ID__-card-" + i;
+    const word = make("div", "word" + (key ? " key" : ""), card);
+    const select = key || cross ? make("i", "select", word) : null;
+    const text = make("span", "", word);
+    text.innerHTML = bidi(item.text);
+    fit(word, { width: TALL ? 760 : 1200, min: 0.45, text: item.text });
+    const at = times[i], next = times[i + 1] ?? LENGTH;
+    const span = Math.max(0.35, next - at);
+    const enter = Math.min(0.24, span * 0.35), exit = Math.min(0.12, span * 0.25);
+    tl.set(card, { opacity: 0 }, 0);
+    tl.fromTo(card, { opacity: 0, scale: 0.84, filter: "blur(26px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: enter, ease: "power3.out", immediateRender: false }, at);
+    tl.fromTo(card, { scale: 1 }, { scale: 1.045, duration: Math.max(0.08, span - enter - exit), ease: "none", immediateRender: false }, at + enter);
+    tl.fromTo(card, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(18px)", duration: exit, ease: "power1.in", immediateRender: false }, next - exit);
+    if (select) {
+      const sweep = Math.min(at + 0.3, Math.max(at + 0.1, next - 0.6));
+      const start = make("i", "handle start", word), end = make("i", "handle end", word);
+      if (cross) { select.style.background = "#e5394f"; start.style.background = end.style.background = "#e5394f"; }
+      const spanW = widthOf(word, item.text) + (key ? 76 : 60);
+      tl.fromTo(select, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.inOut" }, sweep);
+      if (!cross) tl.fromTo(text, { color: vars.ink }, { color: accentText(vars.accent), duration: 0.2, immediateRender: false }, sweep + 0.06);
+      tl.set([start, end], { opacity: 0 }, 0);
+      tl.set([start, end], { opacity: 1 }, sweep);
+      tl.fromTo(end, { x: spanW }, { x: 0, duration: 0.28, ease: "power2.inOut", immediateRender: false }, sweep);
+      if (cross) {
+        const line = make("i", "strike", word);
+        const cut = Math.min(next - exit - 0.18, sweep + 0.34);
+        if (cut > sweep + 0.12) {
+          tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.18, ease: "power2.out" }, cut);
+          tl.fromTo([select, start, end], { opacity: 1 }, { opacity: 0, duration: 0.14, immediateRender: false }, cut);
+          tl.fromTo(text, { opacity: 1 }, { opacity: 0.55, duration: 0.14, immediateRender: false }, cut);
+        }
+      }
+    }
+  });
+  tl.fromTo(".shade", { opacity: 1 }, { opacity: 0, duration: 0.16, immediateRender: false }, LENGTH - 0.16);
+</script>

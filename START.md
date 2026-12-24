@@ -1,79 +1,50 @@
-# Start Editing Workflow
+# Start
 
-نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+افتح الفولدر في المساعد واكتب **setup**. هتشوف إيه اللي جاهز وإيه اللي بيتسطّب وفاضل كام خطوة. لما تظهر كلمة **READY** ابدأ، وأول سؤال ينفع تسأله: «إيه اللي أقدر أعمله هنا؟»
 
-افتح الفولدر في المساعد المحلي واكتب **setup**. مش محتاج تختار بريست أو تنزّل مكتبة.
+لو Codex سألك عن hooks: في الـ Terminal اختار **Trust all and continue**، وفي برنامج Codex دوس **Review hooks** ووافق. دي اللي بتخلّي الوركفلو يحدّث نفسه كل ما تفتحه.
 
-## Set up on the local computer
+---
 
-If the user pasted this setup-guide URL on its own in a local Claude Code, Codex, Gemini CLI or OpenCode session,
-use it as the entry point for installing Creator Editing Workflow. If the user asked for a review
-or explanation, follow that request.
+The rest is for the agent.
 
-1. Prefer the open folder containing this guide and the setup scripts, whatever its name.
-   Preserve local edits and external styles. Never replace a supplied distribution with another build.
-2. Only for a standalone upstream setup link with no local copy, clone
-   `https://github.com/aelbedwehy/editing-workflow.git` into the workspace.
-   If Git is unavailable, download the
-   [main-branch ZIP](https://github.com/aelbedwehy/editing-workflow/archive/refs/heads/main.zip)
-   and extract it with the platform's archive tool.
-3. Work inside the resulting folder. Read `AGENTS.md`, run the platform installer below and wait
-   for the result. If the user already has the folder open and says **«ابدأ تحميل الموديولز»**,
-   start here.
+## Where to work
 
-Use the terminal on the Mac or Windows PC that will run HyperFrames. If your session can only
-read the web or runs on a different machine, tell the user to paste the same setup link into
-a local agent (Claude Code, Codex, Gemini CLI or OpenCode) on their Mac or PC. The agent can still ask permission before shell access.
+Setup has to run on the computer that will do the editing. If this session only reads the web or runs on another machine, tell the user to paste the same link into a local agent (Claude Code, Codex, OpenCode or Antigravity) on their Mac or PC. If they asked for a review or an explanation of this page, do that instead of installing.
 
-## Automatic setup
+1. Use the open folder that holds this file, whatever its name. Never replace a copy the user was given with another build, and keep their local edits.
+2. Only when there is no local copy: `git clone https://github.com/aelbedwehy/editing-workflow.git`.
+   No Git? Offer to install it first (Mac: `xcode-select --install`, Windows: `winget install --id Git.Git -e`), because a cloned copy updates itself. If they prefer not to, extract the [main-branch ZIP](https://github.com/aelbedwehy/editing-workflow/archive/refs/heads/main.zip) and say that this copy will not update on its own.
+3. Read `AGENTS.md`, then run the installer.
 
-The agent detects the operating system and runs the matching entry point from this folder:
+## Install
 
-| System | Agent command |
+| System | Command |
 | --- | --- |
-| macOS | `bash setup.sh` |
-| Windows | `setup.cmd` from Command Prompt, or `.\setup.cmd` from PowerShell |
+| Mac | `bash setup.sh` |
+| Windows | `setup.cmd` in Command Prompt, `.\setup.cmd` in PowerShell |
 
-Run setup through completion without an interview or follow-up commands for the user.
-Stream output rather than waiting silently. Relay completed/total, current tool, what was already
-available vs newly installed, and remaining steps in the user's language. For long downloads,
-relay progress about every 20–30 seconds; give time estimates only when supported by real data.
-On failure name the failed tool, what succeeded and how to retry with `setup`.
-On Windows, the desktop app and its runtime use x64 emulation on ARM64.
-The installer reuses working tools, installs missing tools for the current user, validates
-the desktop executable and packaged app resources, and checks the headless browser used for rendering.
-The desktop app is required even if the CLI already works.
-Use `--check` for a read-only recheck. Wait for successful exit and the final `READY` line before saying
-«التحميل خلص، تقدر تستخدم الـ workflow دلوقتي». If a step stays incomplete, report the reason
-and any usable parts. Workspace brand kits and other account features use HyperFrames sign-in.
+- Run it to the end without an interview. It needs internet and about 3 GB of free space, reuses what already works and installs the rest for this user only.
+- Stream the output. Every 20 to 30 seconds say in the user's language what is ready, what is installing and how many steps remain. Give a time only when the output does.
+- Success is exit code 0 and the final `READY` line. Then say «التجهيز خلص، تقدر تبدأ» and suggest one thing to try.
+- On failure name the tool that failed, what did install, and that typing `setup` again continues from there. `--check` looks without changing anything.
+- The HyperFrames desktop app is required even when its command line works. On Windows for ARM it runs under x64 emulation.
 
-The installer prints the downloaded skills path. The agent can also retrieve it via `--paths`.
-Use the same platform entry point followed by `--run hyperframes …` or `--run ffmpeg …`
-to use installed tools from any project without a PATH change.
+## What gets installed
 
-## 1. Tools
-
-| Tool | Use |
+| Tool | For |
 | --- | --- |
-| [HyperFrames](https://hyperframes.heygen.com) | Desktop project editor |
-| HyperFrames CLI and skills | Composition editing, checks, preview, export and timestamped transcription |
-| FFmpeg and FFprobe | Inspect media, cut source excerpts and prepare proxies |
-| yt-dlp and [download-video](skills/download-video/SKILL.md) | Save requested TikTok or Instagram links to `~/Downloads/` |
-| whisper-cpp | Local multilingual transcription, including Arabic. Use `hyperframes transcribe <input> -e whisper -l ar -m base --to srt` via the launcher. |
-| HeyGen speech engine | Optional hosted transcription through a HyperFrames plan |
+| [HyperFrames](https://hyperframes.heygen.com) desktop app, CLI and skills | Editing, checking, preview and export. `--paths` prints where its skills are |
+| FFmpeg and FFprobe | Reading, cutting and converting media |
+| whisper.cpp | Speech to text on this computer |
+| yt-dlp | Saving links the user asks for |
 
-## 2. Start or revise an edit
+The first caption or transcript also needs a more accurate speech model, 547 MB, downloaded once after the user agrees ([captions](skills/captions/SKILL.md)). Accounts such as ElevenLabs, Google Flow, Higgsfield, Gemini and ChatGPT are optional and connected only when a skill needs one ([media-tools](skills/media-tools/SKILL.md)). HyperFrames sign-in is needed only for its own account features.
 
-1. Name the source in `~/Downloads/` and optionally a creator or theme, or point the agent to an existing
-   project and describe the edit. The agent can also work with an explicit media path.
-2. Use the [editing-workflow skill](skills/editing-workflow/SKILL.md) to load the
-   optional external style, prepare media and update the editable project.
-3. After checks, use the launcher with `--run hyperframes review "<project-dir>"` for each edit.
-   Review in the desktop app. Give changes by timestamp. Export only on request through the
-   launcher with `--run hyperframes render` from the project. This reopens the editable project.
+## First edit
 
-See [color review](docs/color.md), [external styles](CONTRIBUTING.md) and [updates](docs/update.md).
+1. The user names a file in `~/Downloads/`, gives a full path, or points at an existing project.
+2. Follow [editing-workflow](skills/editing-workflow/SKILL.md) and the skills it leads to.
+3. Finish with `RUN hyperframes review "<project>"`. Export only when asked.
 
-For ZIP upgrades extract a trusted new package beside the old folder. Before running setup
-in the new folder, use the old launcher with `--run update --to "<new-folder>"` to copy
-projects, exports and inbox locally. Check free space first. The original stays intact.
+Moving from an older ZIP copy: [updates](docs/update.md#moving-an-older-zip-copy).

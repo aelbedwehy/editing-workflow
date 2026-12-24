@@ -1,7 +1,7 @@
 {
   "name": "creator-editing-workflow",
-  "version": "1.1.0",
-  "description": "Automatic multi-creator video editing workflow for HyperFrames with creator modules, themes and editable previews.",
+  "version": "1.3.0",
+  "description": "Arabic-first video editing workflow for HyperFrames: clean cuts, captions, explain boards, visual styles, scripts, sound and AI media, with a guide for beginners.",
   "author": {
     "name": "Abdullah Elbedwehy"
   },
@@ -9,7 +9,9 @@
   "keywords": [
     "video-editing",
     "hyperframes",
-    "creator-modules",
-    "captions"
+    "arabic",
+    "captions",
+    "shorts",
+    "beginners"
   ]
 }

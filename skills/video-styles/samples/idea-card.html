@@ -1,0 +1,33 @@
+<!--sample
+{
+  "title": "كارت فكرة تحت الوش",
+  "about": "One idea in 2 to 6 words, when a new point starts. Vertical: under the chin. Wide: beside the face.",
+  "style": "talking-head",
+  "kind": "over",
+  "seconds": 4,
+  "still": 1.4,
+  "fonts": { "display": "readex", "body": "readex" },
+  "colors": { "panel": "#f7f3ea", "ink": "#14171c", "soft": "#5b636e", "accent": "#62d8cf" },
+  "fields": [
+    { "id": "kicker", "type": "text", "label": "السطر الصغير", "default": "أول حاجة" },
+    { "id": "text", "type": "text", "label": "الفكرة", "default": "اسأل العميل الأول" },
+    { "id": "side", "type": "choice", "label": "الجنب في الفيديو العرضي", "options": ["right", "left"], "default": "right" }
+  ],
+  "sounds": [ { "at": 0.12, "kind": "pop", "why": "كارت الفكرة بينزل" } ]
+}
+-->
+<style>
+  .card { position: absolute; padding: 24px 46px 32px; border-radius: 30px; border-right: 16px solid var(--accent); background: var(--panel); color: var(--ink); box-shadow: 0 26px 54px rgba(0, 0, 0, .42); }
+  .tall .card { left: 140px; right: 140px; bottom: 936px; }
+  .wide .card { top: 120px; width: 620px; }
+  .card span { display: block; font-size: 34px; font-weight: 500; color: var(--soft); }
+  .card b { display: block; font: 700 62px/1.4 var(--display); text-wrap: balance; }
+</style>
+<div class="card" id="__ID__-card"><span data-var-text="kicker"></span><b id="__ID__-text" data-var-text="text"></b></div>
+<script>
+  if (!TALL) $(".card").style[vars.side] = "110px";
+  if (!vars.kicker) $(".card span").style.display = "none";
+  fit($(".card b"), { width: TALL ? 690 : 520, lines: 2, text: vars.text });
+  tl.fromTo(".card", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0);
+  tl.fromTo(".card", { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.2, ease: "power2.in", immediateRender: false }, LENGTH - 0.2);
+</script>

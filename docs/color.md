@@ -16,7 +16,7 @@ muscle tones visibly warm and saturated (boost reds/yellows more than global sat
 local contrast) while walls, black clothing and LEDs stay controlled. Check arms and faces
 specifically before approval.
 
-Use the platform launcher (`bash setup.sh` or `setup.cmd`) from the workflow root.
+`RUN` is the launcher defined in [AGENTS.md](../AGENTS.md).
 Keep the recipe and review folders inside the editable project. Never overwrite footage.
 
 1. Ask «تحب الألوان تبقى عاملة إزاي؟ ممكن توصفها، تبعت ريفرنس، أو تسمّي بريست عندك»
@@ -39,7 +39,7 @@ Keep the recipe and review folders inside the editable project. Never overwrite 
 }
 ```
 
-3. Run `bash setup.sh --run color preview <recipe.json> <new-review-dir>`. Each source is
+3. Run `RUN color preview <recipe.json> <new-review-dir>`. Each source is
    analyzed independently. Optional source keys: `lut`, `cuts` (replace detection with sorted
    internal seconds, no endpoints), `overrides` (one-based scene number → look adjustments).
    Check detected boundaries against the footage, especially fades, flashes and short shots.
@@ -50,14 +50,14 @@ Keep the recipe and review folders inside the editable project. Never overwrite 
    any. Ask for explicit approval of the entire reviewed version and STOP. Never treat a request
    to grade, a generated ID, or partial approval as consent. Revise any disputed shots, regenerate
    and show the new review before asking again.
-5. Only after approval run `bash setup.sh --run color apply <review-dir> --approved <review-id>`.
+5. Only after approval run `RUN color apply <review-dir> --approved <review-id>`.
    The ID binds the review, comparisons, LUTs and source bytes, not the user's identity. Keep
    original timing; check audio sync and cuts, record paths and approval in `EDITING.md` and use
    the derived `clip-N-graded.mp4` assets in the edit. This does not authorize an export.
 
 ## Save a look
 
-On explicit request run `bash setup.sh --run color save <recipe.json> <lowercase-slug>`.
+On explicit request run `RUN color save <recipe.json> <lowercase-slug>`.
 For save-only requests omit `sources`. Save the creative direction, not scene corrections,
 technical LUTs, media or paths. Use a new slug for revisions. List existing JSON names under
 `--paths` → `presets` → `colors/`; an empty library is expected. Reuse always requires a fresh review.

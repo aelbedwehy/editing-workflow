@@ -1,0 +1,228 @@
+<!--sample
+{
+  "title": "كارت السعر والطلب",
+  "about": "Full-screen commercial end card: compact product shot, old price struck through with an animated line, bold new price, and how-to-order callout. Leave old empty when there is no discount. All prices and ordering instructions must come from the user. Keep captions off while it plays.",
+  "style": "product-page",
+  "kind": "full",
+  "seconds": 4.2,
+  "still": 3.2,
+  "fonts": { "display": "alexandria", "body": "alexandria", "extra": ["amiri"] },
+  "colors": { "bg": "#121216", "panel": "#1d1e24", "ink": "#fcfbf8", "soft": "#a4a7b3", "accent": "#d95b3c", "accent2": "#e9b97a" },
+  "fields": [
+    { "id": "picture", "type": "picture", "label": "صورة المنتج (فاضي: زجاجة ستوديو جاهزة)", "default": "" },
+    { "id": "badge", "type": "text", "label": "كلمة فوق الكارت (ممكن تفضى)", "default": "متاح للطلب دلوقتي" },
+    { "id": "title", "type": "text", "label": "اسم المنتج", "default": "عبوة 100 مل" },
+    { "id": "old", "type": "text", "label": "السعر القديم قبل الخصم (فاضي لو مفيش خصم)", "default": "850 جنيه" },
+    { "id": "price", "type": "text", "label": "السعر الحالي (من المستخدم)", "default": "650 جنيه" },
+    { "id": "cta", "type": "text", "label": "إزاي يطلب", "default": "اطلب من اللينك في البايو" },
+    { "id": "detail", "type": "text", "label": "سطر صغير تحت الزرار (ممكن يفضى)", "default": "أو ابعتلنا رسالة" },
+    { "id": "tone", "type": "choice", "label": "لون الكارت", "options": ["dark", "light"], "default": "dark" }
+  ],
+  "sounds": [
+    { "at": 0.1, "kind": "whoosh", "why": "دخول كارت العرض" },
+    { "at": 0.95, "kind": "pop", "why": "شطب السعر القديم ونزول الجديد", "weight": 2 },
+    { "at": 1.45, "kind": "click", "why": "زرار الطلب" }
+  ]
+}
+-->
+<style>
+  .stage { font-family: var(--display); }
+  .bg, .glow, .grain, .cam { position: absolute; inset: 0; }
+  .grain { opacity: .2; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .top-badge { position: absolute; left: 120px; right: 120px; top: 292px; display: flex; justify-content: center; }
+  .top-badge span { display: inline-block; padding: 10px 30px; border-radius: 99px; font-size: 40px; font-weight: 700; line-height: 1.3; white-space: nowrap; border: 2px solid transparent; }
+
+  .showcase { position: absolute; left: 260px; right: 260px; top: 368px; height: 304px; display: grid; place-items: center; }
+  .pedestal { position: absolute; width: 320px; height: 320px; border-radius: 50%; }
+  .product { position: relative; width: 236px; height: 286px; display: grid; place-items: center; }
+  .product svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 22px 34px rgba(0, 0, 0, .35)); }
+  .product img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 20px; filter: drop-shadow(0 22px 34px rgba(0, 0, 0, .34)); }
+
+  .offer { position: absolute; left: 100px; right: 100px; top: 706px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .prod-name { margin: 0 0 12px; font-family: "Amiri"; font-size: 62px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+  .old-wrap { position: relative; display: inline-block; padding: 0 16px; margin-bottom: 4px; }
+  .old-price { display: block; font-size: 56px; font-weight: 700; line-height: 1.35; opacity: .66; white-space: nowrap; }
+  .strike { position: absolute; left: 0; right: 0; top: 47%; height: 9px; border-radius: 5px; transform-origin: 100% 50%; }
+  .new-price { margin: 0; font-size: 126px; font-weight: 900; line-height: 1.18; white-space: nowrap; }
+
+  .cta-zone { position: absolute; left: 110px; right: 110px; top: 1068px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .cta { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 22px; min-width: 640px; max-width: 860px; height: 116px; padding: 0 46px; box-sizing: border-box; border-radius: 58px; box-shadow: 0 22px 46px rgba(0, 0, 0, .28); }
+  .cta b { font-size: 46px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+  .cta svg { flex: none; width: 38px; height: 38px; }
+  .cta .sheen { position: absolute; top: 0; bottom: 0; width: 160px; left: -200px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .36), transparent); transform: skewX(-22deg); }
+  .detail { margin: 0; font-size: 40px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
+
+  .wide .showcase { left: 130px; right: auto; width: 680px; top: 130px; height: 820px; }
+  .wide .pedestal { width: 560px; height: 560px; }
+  .wide .product { width: 460px; height: 640px; }
+  .wide .top-badge { left: 900px; right: 120px; top: 150px; justify-content: flex-start; }
+  .wide .offer { left: 900px; right: 120px; top: 266px; align-items: flex-start; text-align: right; }
+  .wide .new-price { font-size: 138px; }
+  .wide .cta-zone { left: 900px; right: 120px; top: 700px; align-items: flex-start; }
+  .wide .cta { min-width: 580px; }
+</style>
+<div class="bg"></div>
+<div class="glow"></div>
+<div class="cam" data-layout-allow-overflow>
+  <div class="top-badge"><span></span></div>
+  <div class="showcase">
+    <div class="pedestal" data-layout-ignore></div>
+    <div class="product"></div>
+  </div>
+  <div class="offer">
+    <h2 class="prod-name"></h2>
+    <div class="old-wrap"><span class="old-price"></span><i class="strike" data-layout-ignore></i></div>
+    <div class="new-price"></div>
+  </div>
+  <div class="cta-zone">
+    <div class="cta"><i class="sheen" data-layout-ignore></i><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+    <p class="detail"></p>
+  </div>
+</div>
+<div class="grain"></div>
+<script>
+  const bidi = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[A-Za-z0-9][A-Za-z0-9%.,:/+-]*/g, m => "<bdi>" + m + "</bdi>");
+  const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const pick = (on, list, need) => list.find(c => ratio(c, on) >= need) || accentText(on);
+
+  const isLight = vars.tone === "light";
+  const base = isLight ? "#f8f7f3" : vars.bg;
+  const darkBase = lum(base) < 0.35;
+  const textCol = pick(base, darkBase ? [vars.ink, "#ffffff"] : ["#121215", vars.bg], 4.5);
+  const softCol = "color-mix(in srgb, " + textCol + " 66%, " + base + ")";
+  const priceCol = darkBase
+    ? pick(base, [vars.ink, vars.accent2, "#ffffff"], 4.5)
+    : pick(base, [vars.ink, "#121215"], 4.5);
+  const ctaBg = ratio(vars.accent, base) >= 2.4 ? vars.accent : textCol;
+  const ctaInk = accentText(ctaBg);
+
+  $(".bg").style.background = darkBase
+    ? "radial-gradient(88% 60% at 50% 34%, color-mix(in srgb, " + base + " 82%, " + vars.accent + "), " + base + " 58%, color-mix(in srgb, " + base + " 82%, #000000) 100%)"
+    : "linear-gradient(180deg, #fbfaf7 0%, #f5f3ee 62%, #eae6de 100%)";
+  $(".glow").style.background = "radial-gradient(640px 540px at 50% 34%, color-mix(in srgb, " + vars.accent2 + " " + (darkBase ? "16%" : "22%") + ", transparent), transparent 72%)";
+  $(".pedestal").style.background = "radial-gradient(circle, color-mix(in srgb, " + vars.accent2 + " " + (darkBase ? "20%" : "24%") + ", transparent), transparent 68%)";
+
+  const BOTTLE = `<svg viewBox="0 0 360 460" aria-hidden="true">
+    <defs>
+      <linearGradient id="__ID__-cap" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1d1e24"/><stop offset="28%" stop-color="#484b57"/><stop offset="56%" stop-color="#1c1d23"/><stop offset="86%" stop-color="#353844"/><stop offset="100%" stop-color="#14151a"/>
+      </linearGradient>
+      <linearGradient id="__ID__-neck" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" style="stop-color: color-mix(in srgb, var(--accent2) 60%, #443320)"/>
+        <stop offset="36%" style="stop-color: color-mix(in srgb, var(--accent2) 85%, #ffffff)"/>
+        <stop offset="70%" style="stop-color: var(--accent2)"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent2) 55%, #302418)"/>
+      </linearGradient>
+      <linearGradient id="__ID__-glass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="45%" style="stop-color: color-mix(in srgb, var(--accent2) 22%, #ffffff)" stop-opacity=".92"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent) 20%, #e9e4dc)" stop-opacity=".95"/>
+      </linearGradient>
+      <linearGradient id="__ID__-liq" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" style="stop-color: color-mix(in srgb, var(--accent2) 66%, var(--accent))"/>
+        <stop offset="55%" style="stop-color: var(--accent)"/>
+        <stop offset="100%" style="stop-color: color-mix(in srgb, var(--accent) 72%, #1d1210)"/>
+      </linearGradient>
+      <linearGradient id="__ID__-sheen" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="45%" stop-color="#ffffff" stop-opacity=".68"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="134" y="24" width="92" height="84" rx="14" fill="url(#__ID__-cap)"/>
+    <rect x="142" y="28" width="16" height="76" rx="6" fill="#ffffff" opacity=".16"/>
+    <rect x="146" y="108" width="68" height="22" rx="4" fill="url(#__ID__-neck)"/>
+    <path d="M112 132h136c20 0 36 16 36 36v228c0 22-18 40-40 40H116c-22 0-40-18-40-40V168c0-20 16-36 36-36z" fill="url(#__ID__-glass)" stroke="rgba(255,255,255,.92)" stroke-width="3"/>
+    <path d="M90 176c0-10 8-18 18-18h144c10 0 18 8 18 18v210c0 14-11 25-25 25H115c-14 0-25-11-25-25V176z" fill="url(#__ID__-liq)" opacity=".92"/>
+    <path d="M90 176c0-10 8-18 18-18h144c10 0 18 8 18 18v12c-36 8-76 11-116 7-26-3-47-6-64-5v-14z" fill="#ffffff" opacity=".24"/>
+    <rect x="92" y="148" width="22" height="264" rx="11" fill="url(#__ID__-sheen)"/>
+    <rect x="250" y="154" width="12" height="252" rx="6" fill="#ffffff" opacity=".32"/>
+    <path d="M90 388h180v10c0 15-12 27-27 27H117c-15 0-27-12-27-27v-10z" fill="#ffffff" opacity=".38"/>
+    <rect x="116" y="206" width="128" height="154" rx="6" fill="#fcfaf5" stroke="rgba(18,18,22,.08)" stroke-width="1.5"/>
+    <rect x="124" y="214" width="112" height="138" rx="3" fill="none" stroke="rgba(18,18,22,.16)" stroke-width="1"/>
+    <circle cx="180" cy="256" r="18" fill="none" style="stroke: var(--accent)" stroke-width="2.4"/>
+    <path d="M180 242l9 14-9 14-9-14z" style="fill: var(--accent)" opacity=".85"/>
+    <rect x="144" y="292" width="72" height="6" rx="3" fill="#1a1b20" opacity=".82"/>
+    <rect x="154" y="308" width="52" height="4" rx="2" fill="#1a1b20" opacity=".36"/>
+    <rect x="162" y="328" width="36" height="3" rx="1.5" style="fill: var(--accent)" opacity=".75"/>
+  </svg>`;
+
+  const productEl = $(".product");
+  if (vars.picture) {
+    const img = make("img", "", productEl);
+    img.src = vars.picture;
+    img.alt = "";
+  } else {
+    productEl.innerHTML = BOTTLE;
+  }
+
+  const badgeWrap = $(".top-badge"), badgeSpan = $(".top-badge span");
+  if (vars.badge && vars.badge.trim()) {
+    badgeSpan.innerHTML = bidi(vars.badge);
+    badgeSpan.style.color = darkBase ? vars.accent2 : textCol;
+    badgeSpan.style.background = "color-mix(in srgb, " + (darkBase ? vars.accent2 : vars.accent) + " 14%, transparent)";
+    badgeSpan.style.borderColor = "color-mix(in srgb, " + (darkBase ? vars.accent2 : vars.accent) + " 34%, transparent)";
+    fit(badgeSpan, { width: TALL ? 720 : 760, min: 0.72, text: vars.badge });
+  } else {
+    badgeWrap.style.display = "none";
+  }
+
+  const prodName = $(".prod-name");
+  if (vars.title && vars.title.trim()) {
+    prodName.innerHTML = bidi(vars.title);
+    prodName.style.color = darkBase ? vars.accent2 : vars.accent;
+    if (ratio(darkBase ? vars.accent2 : vars.accent, base) < 3.2) prodName.style.color = textCol;
+    fit(prodName, { width: TALL ? 820 : 840, min: 0.6, text: vars.title });
+  } else {
+    prodName.style.display = "none";
+  }
+
+  const oldWrap = $(".old-wrap"), oldEl = $(".old-price"), strikeEl = $(".strike");
+  const hasOld = Boolean(vars.old && vars.old.trim());
+  if (hasOld) {
+    oldEl.innerHTML = bidi(vars.old);
+    oldEl.style.color = softCol;
+    strikeEl.style.background = vars.accent;
+    fit(oldEl, { width: TALL ? 660 : 720, min: 0.65, text: vars.old });
+  } else {
+    oldWrap.style.display = "none";
+  }
+
+  const newEl = $(".new-price");
+  newEl.innerHTML = bidi(vars.price);
+  newEl.style.color = priceCol;
+  fit(newEl, { width: TALL ? 840 : 840, min: 0.55, text: vars.price });
+
+  const ctaBox = $(".cta"), ctaText = $(".cta b"), detailEl = $(".detail");
+  ctaBox.style.background = ctaBg;
+  ctaBox.style.color = ctaInk;
+  ctaText.innerHTML = bidi(vars.cta);
+  fit(ctaText, { width: TALL ? 680 : 700, min: 0.62, text: vars.cta });
+  if (vars.detail && vars.detail.trim()) {
+    detailEl.innerHTML = bidi(vars.detail);
+    detailEl.style.color = softCol;
+    fit(detailEl, { width: TALL ? 760 : 760, min: 0.7, text: vars.detail });
+  } else {
+    detailEl.style.display = "none";
+  }
+
+  // Motion: product lands, old price gets struck, new price pops, CTA arrives with sheen sweep.
+  tl.fromTo(productEl, { opacity: 0, y: 80, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.64, ease: "expo.out" }, 0.06);
+  tl.fromTo(productEl, { scale: 1 }, { scale: 1.05, duration: Math.max(0.4, LENGTH - 0.7), ease: "none", immediateRender: false }, 0.7);
+  if (vars.badge && vars.badge.trim()) tl.fromTo(badgeWrap, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.14);
+  if (vars.title && vars.title.trim()) tl.fromTo(prodName, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.28);
+
+  if (hasOld) {
+    tl.fromTo(oldWrap, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 0.32);
+    tl.set(strikeEl, { rotation: -5, scaleX: 0 }, 0);
+    tl.fromTo(strikeEl, { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: "power3.out", immediateRender: false }, 0.62);
+  }
+  const priceAt = hasOld ? 0.78 : 0.44;
+  tl.fromTo(newEl, { opacity: 0, scale: 0.84, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, priceAt);
+  const ctaAt = priceAt + 0.26;
+  tl.fromTo(ctaBox, { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "expo.out" }, ctaAt);
+  tl.fromTo(".cta .sheen", { x: 0 }, { x: 1120, duration: 0.7, ease: "power2.inOut" }, ctaAt + 0.42);
+  if (vars.detail && vars.detail.trim()) tl.fromTo(detailEl, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, ctaAt + 0.14);
+</script>

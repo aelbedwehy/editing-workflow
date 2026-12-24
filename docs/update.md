@@ -1,30 +1,33 @@
-# Updating Creator Editing Workflow
+# Updates
 
-نسخة الموقع بتفحص التحديثات مع كل تشغيل. لو فيه إصدار جديد هيتطبّق تلقائيًا قبل الشغل، من غير تغيير المشاريع أو الخامات. لو النت فاصل أو عدّلت ملف تشغيل مطلوب تغييره، هتفضل على نسختك. ما تشاركش ملف التحميل أو ملف التفعيل الخاص. للنسخ القديمة استخدم النقل اليدوي مرة واحدة.
+الوركفلو بيحدّث نفسه كل ما تفتحه في المساعد. مشاريعك والفيديوهات اللي طلعتها وأساليبك المحفوظة ما بتتلمسش. لو النت فاصل بيكمّل بالنسخة اللي عندك.
 
-Keep the workflow scripts, skills, and bundled references up to date without putting your local
-projects, exports, custom creator modules, or presets at risk.
+## What happens when the folder is opened
 
-## Commands
+`bash setup.sh --session` (Windows: `setup.cmd --session`) runs through a hook in Claude Code, Codex and OpenCode, and by instruction in every other agent ([AGENTS.md](../AGENTS.md)). It checks for a new version, installs it, and prints one line for the agent. A tool call repeats the check only when nothing has checked for 12 hours.
 
-Run the updater through the platform launcher from this workflow folder:
+| This copy | How it updates |
+| --- | --- |
+| Downloaded from the customer page | From the customer site, with the access file inside the folder |
+| Cloned with Git | Fast-forward from its own remote, only when the folder has no local changes |
+| A plain ZIP from GitHub | It cannot update itself. Clone it, or use the side-by-side steps below |
 
-| System | Check only (no file changes) | Apply update |
-| --- | --- | --- |
-| macOS | `bash setup.sh --run update --check` | `bash setup.sh --run update` |
-| Windows (Command Prompt) | `setup.cmd --run update --check` | `setup.cmd --run update` |
-| Windows (PowerShell) | `.\setup.cmd --run update --check` | `.\setup.cmd --run update` |
+| The line says | Do this |
+| --- | --- |
+| was installed just now | Read AGENTS.md again. Tell the user what is new from [whats-new.md](whats-new.md) |
+| these workflow files were edited | Name them to the user. After a yes: `RUN update --replace`. The edited copies stay in the `.workflow-edits-…` folder it names |
+| no active license | The copy keeps working. Updates need an active purchase: they contact the seller |
+| Git checkout needs attention | `RUN update --check` explains. See the table under Git updates |
 
-After a successful update, run the setup check to confirm local tools still match the workflow:
+By hand: `RUN update` installs a waiting version now, `RUN update --check` only looks.
 
-- macOS: `bash setup.sh --check` (or `bash setup.sh` if a tool needs to be installed or updated)
-- Windows: `setup.cmd --check` (or `setup.cmd` if a tool needs to be installed or updated)
+The request sends the access key and a fingerprint of the installed version, nothing about the user's projects or footage. Files are verified before anything is replaced, all changes go in together or not at all, and the last two sets of replaced files stay in `.workflow-backup-…`.
 
 ## How Git updates work
 
 When this folder is a standalone Git checkout, the updater:
 
-1. Verifies the folder is its own Git worktree root (not nested inside another Git repository or submodule).
+1. Verifies the folder is the root of its own Git worktree and not a submodule.
 2. Verifies `HEAD` is on a local branch with a configured upstream tracking branch (`@{u}`), with no
    merge, rebase, cherry-pick, revert, or bisect in progress.
 3. Verifies the working tree and index are clean (no modified tracked files, staged changes,
@@ -48,20 +51,19 @@ your local commits untouched, and does not push them.
 
 | Block reason | Why the updater stops | Safe next step |
 | --- | --- | --- |
-| **Nested checkout** | The workflow folder lives inside a parent Git repository or is a submodule. | Move or clone the workflow into its own standalone folder outside the parent repository. |
+| **Nested checkout** | The workflow folder has no Git history of its own and sits in another repository, or it is a submodule. | Clone the workflow into its own folder. |
 | **Dirty working tree** | Modified tracked files, staged changes, or untracked files (such as a new local creator module) exist. | Commit, back up, or move those changes before retrying. |
 | **Detached HEAD or missing upstream** | `HEAD` is not on a branch, or the current branch has no upstream tracking branch configured. | Switch to your branch and set its upstream (for example `git branch --set-upstream-to=<remote>/<branch>`). |
 | **Git operation in progress** | A merge, rebase, cherry-pick, revert, or bisect is unfinished. | Complete or abort that Git operation manually before retrying. |
 | **Diverged branches** | Local branch has commits not on upstream and upstream has commits not on your branch (or histories are unrelated). | Inspect with `git log --oneline --left-right --graph HEAD...@{u}` and reconcile manually. |
 | **Local or ignored file collision** | An incoming upstream path collides with an existing local or ignored file, directory, or symlink (including inside `projects/`, `exports/`, `modules/`, or `presets/`). | Back up, rename, or move the conflicting local path listed in the error output, then retry. |
 
-## Upgrading a ZIP (non-Git) installation
+## Moving an older ZIP copy
 
-Personalized portal ZIPs check the authenticated update service whenever the launcher starts,
-including setup and `--paths`. Check-only mode and folder migration do not apply updates.
-The client sends only its update capability and manifest digest. A matching revision needs no
-download. Retain the private access file and do not share or commit personalized ZIPs.
-For a legacy ZIP or local conflicts use a side-by-side upgrade. Never unpack over a project.
+Copies from the customer page update themselves; keep their private access file and never share or commit
+it. A copy older than 1.3.0 cannot: download the new ZIP once from the customer page. It and plain ZIPs
+from GitHub move to a new version side by side. Never unpack
+a new version over an old folder.
 
 1. **Obtain the latest ZIP archive** from the same trusted source or maintainer where you originally
    got the workflow.

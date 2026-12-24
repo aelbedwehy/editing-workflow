@@ -13,4 +13,8 @@ logs/
 /dist/
 .workflow-access
 .workflow-backup-*/
+.workflow-edits-*/
 .workflow-updating/
+.env
+.claude/settings.local.json
+workflow-manifest.json

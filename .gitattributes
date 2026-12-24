@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=lf
+*.woff2 binary
+*.ogg binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.pdf binary

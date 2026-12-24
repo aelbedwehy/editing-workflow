@@ -1,0 +1,306 @@
+<!--sample
+{
+  "title": "رسم بياني: خط",
+  "about": "Something over time: the pencil draws the line point by point, right to left, from zero. 2 to 7 points «when = number @spoken words», oldest first; the last one is circled in red. Only the person's own numbers, with their source. The note shows only when the project has no captions.",
+  "style": "data-story",
+  "kind": "full",
+  "seconds": 6,
+  "still": 5.6,
+  "fonts": { "display": "amiri", "body": "readex", "extra": ["ruqaa"] },
+  "colors": { "bg": "#22453c", "panel": "#f6f0e1", "ink": "#2a2521", "soft": "#6d6355", "accent": "#c4303c", "accent2": "#2a5c9c" },
+  "fields": [
+    { "id": "title", "type": "text", "label": "عنوان الرسم", "default": "المونتاج بقى بياخد أد إيه؟" },
+    { "id": "unit", "type": "text", "label": "الأرقام دي إيه", "default": "دقايق للريل الواحد" },
+    { "id": "points", "type": "list", "label": "النقط من الأقدم: وقت = رقم، بينهم |", "max": 7, "default": "أسبوع 1 = 90 | أسبوع 2 = 75 | أسبوع 3 = 45 | أسبوع 4 = 25" },
+    { "id": "source", "type": "text", "label": "المصدر", "default": "مثال للتوضيح، حط مصدرك" },
+    { "id": "note", "type": "text", "label": "ملاحظة بخط الإيد (من غير كابشن)", "default": "من 90 دقيقة لـ25" }
+  ],
+  "sounds": [ { "at": 0, "kind": "transition", "why": "صفحة الرسم" }, { "each": "points", "kind": "tick", "why": "نقطة على الخط" } ]
+}
+-->
+<style>
+  .stage { background: var(--bg); }
+  .desk { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 30%, rgba(255,255,255,.12), rgba(0,0,0,.45)), repeating-linear-gradient(0deg, transparent 0 59px, rgba(255,255,255,.07) 59px 61px), repeating-linear-gradient(90deg, transparent 0 59px, rgba(255,255,255,.07) 59px 61px); }
+  .sheet { position: absolute; inset: 0; transform-origin: 50% 45%; }
+  .paper { position: absolute; left: 46px; right: 46px; top: 150px; height: 1560px; transform: rotate(-.6deg); border-radius: 6px; background-color: var(--panel); background-image: radial-gradient(circle, color-mix(in srgb, var(--soft) 26%, transparent) 2px, transparent 2.6px); background-size: 38px 38px; box-shadow: 0 2px 3px rgba(0,0,0,.35), 0 34px 60px rgba(0,0,0,.45); }
+  .wide .paper { left: 90px; right: 90px; top: 34px; height: 1110px; }
+  .tape { position: absolute; left: 430px; top: 122px; width: 220px; height: 70px; transform: rotate(-3deg); background: rgba(232, 214, 160, .72); box-shadow: 0 3px 8px rgba(0,0,0,.16); clip-path: polygon(3% 0, 98% 4%, 100% 30%, 96% 52%, 100% 76%, 97% 100%, 2% 96%, 0 70%, 4% 48%, 0 22%); }
+  .wide .tape { left: 850px; top: 6px; }
+  svg.ink { position: absolute; left: 0; top: 0; overflow: visible; }
+  .ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 110; }
+  .ink .axis { stroke: var(--ink); stroke-width: 6; }
+  .ink .blue { stroke: var(--accent2); stroke-width: 17; opacity: .82; }
+  .ink .red { stroke: var(--accent); stroke-width: 17; opacity: .88; }
+  .ink .edge { stroke: var(--ink); stroke-width: 4.5; }
+  .ink .redline { stroke: var(--accent); stroke-width: 8; }
+  .ink .blueline { stroke: var(--accent2); stroke-width: 12; }
+  .ink .shade { stroke: var(--accent2); stroke-width: 8; }
+  .ink .dash { stroke: var(--soft); stroke-width: 3; }
+  .t { position: absolute; margin: 0; white-space: pre-line; }
+  .title { right: 134px; width: 812px; font-family: var(--display); font-weight: 700; line-height: 1.34; text-align: right; }
+  .unit { right: 134px; font-family: "Aref Ruqaa"; font-size: 54px; line-height: 1.4; color: var(--accent2); white-space: nowrap; }
+  .source { left: 134px; right: 134px; font-size: 40px; font-weight: 500; line-height: 48px; color: var(--soft); text-align: right; white-space: nowrap; overflow: hidden; }
+  .source.missing { color: var(--accent); font-weight: 700; }
+  .hand { font-family: "Aref Ruqaa"; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }
+  .num { font-family: var(--display); font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; unicode-bidi: isolate; }
+  .lab { font-weight: 600; font-size: 44px; line-height: 1.3; text-align: center; text-wrap: balance; }
+  .wide .title { right: 190px; width: 1540px; } .wide .unit { right: 190px; } .wide .source { left: 190px; right: 190px; }
+  .lift { position: absolute; inset: 0; filter: drop-shadow(14px 24px 14px rgba(40, 26, 10, .34)); }
+  .pencil { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .pencil svg { position: absolute; left: 0; top: -40px; overflow: visible; }
+  .bits { position: absolute; left: 0; top: 0; overflow: visible; }
+  .grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .38 .9 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)'/%3E%3C/svg%3E"); }
+</style>
+<div class="desk"></div>
+<div class="sheet">
+  <div class="paper"></div>
+  <div class="tape"></div>
+  <svg class="ink" width="1" height="1">
+    <defs><filter id="__ID__-rough" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1920"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>
+    <g class="marks" filter="url(#__ID__-rough)"></g>
+  </svg>
+  <svg class="bits" width="1" height="1"></svg>
+  <div class="lift"><div class="pencil">
+    <svg width="760" height="80" viewBox="0 -40 760 80">
+      <g class="tip-blue">
+        <path d="M0 0 L24 -8 L24 8 Z" style="fill: var(--accent2)"/>
+        <path d="M24 -8 L86 -29 Q76 -19 88 -10 Q76 0 88 10 Q76 19 86 29 L24 8 Z" fill="#e8c795"/>
+        <rect x="84" y="-29" width="290" height="58" style="fill: var(--accent2)"/>
+        <rect x="374" y="-29" width="270" height="58" style="fill: var(--accent)"/>
+      </g>
+      <g class="tip-red" opacity="0">
+        <path d="M0 0 L24 -8 L24 8 Z" style="fill: var(--accent)"/>
+        <path d="M24 -8 L86 -29 Q76 -19 88 -10 Q76 0 88 10 Q76 19 86 29 L24 8 Z" fill="#e8c795"/>
+        <rect x="84" y="-29" width="290" height="58" style="fill: var(--accent)"/>
+        <rect x="374" y="-29" width="270" height="58" style="fill: var(--accent2)"/>
+      </g>
+      <rect x="84" y="-29" width="560" height="17" fill="#fff" opacity=".26"/>
+      <rect x="84" y="11" width="560" height="18" fill="#000" opacity=".24"/>
+      <rect x="360" y="-29" width="9" height="58" fill="#e3bc59"/><rect x="380" y="-29" width="9" height="58" fill="#e3bc59"/>
+      <path d="M644 -29 L702 -9 L702 9 L644 29 Q654 19 642 10 Q654 0 642 -10 Q654 -19 644 -29 Z" fill="#e8c795"/>
+      <path d="M702 -9 L724 0 L702 9 Z" fill="#3a3330"/>
+    </svg>
+  </div></div>
+</div>
+<div class="grain"></div>
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const W = TALL ? 1080 : 1920;
+  // Captions already on the video need the band at the bottom, so the chart moves up out of it.
+  const CAPPED = !!root.ownerDocument.querySelector('[data-composition-id="captions"]');
+  let seed = 11;
+  const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed - 1) / 2147483646 * (b - a); };
+  const num = value => Number(String(value ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".").replace(/[^0-9.]/g, "")) || 0;
+  const svg = $(".marks"), sheet = $(".sheet"), pencil = $(".pencil");
+  // A line drawn by hand: cut into short pieces that wander a little.
+  const hand = (points, wander = 2.5) => points.slice(1).reduce((out, [x1, y1], i) => {
+    const [x0, y0] = points[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 90));
+    for (let k = 1; k <= n; k++) out.push([x0 + (x1 - x0) * k / n + (k < n ? rnd(-wander, wander) : 0), y0 + (y1 - y0) * k / n + (k < n ? rnd(-wander, wander) : 0)]);
+    return out;
+  }, [points[0]]);
+  // The pencil scribbling a shape full: one zigzag of slanted lines over its box, trimmed to what "inside" keeps.
+  const zigzag = (x, y, w, h, step, inside) => {
+    const points = [];
+    for (let c = x + y + step * 0.7, flip = 0; c < x + w + y + h; c += step, flip ^= 1) {
+      let from = Math.max(x, c - (y + h)), to = Math.min(x + w, c - y);
+      if (inside) {
+        const kept = [];
+        for (let px = from; px <= to; px += 4) if (inside(px, c - px)) kept.push(px);
+        if (kept.length < 2) continue;
+        [from, to] = [kept[0], kept[kept.length - 1]];
+      }
+      const line = [[from + rnd(-5, 5), c - from + rnd(-5, 5)], [to + rnd(-5, 5), c - to + rnd(-5, 5)]];
+      points.push(...(flip ? line.reverse() : line));
+    }
+    return points;
+  };
+  const DRAW = 128;
+  let tip = [W * 0.86, TALL ? 1500 : 1000], free = 0, redTip = false;
+  tl.set(pencil, { x: tip[0], y: tip[1], rotation: DRAW }, 0);
+  const travel = (to, at, duration) => {
+    tl.fromTo(pencil, { x: tip[0], y: tip[1] }, { x: to[0], y: to[1], duration, ease: "power1.inOut", immediateRender: false }, at);
+    tip = to;
+  };
+  // Draws one stroke with the pencil on it, and returns when it ends. Strokes never overlap: there is one pencil.
+  const stroke = (points, at, duration, cls, { clip } = {}) => {
+    if (points.length < 2) return Math.max(at, free);
+    const start = Math.max(at, free + 0.04);
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", "M" + points.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L"));
+    path.setAttribute("pathLength", "100");
+    path.setAttribute("class", cls);
+    if (clip) path.setAttribute("clip-path", "url(#" + clip + ")");
+    svg.append(path);
+    const reach = Math.min(0.16, start - free);
+    if (reach > 0.01) travel(points[0], start - reach, reach);
+    const red = /red/.test(cls), blue = /blue/.test(cls);
+    if ((red || blue) && red !== redTip) {
+      redTip = red;
+      tl.set($(".tip-red"), { opacity: red ? 1 : 0 }, start);
+      tl.set($(".tip-blue"), { opacity: red ? 0 : 1 }, start);
+    }
+    tl.set(path, { opacity: 0 }, 0);
+    tl.set(path, { opacity: cls === "shade" ? 0.45 : cls === "blue" ? 0.82 : cls === "red" ? 0.88 : 1 }, start);
+    tl.fromTo(path, { strokeDashoffset: 101 }, { strokeDashoffset: 0, duration, ease: "none" }, start);
+    const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0) || 1;
+    let t = start;
+    lengths.forEach((length, i) => {
+      const part = duration * length / total;
+      tl.fromTo(pencil, { x: points[i][0], y: points[i][1] }, { x: points[i + 1][0], y: points[i + 1][1], duration: part, ease: "none", immediateRender: false }, t);
+      t += part;
+    });
+    tip = points[points.length - 1];
+    free = start + duration;
+    return free;
+  };
+  // Real text, placed by its centre x (or its own CSS) and its top.
+  const put = (className, text, x, y, width) => {
+    const element = make("div", "t " + className, sheet, text);
+    if (x !== null) { element.style.left = (x - width / 2) + "px"; element.style.width = width + "px"; }
+    element.style.top = y + "px";
+    sheet.insertBefore(element, $(".lift"));
+    return element;
+  };
+  // Handwriting shows from the right, the way it is written.
+  const write = (element, at, duration = 0.35) => tl.fromTo(element, { clipPath: "inset(-30% -5% -30% 105%)" }, { clipPath: "inset(-30% -5% -30% -5%)", duration, ease: "power1.inOut" }, at);
+  const pop = (element, at) => tl.fromTo(element, { opacity: 0, scale: 0.55, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: "back.out(2)" }, at);
+
+  // Example words must never stay on top of somebody's own numbers.
+  const dropExample = (changed, examples) => { if (changed) Object.entries(examples).forEach(([id, text]) => { if (vars[id] === text) vars[id] = ""; }); };
+  const EXAMPLE_SOURCE = "مثال للتوضيح، حط مصدرك";
+  // Title, what is measured, and where the numbers come from. Returns the y where the chart may start.
+  const heading = () => {
+    const title = put("title", vars.title, null, TALL ? 292 : 74);
+    const width = TALL ? 812 : 1540, big = (TALL ? (CAPPED ? 86 : 96) : 84) + "px";
+    title.style.fontSize = big;
+    // One line if a little shrinking is enough; the chart needs the height.
+    let size = fit(title, { width, lines: 1, min: 0.84, text: vars.title }), rows = 1;
+    if (TALL && widthOf(title, vars.title, size) > width) {
+      title.style.fontSize = big;
+      size = fit(title, { width, lines: 2, min: 0.6, text: vars.title });
+      rows = 2;
+    }
+    let y = (TALL ? 292 : 74) + rows * size * 1.34;
+    write(title, 0.05, 0.5);
+    const right = TALL ? 946 : 1730, lineWidth = Math.min(widthOf(title, vars.title, size), width);
+    if (vars.unit) {
+      const unit = put("unit", vars.unit, null, y - 4);
+      fit(unit, { width, text: vars.unit });
+      write(unit, 0.4, 0.35);
+      y += 76;
+    }
+    stroke(hand([[right, y + 8], [right - Math.max(260, lineWidth * 0.55), y + 3]], 3), 0.15, 0.3, "redline");
+    return y + 16;
+  };
+  const source = y => {
+    const given = vars.source.trim();
+    const line = put("source" + (given ? "" : " missing"), given ? "المصدر: " + given : "فين المصدر؟ اكتبه قبل النشر", null, y);
+    fit(line, { width: TALL ? 812 : 1540, min: 0.82 });
+    write(line, 0.55, 0.4);
+  };
+  // Shavings and a rubber on the desk, the pencil put down when the chart is done, and one slow push in.
+  const finish = () => {
+    const bits = $(".bits");
+    const add = (tag, attrs) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); bits.append(el); return el; };
+    const curl = (x, y, angle, size, colour) => {
+      const g = add("g", { transform: "translate(" + x + " " + y + ") rotate(" + angle + ") scale(" + size + ")" });
+      const part = (d, fill, line, w) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("style", "fill:" + fill + ";stroke:" + line + ";stroke-width:" + w); g.append(p); };
+      part("M0 0 C 26 -46 92 -50 124 -12 C 108 -16 104 -2 92 -10 C 88 4 74 -4 68 8 C 56 -2 50 12 40 4 C 32 16 14 4 0 0 Z", "#e8c795", "#b98e55", 2);
+      part("M0 0 C 26 -46 92 -50 124 -12", "none", colour, 9);
+    };
+    if (TALL) { curl(170, 1578, -14, 1.2, "var(--accent)"); curl(350, 1622, 152, 0.8, "var(--accent2)"); }
+    else { curl(150, 300, -18, 1, "var(--accent)"); curl(330, 350, 150, 0.7, "var(--accent2)"); }
+    const x = TALL ? 800 : 300, y = TALL ? 1590 : 155;
+    const rubber = add("g", { transform: "translate(" + x + " " + y + ") rotate(" + (TALL ? -16 : -10) + ")" });
+    [["12", "#000", ".22", -90, -26], ["0", "var(--accent2)", "1", -98, -44], ["0", "#e9908a", "1", -20, -44]].forEach(([dy, fill, opacity, dx, top], i) => {
+      const r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", dx); r.setAttribute("y", top + Number(dy)); r.setAttribute("rx", 16);
+      r.setAttribute("width", i === 0 ? 210 : i === 1 ? 100 : 130); r.setAttribute("height", 80);
+      r.setAttribute("style", "fill:" + fill + ";opacity:" + opacity);
+      rubber.append(r);
+    });
+    const rest = TALL ? [150, 1452] : [300, 1054];
+    const from = Math.max(free + 0.04, Math.min(LENGTH - 0.5, free + 0.2));
+    if (from < LENGTH - 0.12) {
+      const dur = Math.min(0.45, LENGTH - from - 0.04);
+      travel(rest, from, dur);
+      tl.fromTo(pencil, { rotation: DRAW }, { rotation: TALL ? -5 : -3, duration: dur, ease: "power2.inOut", immediateRender: false }, from);
+    }
+    tl.fromTo(sheet, { scale: 1 }, { scale: 1.028, duration: LENGTH, ease: "none" }, 0);
+  };
+  const points = vars.points.map(item => ({ ...item, n: num(item.value) }));
+  dropExample(points.map(point => point.value).join() !== "90,75,45,25", { source: EXAMPLE_SOURCE, unit: "دقايق للريل الواحد", note: "من 90 دقيقة لـ25" });
+  const top = heading();
+  const left = TALL ? 136 : 200, right = TALL ? 944 : 1720;
+  const slot = (right - left) / Math.max(points.length, 1);
+  const labels = points.map((point, i) => {
+    const label = put("lab", point.text, right - slot * (i + 0.5), 0, slot - 4);
+    fit(label, { width: slot - 8, lines: 2, min: 0.82, text: point.text });
+    return label;
+  });
+  const rows = labels.some((label, i) => widthOf(label, points[i].text) > slot - 8) ? 2 : 1;
+  const base = (TALL ? (CAPPED ? 884 : 1036) : (CAPPED ? 704 : 826)) - (rows - 1) * 54;
+  source(base + 30 + rows * 58);
+  const most = Math.max(1, ...points.map(point => point.n));
+  const tallest = Math.max(60, base - top - (TALL ? 156 : 136));
+  const at = points.map((point, i) => [right - slot * (i + 0.5), base - Math.max(10, tallest * point.n / most)]);
+  stroke(hand([[right + 14, base + 3], [left - 14, base - 1]], 3), 0.4, 0.3, "axis");
+  stroke(hand([[right + 8, base + 4], [right + 12, top + 64]], 3), 0.7, 0.2, "axis");
+  [0.5, 1].forEach(part => {
+    const line = document.createElementNS(NS, "path");
+    line.setAttribute("d", "M" + right + " " + (base - tallest * part) + " L" + left + " " + (base - tallest * part));
+    line.setAttribute("style", "stroke-dasharray:4 18; opacity:.5");
+    line.setAttribute("class", "dash");
+    svg.append(line);
+  });
+  const times = points.map((point, i) => when(point, i, points, { from: 1.1, to: LENGTH - 2.5 }));
+  const ring = (x, y, rx, ry, turns) => Array.from({ length: Math.round(16 * turns) + 1 }, (_, k) => {
+    const a = -0.6 + k / 16 * Math.PI * 2, grow = 1 + k / 16 * 0.06;
+    return [x + Math.cos(a) * rx * grow, y + Math.sin(a) * ry * grow];
+  });
+  points.forEach((point, i) => {
+    const last = i === points.length - 1, [x, y] = at[i];
+    const room = i ? times[i] - times[i - 1] - 0.14 : 0.3;
+    // The segment into a point ends on that point's moment.
+    const landed = i ? stroke(hand([at[i - 1], at[i]], 3), times[i] - Math.min(0.5, Math.max(0.2, room)), Math.min(0.5, Math.max(0.2, room)), "blueline") : times[i];
+    const done = stroke(ring(x, y, 11, 11, 1.5), landed, 0.1, last ? "redline" : "blueline");
+    const size = (TALL ? 70 : 68) * (last ? 1.34 : 1);
+    const value = put("num", String(point.value ?? "؟"), x, 0, slot + 24);
+    value.dir = "auto";
+    value.style.fontSize = size + "px";
+    if (last) value.style.color = "var(--accent)";
+    const shown = fit(value, { width: Math.min(slot + 10, 260), min: 0.5 });
+    value.style.top = (y - shown * 1.15 - (last ? 42 : 20)) + "px";
+    pop(value, done);
+    labels[i].style.top = (base + 12) + "px";
+    write(labels[i], times[i] - 0.1, 0.25);
+    if (last) circle = { x, y: y - 42 - shown * 0.53, rx: Math.min(slot * 0.56, widthOf(value, value.textContent, shown) / 2 + 30), ry: shown * 0.62 };
+  });
+  var circle;
+  if (circle) stroke(ring(circle.x, circle.y, circle.rx, circle.ry, 1.15), free + 0.08, 0.4, "redline");
+  // The area under the line, shaded lightly with the side of the pencil.
+  if (points.length > 1) {
+    const under = x => {
+      for (let i = 1; i < at.length; i++) if (x <= at[i - 1][0] && x >= at[i][0]) return at[i - 1][1] + (at[i][1] - at[i - 1][1]) * (at[i - 1][0] - x) / (at[i - 1][0] - at[i][0]);
+      return null;
+    };
+    const first = at[0][0], end = at[at.length - 1][0], high = Math.min(...at.map(p => p[1]));
+    const clip = document.createElementNS(NS, "clipPath");
+    clip.id = "__ID__-under";
+    const shape = document.createElementNS(NS, "path");
+    shape.setAttribute("d", "M" + first + " " + (base - 6) + " L" + at.map(p => p[0] + " " + (p[1] + 14)).join(" L") + " L" + end + " " + (base - 6) + " Z");
+    clip.append(shape);
+    $("defs").append(clip);
+    const shade = stroke(zigzag(end, high, first - end, base - high, 36, (x, y) => under(x) !== null && y >= under(x) + 8 && y <= base - 4), free + 0.05, 0.6, "shade", { clip: "__ID__-under" });
+    svg.querySelectorAll(".shade").forEach(path => svg.prepend(path));
+  }
+  if (vars.note && !CAPPED) {
+    const note = put("hand", vars.note, TALL ? 540 : 640, TALL ? base + rows * 58 + 120 : base + rows * 58 + 8, TALL ? 800 : 860);
+    note.style.fontSize = (TALL ? 66 : 56) + "px";
+    note.style.color = "var(--accent)";
+    fit(note, { width: TALL ? 780 : 840, text: vars.note });
+    write(note, free + 0.05, 0.45);
+  }
+  finish();
+</script>

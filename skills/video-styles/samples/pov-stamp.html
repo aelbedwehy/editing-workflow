@@ -1,0 +1,82 @@
+<!--sample
+{
+  "title": "ختم الوقت والمكان وكادر الكاميرا",
+  "about": "Light POV camera overlay: corner viewfinder brackets, blinking red dot, time and place pills. spot: bottom (default: under the face and above captions), top-left or top-right (tucked into a top corner for scenery or walking clips). Leave label or place empty if not needed.",
+  "style": "pov-day",
+  "kind": "over",
+  "seconds": 3.5,
+  "still": 1.6,
+  "fonts": { "display": "alexandria", "body": "readex" },
+  "colors": { "panel": "#101518", "ink": "#ffffff", "soft": "#c8d4d8", "accent": "#b6ff2e", "accent2": "#ff473e" },
+  "fields": [
+    { "id": "time", "type": "text", "label": "الوقت (مثال: 08:45 ص)", "default": "08:45 ص" },
+    { "id": "place", "type": "text", "label": "المكان (ممكن يفضى)", "default": "وسط البلد" },
+    { "id": "label", "type": "text", "label": "كلمة صغيرة جنب النقطة (ممكن تفضى)", "default": "يوم 1" },
+    { "id": "spot", "type": "choice", "label": "المكان على الشاشة", "options": ["bottom", "top-left", "top-right"], "default": "bottom" }
+  ],
+  "sounds": [ { "at": 0.04, "kind": "tick", "why": "ختم الوقت والمكان بيظهر" } ]
+}
+-->
+<style>
+  .vf { position: absolute; inset: 0; pointer-events: none; }
+  .corner { position: absolute; width: 64px; height: 64px; border: 0 solid rgba(255, 255, 255, .86); filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .55)); }
+  .tall .corner.a { left: 54px; top: 158px; border-width: 6px 0 0 6px; }
+  .tall .corner.b { right: 54px; top: 158px; border-width: 6px 6px 0 0; }
+  .tall .corner.c { left: 54px; bottom: 210px; border-width: 0 0 6px 6px; }
+  .tall .corner.d { right: 54px; bottom: 210px; border-width: 0 6px 6px 0; }
+  .wide .corner.a { left: 54px; top: 48px; border-width: 6px 0 0 6px; }
+  .wide .corner.b { right: 54px; top: 48px; border-width: 6px 6px 0 0; }
+  .wide .corner.c { left: 54px; bottom: 48px; border-width: 0 0 6px 6px; }
+  .wide .corner.d { right: 54px; bottom: 48px; border-width: 0 6px 6px 0; }
+  .bar { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .tall .bar.bottom { left: 96px; right: 96px; top: 868px; }
+  .tall .bar.top-left { left: 96px; top: 196px; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .tall .bar.top-right { right: 96px; top: 196px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .wide .bar.bottom { left: 96px; bottom: 266px; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .wide .bar.top-left { left: 96px; top: 82px; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .wide .bar.top-right { right: 96px; top: 82px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 14px 26px 16px; border-radius: 22px; background: color-mix(in srgb, var(--panel) 84%, transparent); border: 2px solid rgba(255, 255, 255, .18); box-shadow: 0 14px 32px rgba(0, 0, 0, .42); backdrop-filter: blur(8px); }
+  .pill.time-pill { border-right: 7px solid var(--accent); }
+  .rec { width: 18px; height: 18px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 14px var(--accent2); flex: none; }
+  .day-tag { font: 800 40px/1.2 var(--display); color: var(--on-accent); background: var(--accent); padding: 4px 16px 6px; border-radius: 10px; white-space: nowrap; }
+  .clock { font: 800 48px/1.2 var(--display); color: var(--ink); white-space: nowrap; }
+  .pin { width: 32px; height: 32px; flex: none; color: var(--accent); }
+  .place { font: 700 44px/1.25 var(--body); color: var(--ink); white-space: nowrap; }
+</style>
+<div class="vf" data-layout-ignore>
+  <i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
+</div>
+<div class="bar">
+  <div class="pill time-pill">
+    <i class="rec"></i>
+    <span class="day-tag" data-var-text="label"></span>
+    <b class="clock" data-var-text="time"></b>
+  </div>
+  <div class="pill place-pill">
+    <svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+    <span class="place" data-var-text="place"></span>
+  </div>
+</div>
+<script>
+  const bar = $(".bar");
+  const spot = ["bottom", "top-left", "top-right"].includes(vars.spot) ? vars.spot : "bottom";
+  bar.classList.add(spot);
+  if (!vars.label.trim()) $(".day-tag").style.display = "none";
+  else fit($(".day-tag"), { width: 170, lines: 1, min: 0.75, text: vars.label });
+  fit($(".clock"), { width: TALL ? 240 : 320, lines: 1, min: 0.72, text: vars.time });
+  if (!vars.place.trim()) $(".place-pill").style.display = "none";
+  else fit($(".place"), { width: TALL ? 290 : 460, lines: 1, min: 0.72, text: vars.place });
+
+  const out = Math.max(0.4, LENGTH - 0.28);
+  $$(".corner").forEach(c => {
+    tl.fromTo(c, { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 0.86, duration: 0.24, ease: "power3.out" }, 0);
+    tl.fromTo(c, { opacity: 0.86 }, { opacity: 0, duration: 0.24, ease: "power2.in", immediateRender: false }, out);
+  });
+  tl.fromTo(".time-pill", { opacity: 0, x: 36 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 0.06);
+  tl.fromTo(".time-pill", { opacity: 1, x: 0 }, { opacity: 0, x: 28, duration: 0.24, ease: "power2.in", immediateRender: false }, out);
+  if (vars.place.trim()) {
+    tl.fromTo(".place-pill", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 0.14);
+    tl.fromTo(".place-pill", { opacity: 1, x: 0 }, { opacity: 0, x: -28, duration: 0.24, ease: "power2.in", immediateRender: false }, out);
+  }
+  for (let t = 0.65, on = 0; t < out; t += 0.6, on = 1 - on) tl.set(".rec", { opacity: on ? 1 : 0.24 }, t);
+</script>

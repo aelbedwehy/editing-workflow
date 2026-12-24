@@ -11,7 +11,7 @@ check_only=0
 tool_mode=0
 bootstrap_logged=0
 [[ "$first_arg" == --check ]] && check_only=1
-[[ "$first_arg" == --run || "$first_arg" == --paths ]] && tool_mode=1
+[[ "$first_arg" == --run || "$first_arg" == --paths || "$first_arg" == --session ]] && tool_mode=1
 
 log_progress() {
   if [[ "$tool_mode" -eq 1 ]]; then
@@ -59,6 +59,10 @@ fi
 if command -v node >/dev/null && node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 19) ? 0 : 1)'; then
   node_bin="$(command -v node)"
 elif [[ ! -x "$node_bin" ]]; then
+  if [[ "$first_arg" == --session ]]; then
+    echo 'Editing Flow is not set up on this computer yet. Suggest that the user types: setup'
+    exit 0
+  fi
   case "$(uname -m)" in
     arm64) architecture=arm64; checksum=fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6 ;;
     x86_64) architecture=x64; checksum=fea7684ed898b204119a840a8283e7062eb61c5a185c1965996d2ebfc36ef666 ;;
@@ -108,7 +112,7 @@ elif [[ ! -x "$node_bin" ]]; then
   curl_err="$stage/curl.err"
 
   log_progress "  [1/10] Downloading $archive… (step 0s | total $(format_sec "$(( $(date +%s) - setup_start_sec ))"))"
-  curl -fsSL --retry 2 --connect-timeout 20 --max-time 240 -D "$header_file" "https://nodejs.org/dist/$node_release/$archive" -o "$archive_path" 2>"$curl_err" &
+  curl -fsSL --retry 2 --connect-timeout 20 --speed-limit 1024 --speed-time 60 -D "$header_file" "https://nodejs.org/dist/$node_release/$archive" -o "$archive_path" 2>"$curl_err" &
   curl_pid=$!
   dl_start="$(date +%s)"
 
